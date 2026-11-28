@@ -1,0 +1,1569 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" id="metaThemeColor" content="#0f172a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Тренировки Анашин.Д" />
+  <title>Тренировки Анашин.Д</title>
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
+  <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-light: #273549;
+      --surface-soft: rgba(15, 23, 42, 0.55);
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --border: #334155;
+      --nav-bg: rgba(15, 23, 42, 0.94);
+      --cycling: #06b6d4;
+      --cycling-bg: rgba(6, 182, 212, 0.15);
+      --ofp: #f59e0b;
+      --ofp-bg: rgba(245, 158, 11, 0.15);
+      --rest: #64748b;
+      --rest-bg: rgba(100, 116, 139, 0.18);
+      --success: #10b981;
+      --success-bg: rgba(16, 185, 129, 0.16);
+      --success-text: #a7f3d0;
+    }
+
+    [data-theme="light"] {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-light: #e2e8f0;
+      --surface-soft: #f8fafc;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --border: #cbd5e1;
+      --nav-bg: rgba(255, 255, 255, 0.94);
+      --cycling-bg: rgba(6, 182, 212, 0.14);
+      --ofp-bg: rgba(245, 158, 11, 0.16);
+      --rest-bg: rgba(100, 116, 139, 0.14);
+      --success-bg: rgba(16, 185, 129, 0.15);
+      --success-text: #065f46;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      line-height: 1.45;
+      min-height: 100%;
+      touch-action: manipulation;
+      transition: background 0.2s, color 0.2s;
+    }
+
+    .app-shell {
+      max-width: 580px;
+      margin: 0 auto;
+      padding: calc(14px + env(safe-area-inset-top)) 14px calc(88px + env(safe-area-inset-bottom));
+    }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .header-brand { user-select: none; cursor: pointer; min-width: 0; }
+    .header h1 { font-size: 1.12rem; line-height: 1.2; font-weight: 800; letter-spacing: -0.02em; }
+    .header-sub { font-size: 0.78rem; color: var(--text-muted); display: flex; align-items: center; gap: 6px; margin-top: 2px; }
+    .sync-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--rest); display: inline-block; }
+    .sync-dot.online { background: var(--success); box-shadow: 0 0 6px var(--success); }
+
+    .header-right { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+
+    .pill {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .icon-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 5px 9px;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+
+    .admin-bar {
+      display: none;
+      background: var(--ofp-bg);
+      border: 1px solid rgba(245, 158, 11, 0.5);
+      border-radius: 14px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .admin-bar.visible { display: flex; }
+    .admin-label { font-size: 0.82rem; font-weight: 700; color: var(--ofp); }
+    .btn-logout {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 6px 10px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .install-banner {
+      display: none;
+      background: linear-gradient(135deg, rgba(6, 182, 212, 0.2), rgba(16, 185, 129, 0.16));
+      border: 1px solid rgba(6, 182, 212, 0.45);
+      border-radius: 14px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .install-banner.visible { display: flex; }
+    .install-text { font-size: 0.82rem; font-weight: 600; }
+    .install-btn {
+      background: var(--cycling);
+      color: #06252c;
+      border: none;
+      border-radius: 10px;
+      padding: 7px 11px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .penza-mini {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      cursor: pointer;
+    }
+    .penza-mini-col { display: flex; flex-direction: column; gap: 2px; }
+    .penza-mini-col + .penza-mini-col { border-left: 1px solid var(--border); padding-left: 10px; }
+    .penza-label { font-size: 0.7rem; color: var(--text-muted); font-weight: 700; text-transform: uppercase; }
+    .penza-val { font-size: 0.92rem; font-weight: 700; }
+    .penza-sub { font-size: 0.74rem; color: var(--text-muted); }
+
+    .days-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 5px;
+      margin-bottom: 12px;
+    }
+
+    .day-btn {
+      background: var(--surface);
+      border: 2px solid transparent;
+      border-radius: 12px;
+      padding: 7px 2px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      color: var(--text);
+      cursor: pointer;
+      position: relative;
+    }
+    .day-btn.active { border-color: var(--text); background: var(--surface-light); }
+    .day-today { font-size: 0.55rem; font-weight: 800; color: var(--cycling); height: 9px; }
+    .day-name { font-size: 0.82rem; font-weight: 700; }
+    .day-date { font-size: 0.62rem; color: var(--text-muted); }
+    .day-dot { width: 8px; height: 8px; border-radius: 50%; margin-top: 1px; }
+    .dot-cycling { background: var(--cycling); box-shadow: 0 0 6px var(--cycling); }
+    .dot-ofp { background: var(--ofp); box-shadow: 0 0 6px var(--ofp); }
+    .dot-rest { background: var(--rest); opacity: 0.5; }
+    .day-short { font-size: 0.6rem; color: var(--text-muted); }
+    .day-done-mark { position: absolute; top: 3px; right: 4px; font-size: 0.65rem; color: var(--success); font-weight: 800; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px;
+    }
+
+    .badge-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+    .badge { display: inline-block; padding: 5px 12px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; }
+    .badge-cycling { background: var(--cycling-bg); color: var(--cycling); }
+    .badge-ofp { background: var(--ofp-bg); color: var(--ofp); }
+    .badge-rest { background: var(--rest-bg); color: var(--text-muted); }
+
+    .day-weather-chip {
+      font-size: 0.76rem;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      padding: 4px 9px;
+      border-radius: 999px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .card-title { font-size: 1.24rem; font-weight: 800; margin-bottom: 4px; }
+    .card-meta { font-size: 0.85rem; color: var(--text-muted); margin-bottom: 12px; }
+
+    .desc-box {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 0.9rem;
+      white-space: pre-line;
+      margin-bottom: 16px;
+    }
+
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      font-size: 0.94rem;
+      font-weight: 700;
+    }
+    .gear-count { font-size: 0.8rem; color: var(--text-muted); font-weight: 500; }
+
+    .weather-gear-box {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px;
+      margin-bottom: 14px;
+    }
+    .wg-title { font-size: 0.78rem; color: var(--text-muted); font-weight: 700; margin-bottom: 8px; }
+    .wg-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 8px; }
+    .wg-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      border-radius: 9px;
+      padding: 7px 4px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .wg-btn.active { border-color: var(--cycling); background: var(--cycling-bg); color: var(--text); }
+    .wg-tips { font-size: 0.82rem; color: var(--text); line-height: 1.4; }
+
+    .gear-list { list-style: none; display: flex; flex-direction: column; gap: 8px; margin-bottom: 16px; }
+    .gear-item {
+      background: var(--surface-light);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      user-select: none;
+      font-size: 0.89rem;
+    }
+    .gear-item.checked {
+      background: var(--success-bg);
+      border-color: rgba(16, 185, 129, 0.45);
+      color: var(--success-text);
+    }
+    .gear-item.checked span { text-decoration: line-through; opacity: 0.85; }
+    .gear-item input { width: 18px; height: 18px; accent-color: var(--success); flex-shrink: 0; }
+
+    .rest-box {
+      border: 1px dashed var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.88rem;
+      margin-bottom: 16px;
+    }
+
+    .timer-box {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 16px;
+    }
+    .timer-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .timer-mode-tabs { display: flex; gap: 6px; }
+    .tm-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      border-radius: 8px;
+      padding: 4px 10px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tm-btn.active { border-color: var(--ofp); background: var(--ofp-bg); color: var(--text); }
+    .timer-display {
+      font-size: 2rem;
+      font-weight: 800;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.04em;
+      margin: 6px 0 10px;
+    }
+    .timer-presets { display: flex; justify-content: center; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+    .preset-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 4px 9px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .timer-controls { display: flex; gap: 8px; }
+    .timer-controls button {
+      flex: 1;
+      border-radius: 10px;
+      padding: 9px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      border: none;
+    }
+    .t-start { background: var(--ofp); color: #241602; }
+    .t-reset { background: var(--surface); color: var(--text); border: 1px solid var(--border) !important; }
+
+    .diary-box {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 16px;
+    }
+    .diary-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
+    .diary-input {
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 9px;
+      padding: 8px 10px;
+      font-family: inherit;
+      font-size: 0.84rem;
+    }
+    .diary-status { font-size: 0.74rem; color: var(--success); margin-top: 4px; min-height: 16px; }
+
+    .btn-primary {
+      width: 100%;
+      background: var(--success);
+      color: #06281e;
+      border: none;
+      border-radius: 12px;
+      padding: 13px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-primary.is-done {
+      background: var(--surface-light);
+      color: var(--success);
+      border: 1px solid var(--success);
+    }
+    .btn-edit {
+      width: 100%;
+      margin-top: 10px;
+      background: var(--ofp-bg);
+      color: var(--ofp);
+      border: 1px solid rgba(245, 158, 11, 0.5);
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .week-list { display: flex; flex-direction: column; gap: 10px; }
+    .week-row {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 13px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+    }
+    .week-row.is-today { border-color: var(--cycling); }
+    .week-row-day { font-size: 0.76rem; color: var(--text-muted); font-weight: 700; margin-bottom: 2px; }
+    .week-row-title { font-size: 0.94rem; font-weight: 700; }
+    .week-row-meta { font-size: 0.76rem; color: var(--text-muted); margin-top: 2px; }
+
+    .weather-hero {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 16px;
+      margin-bottom: 12px;
+    }
+    .weather-hero-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .weather-temp-big { font-size: 2.2rem; font-weight: 800; }
+    .weather-cards-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+    .w-subcard {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+    }
+
+    .bottom-nav {
+      position: fixed;
+      left: 0; right: 0; bottom: 0;
+      background: var(--nav-bg);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: center;
+      padding: 7px 12px calc(7px + env(safe-area-inset-bottom));
+      gap: 8px;
+      z-index: 50;
+    }
+    .nav-tab {
+      flex: 1;
+      max-width: 170px;
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      padding: 6px 8px;
+      border-radius: 12px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .nav-tab.active { color: var(--text); background: var(--surface); }
+    .nav-icon { font-size: 1.15rem; }
+
+    .modal-backdrop {
+      position: fixed; inset: 0;
+      background: rgba(0, 0, 0, 0.76);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 100;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      border-radius: 20px 20px 0 0;
+      width: 100%;
+      max-width: 580px;
+      padding: 20px 18px calc(24px + env(safe-area-inset-bottom));
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+    .modal h2 { font-size: 1.1rem; margin-bottom: 12px; }
+    .form-group { margin-bottom: 11px; }
+    .form-group label { display: block; font-size: 0.8rem; color: var(--text-muted); margin-bottom: 5px; }
+    .type-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .type-pill {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      padding: 9px 4px;
+      border-radius: 10px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      text-align: center;
+      cursor: pointer;
+    }
+    .type-pill.active { border-color: var(--cycling); background: var(--cycling-bg); color: var(--text); }
+    .form-group input, .form-group textarea {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-family: inherit;
+      font-size: 0.92rem;
+    }
+    .form-group textarea { min-height: 76px; resize: vertical; }
+    .modal-actions { display: flex; gap: 10px; margin-top: 14px; }
+    .modal-actions button { flex: 1; padding: 12px; border-radius: 12px; font-weight: 700; cursor: pointer; }
+    .btn-cancel { background: transparent; border: 1px solid var(--border); color: var(--text-muted); }
+    .btn-save { background: var(--success); border: none; color: #06281e; }
+    .hint-text { font-size: 0.8rem; color: var(--text-muted); margin-bottom: 10px; line-height: 1.4; }
+  </style>
+</head>
+<body>
+
+<div class="app-shell">
+  <header class="header">
+    <div class="header-brand" id="adminTrigger">
+      <h1>Тренировки Анашин.Д</h1>
+      <div class="header-sub">
+        <span class="sync-dot" id="syncDot"></span>
+        <span id="syncText">ОФП и Велоспорт • v4</span>
+      </div>
+    </div>
+    <div class="header-right">
+      <span class="pill" id="weekProgress">0 / 0 вып.</span>
+      <button class="icon-btn" id="themeBtn" title="Сменить тему">🌙</button>
+      <button class="icon-btn" id="resetWeekBtn" title="Сбросить отметки недели">↺</button>
+    </div>
+  </header>
+
+  <div class="admin-bar" id="adminBar">
+    <span class="admin-label">🔓 Режим тренера (онлайн)</span>
+    <button class="btn-logout" id="logoutAdminBtn">🔒 Выйти</button>
+  </div>
+
+  <div class="install-banner" id="installBanner">
+    <div class="install-text">Установить «Тренировки Анашин.Д»</div>
+    <button class="install-btn" id="installBtn">📲 Установить</button>
+  </div>
+
+  <div id="dayView">
+    <div class="penza-mini" id="penzaMiniWidget">
+      <div class="penza-mini-col">
+        <span class="penza-label">Пенза • Сегодня</span>
+        <span class="penza-val" id="miniTodayVal">Загрузка...</span>
+        <span class="penza-sub" id="miniTodaySub">—</span>
+      </div>
+      <div class="penza-mini-col">
+        <span class="penza-label">Пенза • Завтра</span>
+        <span class="penza-val" id="miniTomorrowVal">Загрузка...</span>
+        <span class="penza-sub" id="miniTomorrowSub">—</span>
+      </div>
+    </div>
+
+    <div class="days-grid" id="daysGrid"></div>
+    <main class="card" id="workoutCard"></main>
+  </div>
+
+  <div id="weekView" style="display:none;">
+    <div class="week-list" id="weekList"></div>
+  </div>
+
+  <div id="weatherView" style="display:none;">
+    <div id="weatherFullContent">
+      <div class="weather-hero">Загружаем прогноз для Пензы...</div>
+    </div>
+  </div>
+</div>
+
+<nav class="bottom-nav">
+  <button class="nav-tab active" id="tabDay">
+    <span class="nav-icon">📅</span>
+    <span>План</span>
+  </button>
+  <button class="nav-tab" id="tabWeek">
+    <span class="nav-icon">📋</span>
+    <span>Неделя</span>
+  </button>
+  <button class="nav-tab" id="tabWeather">
+    <span class="nav-icon">🌤</span>
+    <span>Пенза</span>
+  </button>
+</nav>
+
+<div class="modal-backdrop" id="editModal">
+  <div class="modal">
+    <h2 id="modalTitle">Редактировать день</h2>
+    <form id="editForm">
+      <div class="form-group">
+        <label>Будет ли тренировка и какая?</label>
+        <div class="type-row" id="typeSelector">
+          <div class="type-pill" data-type="ofp">ОФП</div>
+          <div class="type-pill" data-type="cycling">Велоспорт</div>
+          <div class="type-pill" data-type="rest">Отдых</div>
+        </div>
+      </div>
+      <div class="form-group">
+        <label for="fieldTitle">Название</label>
+        <input type="text" id="fieldTitle" required />
+      </div>
+      <div class="form-group">
+        <label for="fieldDuration">Длительность</label>
+        <input type="text" id="fieldDuration" placeholder="Например: 1 ч 15 мин" />
+      </div>
+      <div class="form-group">
+        <label for="fieldDesc">План / Заметки</label>
+        <textarea id="fieldDesc" placeholder="Упражнения, маршрут..."></textarea>
+      </div>
+      <div class="form-group">
+        <label for="fieldGear">Форма и вещи (с новой строки)</label>
+        <textarea id="fieldGear" placeholder="Велошлем&#10;Велоформа&#10;Вода"></textarea>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn-cancel" id="closeModalBtn">Отмена</button>
+        <button type="submit" class="btn-save">Сохранить для всех</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="pinModal">
+  <div class="modal">
+    <h2>Вход для тренера</h2>
+    <form id="pinForm">
+      <div id="pinStep">
+        <div class="form-group">
+          <label for="pinInput">Введите код доступа</label>
+          <input type="password" inputmode="numeric" id="pinInput" placeholder="••••" />
+        </div>
+      </div>
+      <div id="firebaseAuthStep" style="display:none;">
+        <p class="hint-text">Подтвердите аккаунт тренера Firebase (достаточно ввести 1 раз на этом телефоне):</p>
+        <div class="form-group">
+          <label for="fbEmail">Email тренера в Firebase</label>
+          <input type="email" id="fbEmail" placeholder="mit.dmi58@gmail.com" />
+        </div>
+        <div class="form-group">
+          <label for="fbPass">Пароль из Firebase</label>
+          <input type="password" id="fbPass" placeholder="Пароль" />
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn-cancel" id="closePinBtn">Отмена</button>
+        <button type="submit" class="btn-save" id="pinSubmitBtn">Войти</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script type="module">
+  import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js';
+  import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js';
+  import { getDatabase, ref, onValue, set } from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-database.js';
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyCzCkUJoBm_fJOQ0dTMRGQYHGVIV06hGY4",
+    authDomain: "anashin-d.firebaseapp.com",
+    databaseURL: "https://anashin-d-default-rtdb.europe-west1.firebasedatabase.app",
+    projectId: "anashin-d",
+    storageBucket: "anashin-d.firebasestorage.app",
+    messagingSenderId: "825682423814",
+    appId: "1:825682423814:web:b0d19742b235bdea939387",
+    measurementId: "G-8PD20GGSP0"
+  };
+
+  const ADMIN_PIN = '1439';
+
+  const DEFAULT_SCHEDULE = [
+    {
+      dayShort: 'Пн', dayFull: 'Понедельник', type: 'ofp',
+      title: 'ОФП: Сила и мышцы кора', duration: '60 мин',
+      desc: 'Разминка 10 мин.\nОсновной блок: приседания, выпады, отжимания, планка, гиперэкстензия (3–4 круга).\nЗаминка и растяжка.',
+      gear: ['Спортивная футболка и шорты', 'Кроссовки с плотной подошвой', 'Коврик для фитнеса', 'Бутылка воды 0.7 л', 'Полотенце']
+    },
+    {
+      dayShort: 'Вт', dayFull: 'Вторник', type: 'cycling',
+      title: 'Велоспорт: Каденс и интервалы', duration: '1 ч 15 мин',
+      desc: 'Раскатка 15 мин на легкой передаче.\nРабота на высокий каденс (90–100 об/мин) и короткие ускорения.\nЗаминка 15 мин.',
+      gear: ['Велошлем', 'Велотрусы с памперсом и джерси', 'Велотуфли / жесткие кроссовки', 'Велоперчатки', 'Спортивные очки', 'Фляга с водой / изотоником']
+    },
+    {
+      dayShort: 'Ср', dayFull: 'Среда', type: 'rest',
+      title: 'День отдыха', duration: 'Без нагрузки',
+      desc: 'Тренировки сегодня нет. Важно выспаться, погулять пешком и дать мышцам восстановиться.',
+      gear: []
+    },
+    {
+      dayShort: 'Чт', dayFull: 'Четверг', type: 'ofp',
+      title: 'ОФП: Выносливость и баланс', duration: '50–60 мин',
+      desc: 'Круговая тренировка на все тело, прыжковые упражнения, баланс и гибкость голеностопа.',
+      gear: ['Удобная спортивная форма', 'Тренировочные кроссовки', 'Скакалка / эспандер', 'Бутылка воды']
+    },
+    {
+      dayShort: 'Пт', dayFull: 'Пятница', type: 'rest',
+      title: 'Отдых перед длительной', duration: 'Без нагрузки',
+      desc: 'Тренировки нет. Можно сделать легкую растяжку и проверить давление в колесах велосипеда.',
+      gear: []
+    },
+    {
+      dayShort: 'Сб', dayFull: 'Суббота', type: 'cycling',
+      title: 'Велоспорт: Длительная поездка', duration: '2–3 часа',
+      desc: 'Ровная аэробная работа. Не забывайте пить каждые 15–20 минут и брать перекус.',
+      gear: ['Велошлем', 'Велоформа', 'Велотуфли и носки', 'Перчатки и велоочки', '2 фляги воды', 'Батончик / гель на перекус', 'Ремкомплект, насос, маячок']
+    },
+    {
+      dayShort: 'Вс', dayFull: 'Воскресенье', type: 'rest',
+      title: 'Выходной / Активный отдых', duration: 'По желанию',
+      desc: 'Плановой тренировки нет. Спокойная прогулка или легкая растяжка.',
+      gear: []
+    }
+  ];
+
+  // Иконка шоссейного велосипеда для iPhone (apple-touch-icon)
+  try {
+    const c = document.createElement('canvas');
+    c.width = 180; c.height = 180;
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = '#0f172a';
+    ctx.fillRect(0, 0, 180, 180);
+    ctx.scale(180 / 512, 180 / 512);
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+
+    ctx.strokeStyle = '#06b6d4';
+    ctx.lineWidth = 14;
+    ctx.beginPath(); ctx.arc(136, 292, 72, 0, Math.PI * 2); ctx.stroke();
+    ctx.beginPath(); ctx.arc(376, 292, 72, 0, Math.PI * 2); ctx.stroke();
+
+    ctx.fillStyle = '#f8fafc';
+    ctx.beginPath(); ctx.arc(136, 292, 9, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(376, 292, 9, 0, Math.PI * 2); ctx.fill();
+
+    ctx.strokeStyle = '#f8fafc';
+    ctx.lineWidth = 14;
+    ctx.beginPath();
+    ctx.moveTo(136, 292); ctx.lineTo(234, 292); ctx.lineTo(336, 190);
+    ctx.moveTo(136, 292); ctx.lineTo(200, 178); ctx.lineTo(330, 168);
+    ctx.moveTo(234, 292); ctx.lineTo(190, 148);
+    ctx.moveTo(324, 156); ctx.lineTo(376, 292);
+    ctx.stroke();
+
+    ctx.strokeStyle = '#f59e0b';
+    ctx.lineWidth = 10;
+    ctx.beginPath(); ctx.arc(234, 292, 20, 0, Math.PI * 2); ctx.stroke();
+
+    ctx.lineWidth = 14;
+    ctx.beginPath();
+    ctx.moveTo(162, 146); ctx.lineTo(214, 146);
+    ctx.moveTo(326, 164); ctx.lineTo(322, 140); ctx.lineTo(378, 140);
+    ctx.bezierCurveTo(408, 140, 408, 194, 378, 194);
+    ctx.lineTo(358, 194);
+    ctx.stroke();
+
+    const link = document.createElement('link');
+    link.rel = 'apple-touch-icon';
+    link.href = c.toDataURL('image/png');
+    document.head.appendChild(link);
+  } catch (e) {}
+
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
+  }
+
+  let deferredPrompt = null;
+  const installBanner = document.getElementById('installBanner');
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault(); deferredPrompt = e; installBanner.classList.add('visible');
+  });
+  document.getElementById('installBtn').onclick = async () => {
+    if (!deferredPrompt) return;
+    deferredPrompt.prompt(); await deferredPrompt.userChoice;
+    deferredPrompt = null; installBanner.classList.remove('visible');
+  };
+  window.addEventListener('appinstalled', () => installBanner.classList.remove('visible'));
+
+  const THEME_KEY = 'workouts_theme_v4';
+  let currentTheme = localStorage.getItem(THEME_KEY) || 'dark';
+  function applyTheme(theme) {
+    currentTheme = theme;
+    document.documentElement.setAttribute('data-theme', theme);
+    document.getElementById('themeBtn').textContent = theme === 'dark' ? '☀️' : '🌙';
+    document.getElementById('metaThemeColor').content = theme === 'dark' ? '#0f172a' : '#f1f5f9';
+    localStorage.setItem(THEME_KEY, theme);
+  }
+  applyTheme(currentTheme);
+  document.getElementById('themeBtn').onclick = () => applyTheme(currentTheme === 'dark' ? 'light' : 'dark');
+
+  const CACHE_SCHED_KEY = 'workouts_cache_v4';
+  const USER_STATE_KEY = 'workouts_user_state_v4';
+  const ADMIN_UNLOCK_KEY = 'workouts_admin_pin_v4';
+
+  function loadUserState() {
+    try {
+      const s = JSON.parse(localStorage.getItem(USER_STATE_KEY) || '{}');
+      return { done: s.done || {}, checkedGear: s.checkedGear || {}, diary: s.diary || {} };
+    } catch (e) {
+      return { done: {}, checkedGear: {}, diary: {} };
+    }
+  }
+  let userState = loadUserState();
+  function saveUserState() { localStorage.setItem(USER_STATE_KEY, JSON.stringify(userState)); }
+
+  function loadCachedSchedule() {
+    try {
+      const s = JSON.parse(localStorage.getItem(CACHE_SCHED_KEY));
+      if (Array.isArray(s) && s.length === 7) return s;
+    } catch (e) {}
+    return JSON.parse(JSON.stringify(DEFAULT_SCHEDULE));
+  }
+  let schedule = loadCachedSchedule();
+
+  function getWeekDates() {
+    const now = new Date();
+    const d = now.getDay();
+    const diffToMon = d === 0 ? -6 : 1 - d;
+    const mon = new Date(now);
+    mon.setHours(0, 0, 0, 0);
+    mon.setDate(now.getDate() + diffToMon);
+    const months = ['янв', 'фев', 'мар', 'апр', 'мая', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек'];
+    return Array.from({ length: 7 }, (_, i) => {
+      const dt = new Date(mon);
+      dt.setDate(mon.getDate() + i);
+      const yyyy = dt.getFullYear();
+      const mm = String(dt.getMonth() + 1).padStart(2, '0');
+      const dd = String(dt.getDate()).padStart(2, '0');
+      return {
+        iso: `${yyyy}-${mm}-${dd}`,
+        short: `${dt.getDate()} ${months[dt.getMonth()]}`,
+        dayFullDate: `${dt.getDate()} ${months[dt.getMonth()]}`
+      };
+    });
+  }
+
+  function formatIso(dt) {
+    const yyyy = dt.getFullYear();
+    const mm = String(dt.getMonth() + 1).padStart(2, '0');
+    const dd = String(dt.getDate()).padStart(2, '0');
+    return `${yyyy}-${mm}-${dd}`;
+  }
+
+  const weekDates = getWeekDates();
+  const todayJs = new Date();
+  const todayIndex = todayJs.getDay() === 0 ? 6 : todayJs.getDay() - 1;
+  const todayIso = formatIso(todayJs);
+  const tomorrowJs = new Date(todayJs); tomorrowJs.setDate(todayJs.getDate() + 1);
+  const tomorrowIso = formatIso(tomorrowJs);
+
+  let selectedDayIndex = todayIndex;
+  let weatherFilter = 'auto';
+
+  const isFirebaseConfigured = Boolean(
+    firebaseConfig.apiKey && !firebaseConfig.apiKey.includes('ВСТАВЬТЕ') && firebaseConfig.databaseURL
+  );
+
+  let auth = null;
+  let db = null;
+  let fbUser = null;
+  let dbEmpty = false;
+  let pinVerified = localStorage.getItem(ADMIN_UNLOCK_KEY) === '1';
+
+  function isTrainerActive() {
+    if (!pinVerified) return false;
+    return isFirebaseConfigured ? Boolean(fbUser) : true;
+  }
+
+  if (isFirebaseConfigured) {
+    try {
+      const app = initializeApp(firebaseConfig);
+      auth = getAuth(app);
+      db = getDatabase(app);
+
+      onAuthStateChanged(auth, (user) => {
+        fbUser = user;
+        render();
+      });
+
+      const schedRef = ref(db, 'schedule');
+      onValue(schedRef, (snapshot) => {
+        const val = snapshot.val();
+        document.getElementById('syncDot').classList.add('online');
+        document.getElementById('syncText').textContent = 'Онлайн • Пенза • v4';
+        if (Array.isArray(val) && val.length === 7) {
+          dbEmpty = false;
+          schedule = val.map((item, idx) => ({
+            ...DEFAULT_SCHEDULE[idx],
+            ...item,
+            gear: Array.isArray(item.gear) ? item.gear : []
+          }));
+          localStorage.setItem(CACHE_SCHED_KEY, JSON.stringify(schedule));
+          render();
+        } else {
+          dbEmpty = true;
+        }
+      }, () => {
+        document.getElementById('syncText').textContent = 'Офлайн • v4';
+      });
+    } catch (e) {
+      console.error('Firebase init error', e);
+    }
+  }
+
+  let weatherData = null;
+
+  function wmoInfo(code) {
+    if (code === 0) return { icon: '☀️', text: 'Ясно', rain: false };
+    if (code <= 2) return { icon: '🌤', text: 'Малооблачно', rain: false };
+    if (code === 3) return { icon: '☁️', text: 'Пасмурно', rain: false };
+    if (code === 45 || code === 48) return { icon: '🌫', text: 'Туман', rain: false };
+    if (code >= 51 && code <= 67) return { icon: '🌧', text: 'Дождь', rain: true };
+    if ((code >= 71 && code <= 77) || code === 85 || code === 86) return { icon: '❄️', text: 'Снег', rain: true };
+    if (code >= 80 && code <= 82) return { icon: '🌦', text: 'Ливень', rain: true };
+    if (code >= 95) return { icon: '⛈', text: 'Гроза', rain: true };
+    return { icon: '🌤', text: 'Переменно', rain: false };
+  }
+
+  async function loadPenzaWeather() {
+    try {
+      const url = 'https://api.open-meteo.com/v1/forecast?latitude=53.2007&longitude=45.0046&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,wind_speed_10m_max&timezone=Europe%2FMoscow&past_days=6&forecast_days=8';
+      const res = await fetch(url);
+      if (!res.ok) return;
+      const data = await res.json();
+      const byDate = {};
+      (data.daily.time || []).forEach((dateStr, i) => {
+        byDate[dateStr] = {
+          date: dateStr,
+          code: data.daily.weather_code[i],
+          tMax: Math.round(data.daily.temperature_2m_max[i]),
+          tMin: Math.round(data.daily.temperature_2m_min[i]),
+          precip: data.daily.precipitation_probability_max[i] ?? 0,
+          wind: Math.round(data.daily.wind_speed_10m_max[i] ?? 0)
+        };
+      });
+      weatherData = {
+        current: {
+          temp: Math.round(data.current.temperature_2m),
+          feels: Math.round(data.current.apparent_temperature),
+          code: data.current.weather_code,
+          wind: Math.round(data.current.wind_speed_10m)
+        },
+        byDate,
+        list: Object.values(byDate).filter(d => d.date >= todayIso).slice(0, 7)
+      };
+      renderWeatherUI();
+      renderWorkoutCard();
+    } catch (e) {
+      document.getElementById('miniTodayVal').textContent = 'Нет сети';
+      document.getElementById('miniTomorrowVal').textContent = 'Нет сети';
+    }
+  }
+
+  function renderWeatherUI() {
+    if (!weatherData) return;
+    const wToday = weatherData.byDate[todayIso];
+    const wTom = weatherData.byDate[tomorrowIso];
+    const curInfo = wmoInfo(weatherData.current.code);
+
+    document.getElementById('miniTodayVal').textContent =
+      `${curInfo.icon} ${weatherData.current.temp > 0 ? '+' : ''}${weatherData.current.temp}°C`;
+    document.getElementById('miniTodaySub').textContent =
+      wToday ? `${curInfo.text} • ветер ${weatherData.current.wind} км/ч` : curInfo.text;
+
+    if (wTom) {
+      const tomInfo = wmoInfo(wTom.code);
+      document.getElementById('miniTomorrowVal').textContent =
+        `${tomInfo.icon} ${wTom.tMin > 0 ? '+' : ''}${wTom.tMin}…${wTom.tMax > 0 ? '+' : ''}${wTom.tMax}°C`;
+      document.getElementById('miniTomorrowSub').textContent =
+        `${tomInfo.text} • осадки ${wTom.precip}%`;
+    }
+
+    const months = ['янв', 'фев', 'мар', 'апр', 'мая', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек'];
+    const daysRus = ['Вс', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб'];
+    const fullEl = document.getElementById('weatherFullContent');
+    fullEl.innerHTML = `
+      <div class="weather-hero">
+        <div class="weather-hero-top">
+          <div>
+            <div class="penza-label">Пенза • Сейчас</div>
+            <div class="weather-temp-big">${curInfo.icon} ${weatherData.current.temp > 0 ? '+' : ''}${weatherData.current.temp}°C</div>
+            <div class="penza-sub">${curInfo.text} • ощущается как ${weatherData.current.feels}°C • ветер ${weatherData.current.wind} км/ч</div>
+          </div>
+        </div>
+        <div class="weather-cards-2">
+          ${wToday ? `
+            <div class="w-subcard">
+              <div class="penza-label">Сегодня</div>
+              <div class="penza-val">${wmoInfo(wToday.code).icon} ${wToday.tMin}…${wToday.tMax}°C</div>
+              <div class="penza-sub">Осадки: ${wToday.precip}% • ${wToday.wind} км/ч</div>
+            </div>
+          ` : ''}
+          ${wTom ? `
+            <div class="w-subcard">
+              <div class="penza-label">Завтра</div>
+              <div class="penza-val">${wmoInfo(wTom.code).icon} ${wTom.tMin}…${wTom.tMax}°C</div>
+              <div class="penza-sub">Осадки: ${wTom.precip}% • ${wTom.wind} км/ч</div>
+            </div>
+          ` : ''}
+        </div>
+      </div>
+      <div class="section-head" style="padding: 0 4px;"><span>Прогноз на неделю в Пензе</span></div>
+      <div class="week-list">
+        ${weatherData.list.map((item, idx) => {
+          const dt = new Date(item.date + 'T12:00:00');
+          const info = wmoInfo(item.code);
+          const dayTag = idx === 0 ? 'Сегодня' : (idx === 1 ? 'Завтра' : `${daysRus[dt.getDay()]}, ${dt.getDate()} ${months[dt.getMonth()]}`);
+          const bikeAdvice = item.tMax < 5 ? 'Зимняя/тёплая экипировка или станок' : (info.rain || item.precip >= 45 ? 'Нужна мембрана и крылья' : (item.tMax >= 18 ? 'Лёгкая велоформа' : 'Ветровка / рукава'));
+          return `
+            <div class="week-row ${idx === 0 ? 'is-today' : ''}">
+              <div>
+                <div class="week-row-day">${dayTag}</div>
+                <div class="week-row-title">${info.icon} ${info.text}</div>
+                <div class="week-row-meta">🚲 ${bikeAdvice} • ветер ${item.wind} км/ч</div>
+              </div>
+              <div style="text-align:right;">
+                <div class="penza-val">${item.tMin > 0 ? '+' : ''}${item.tMin}…${item.tMax > 0 ? '+' : ''}${item.tMax}°</div>
+                <div class="penza-sub">💧 ${item.precip}%</div>
+              </div>
+            </div>
+          `;
+        }).join('')}
+      </div>
+    `;
+  }
+
+  document.getElementById('penzaMiniWidget').onclick = () => switchTab('weather');
+
+  let timerMode = 'countdown';
+  let timerRunning = false;
+  let timerSeconds = 45;
+  let timerInitial = 45;
+  let timerInterval = null;
+  let audioCtx = null;
+
+  function playBeep() {
+    try {
+      if (navigator.vibrate) navigator.vibrate([220, 100, 220, 100, 300]);
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return;
+      if (!audioCtx) audioCtx = new Ctx();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      [0, 0.22, 0.44].forEach((offset) => {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.value = 880;
+        gain.gain.value = 0.25;
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(audioCtx.currentTime + offset);
+        osc.stop(audioCtx.currentTime + offset + 0.14);
+      });
+    } catch (e) {}
+  }
+
+  function formatTimer(sec) {
+    const m = String(Math.floor(sec / 60)).padStart(2, '0');
+    const s = String(sec % 60).padStart(2, '0');
+    return `${m}:${s}`;
+  }
+
+  function stopTimerInterval() {
+    if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
+    timerRunning = false;
+  }
+
+  function updateTimerDisplayOnly() {
+    const el = document.getElementById('timerDisplayEl');
+    if (el) el.textContent = formatTimer(timerSeconds);
+    const btn = document.getElementById('timerStartBtn');
+    if (btn) btn.textContent = timerRunning ? '⏸ Пауза' : '▶ Старт';
+  }
+
+  function toggleTimerRun() {
+    try {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (Ctx && !audioCtx) audioCtx = new Ctx();
+      if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+    } catch (e) {}
+
+    if (timerRunning) {
+      stopTimerInterval();
+      updateTimerDisplayOnly();
+      return;
+    }
+    if (timerMode === 'countdown' && timerSeconds <= 0) timerSeconds = timerInitial;
+    timerRunning = true;
+    updateTimerDisplayOnly();
+    timerInterval = setInterval(() => {
+      if (timerMode === 'countdown') {
+        timerSeconds--;
+        if (timerSeconds <= 0) {
+          timerSeconds = 0;
+          stopTimerInterval();
+          playBeep();
+        }
+      } else {
+        timerSeconds++;
+      }
+      updateTimerDisplayOnly();
+    }, 1000);
+  }
+
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  function getTypeMeta(type) {
+    if (type === 'cycling') return { label: 'Велоспорт • Тренировка есть', short: 'Вело', dot: 'dot-cycling', badge: 'badge-cycling' };
+    if (type === 'ofp') return { label: 'ОФП • Тренировка есть', short: 'ОФП', dot: 'dot-ofp', badge: 'badge-ofp' };
+    return { label: 'Тренировки нет • Отдых', short: 'Отдых', dot: 'dot-rest', badge: 'badge-rest' };
+  }
+
+  function getRecommendedWeatherMode(dayWeather) {
+    if (!dayWeather) return 'cool';
+    const info = wmoInfo(dayWeather.code);
+    if (info.rain || dayWeather.precip >= 45) return 'rain';
+    if (dayWeather.tMax >= 18) return 'hot';
+    return 'cool';
+  }
+
+  function getCyclingWeatherTips(mode) {
+    if (mode === 'hot') return '☀️ Жара: лёгкая продуваемая джерси, солнцезащитный крем, тёмные линзы очков и вторая фляга с изотоником.';
+    if (mode === 'rain') return '🌧 Дождь/сырость: мембранная куртка-дождевик, бахилы на туфли, крылья на велосипед и прозрачные/жёлтые линзы.';
+    return '🧥 Прохладно: термобельё под джерси, ветровка или жилетка, длинные велорейтузы/наколенники, бафф и закрытые перчатки.';
+  }
+
+  function render() {
+    const trainerOn = isTrainerActive();
+    document.getElementById('adminBar').classList.toggle('visible', trainerOn);
+
+    const total = schedule.filter(d => d.type !== 'rest').length;
+    const doneCount = schedule.filter((d, i) => d.type !== 'rest' && userState.done[i]).length;
+    document.getElementById('weekProgress').textContent = `${doneCount} / ${total} вып.`;
+
+    renderDaysGrid();
+    renderWorkoutCard();
+    renderWeekList();
+  }
+
+  function renderDaysGrid() {
+    const grid = document.getElementById('daysGrid');
+    grid.innerHTML = '';
+    schedule.forEach((day, idx) => {
+      const meta = getTypeMeta(day.type);
+      const isDone = Boolean(userState.done[idx]);
+      const btn = document.createElement('button');
+      btn.className = `day-btn ${idx === selectedDayIndex ? 'active' : ''}`;
+      btn.addEventListener('click', () => {
+        selectedDayIndex = idx;
+        weatherFilter = 'auto';
+        render();
+      });
+      btn.innerHTML = `
+        ${isDone && day.type !== 'rest' ? '<span class="day-done-mark">✓</span>' : ''}
+        <span class="day-today">${idx === todayIndex ? 'СЕГ' : ''}</span>
+        <span class="day-name">${day.dayShort}</span>
+        <span class="day-date">${weekDates[idx].short}</span>
+        <span class="day-dot ${meta.dot}"></span>
+        <span class="day-short">${meta.short}</span>
+      `;
+      grid.appendChild(btn);
+    });
+  }
+
+  function renderWorkoutCard() {
+    const day = schedule[selectedDayIndex];
+    const dateInfo = weekDates[selectedDayIndex];
+    const meta = getTypeMeta(day.type);
+    const card = document.getElementById('workoutCard');
+    const dayWeather = weatherData ? weatherData.byDate[dateInfo.iso] : null;
+    const checkedArr = userState.checkedGear[selectedDayIndex] || [];
+    const isDone = Boolean(userState.done[selectedDayIndex]);
+    const diaryEntry = userState.diary[selectedDayIndex] || { stat1: '', stat2: '', note: '' };
+
+    card.innerHTML = '';
+
+    const badgeRow = document.createElement('div');
+    badgeRow.className = 'badge-row';
+    const badgeSpan = document.createElement('span');
+    badgeSpan.className = `badge ${meta.badge}`;
+    badgeSpan.textContent = meta.label;
+    badgeRow.appendChild(badgeSpan);
+
+    if (dayWeather) {
+      const wChip = document.createElement('span');
+      const wInfo = wmoInfo(dayWeather.code);
+      wChip.className = 'day-weather-chip';
+      wChip.textContent = `${wInfo.icon} Пенза: ${dayWeather.tMin > 0 ? '+' : ''}${dayWeather.tMin}…${dayWeather.tMax > 0 ? '+' : ''}${dayWeather.tMax}°`;
+      badgeRow.appendChild(wChip);
+    }
+    card.appendChild(badgeRow);
+
+    const titleEl = document.createElement('h2');
+    titleEl.className = 'card-title';
+    titleEl.textContent = `${day.dayFull} (${dateInfo.dayFullDate}): ${day.title}`;
+    card.appendChild(titleEl);
+
+    const metaEl = document.createElement('div');
+    metaEl.className = 'card-meta';
+    metaEl.textContent = `⏱ Длительность: ${day.duration || 'Не указана'}`;
+    card.appendChild(metaEl);
+
+    if (day.desc) {
+      const descEl = document.createElement('div');
+      descEl.className = 'desc-box';
+      descEl.textContent = day.desc;
+      card.appendChild(descEl);
+    }
+
+    if (day.type === 'cycling') {
+      const activeMode = weatherFilter === 'auto' ? getRecommendedWeatherMode(dayWeather) : weatherFilter;
+      const wgBox = document.createElement('div');
+      wgBox.className = 'weather-gear-box';
+      wgBox.innerHTML = `
+        <div class="wg-title">🚲 Подбор велоформы по погоде ${weatherFilter === 'auto' && dayWeather ? '(по прогнозу в Пензе)' : ''}</div>
+        <div class="wg-tabs">
+          <button type="button" class="wg-btn ${activeMode === 'hot' ? 'active' : ''}" data-mode="hot">☀️ Жара</button>
+          <button type="button" class="wg-btn ${activeMode === 'cool' ? 'active' : ''}" data-mode="cool">🧥 Прохладно</button>
+          <button type="button" class="wg-btn ${activeMode === 'rain' ? 'active' : ''}" data-mode="rain">🌧 Дождь</button>
+        </div>
+        <div class="wg-tips">${getCyclingWeatherTips(activeMode)}</div>
+      `;
+      wgBox.querySelectorAll('.wg-btn').forEach(b => {
+        b.addEventListener('click', () => {
+          weatherFilter = b.dataset.mode;
+          renderWorkoutCard();
+        });
+      });
+      card.appendChild(wgBox);
+    }
+
+    const gearHead = document.createElement('div');
+    gearHead.className = 'section-head';
+    gearHead.innerHTML = `<span>🎒 Какая форма нужна</span>` +
+      (day.gear && day.gear.length ? `<span class="gear-count">${checkedArr.length} / ${day.gear.length}</span>` : '');
+    card.appendChild(gearHead);
+
+    if (day.gear && day.gear.length > 0) {
+      const ul = document.createElement('ul');
+      ul.className = 'gear-list';
+      day.gear.forEach((item, gIdx) => {
+        const isChecked = checkedArr.includes(gIdx);
+        const li = document.createElement('li');
+        li.className = `gear-item ${isChecked ? 'checked' : ''}`;
+        const cb = document.createElement('input');
+        cb.type = 'checkbox';
+        cb.checked = isChecked;
+        const span = document.createElement('span');
+        span.textContent = item;
+        li.appendChild(cb);
+        li.appendChild(span);
+        li.addEventListener('click', () => {
+          const cur = userState.checkedGear[selectedDayIndex] || [];
+          const pos = cur.indexOf(gIdx);
+          if (pos === -1) cur.push(gIdx); else cur.splice(pos, 1);
+          userState.checkedGear[selectedDayIndex] = cur;
+          saveUserState();
+          render();
+        });
+        ul.appendChild(li);
+      });
+      card.appendChild(ul);
+    } else {
+      const rest = document.createElement('div');
+      rest.className = 'rest-box';
+      rest.textContent = 'Спортивная форма сегодня не нужна — день отдыха.';
+      card.appendChild(rest);
+    }
+
+    if (day.type !== 'rest') {
+      const timerBox = document.createElement('div');
+      timerBox.className = 'timer-box';
+      timerBox.innerHTML = `
+        <div class="timer-top">
+          <span style="font-size:0.86rem; font-weight:700;">⏱ Таймер для тренировки</span>
+          <div class="timer-mode-tabs">
+            <button type="button" class="tm-btn ${timerMode === 'countdown' ? 'active' : ''}" data-tmode="countdown">Таймер</button>
+            <button type="button" class="tm-btn ${timerMode === 'stopwatch' ? 'active' : ''}" data-tmode="stopwatch">Секундомер</button>
+          </div>
+        </div>
+        <div class="timer-display" id="timerDisplayEl">${formatTimer(timerSeconds)}</div>
+        ${timerMode === 'countdown' ? `
+          <div class="timer-presets">
+            <button type="button" class="preset-btn" data-sec="30">30с</button>
+            <button type="button" class="preset-btn" data-sec="45">45с</button>
+            <button type="button" class="preset-btn" data-sec="60">60с</button>
+            <button type="button" class="preset-btn" data-sec="90">90с</button>
+          </div>
+        ` : ''}
+        <div class="timer-controls">
+          <button type="button" class="t-start" id="timerStartBtn">${timerRunning ? '⏸ Пауза' : '▶ Старт'}</button>
+          <button type="button" class="t-reset" id="timerResetBtn">↺ Сброс</button>
+        </div>
+      `;
+      timerBox.querySelectorAll('.tm-btn').forEach(b => {
+        b.addEventListener('click', () => {
+          stopTimerInterval();
+          timerMode = b.dataset.tmode;
+          timerSeconds = timerMode === 'countdown' ? timerInitial : 0;
+          renderWorkoutCard();
+        });
+      });
+      timerBox.querySelectorAll('.preset-btn').forEach(b => {
+        b.addEventListener('click', () => {
+          stopTimerInterval();
+          timerInitial = Number(b.dataset.sec);
+          timerSeconds = timerInitial;
+          updateTimerDisplayOnly();
+        });
+      });
+      timerBox.querySelector('#timerStartBtn').addEventListener('click', toggleTimerRun);
+      timerBox.querySelector('#timerResetBtn').addEventListener('click', () => {
+        stopTimerInterval();
+        timerSeconds = timerMode === 'countdown' ? timerInitial : 0;
+        updateTimerDisplayOnly();
+      });
+      card.appendChild(timerBox);
+    }
+
+    const diaryBox = document.createElement('div');
+    diaryBox.className = 'diary-box';
+    diaryBox.innerHTML = `
+      <div class="section-head" style="margin-bottom:8px;">
+        <span>📝 Личный дневник (только на вашем телефоне)</span>
+      </div>
+      <div class="diary-grid">
+        <input type="text" class="diary-input" id="dStat1" placeholder="${day.type === 'cycling' ? 'Дистанция (км)' : 'Подходы / круги'}" value="${escapeHtml(diaryEntry.stat1)}" />
+        <input type="text" class="diary-input" id="dStat2" placeholder="Пульс / самочувствие" value="${escapeHtml(diaryEntry.stat2)}" />
+      </div>
+      <input type="text" class="diary-input" id="dNote" placeholder="Личная заметка о тренировке..." value="${escapeHtml(diaryEntry.note)}" />
+      <div class="diary-status" id="diaryStatus"></div>
+    `;
+    const saveDiaryHandler = () => {
+      userState.diary[selectedDayIndex] = {
+        stat1: diaryBox.querySelector('#dStat1').value,
+        stat2: diaryBox.querySelector('#dStat2').value,
+        note: diaryBox.querySelector('#dNote').value
+      };
+      saveUserState();
+      diaryBox.querySelector('#diaryStatus').textContent = '✓ Сохранено на вашем телефоне';
+    };
+    diaryBox.querySelectorAll('input').forEach(inp => inp.addEventListener('input', saveDiaryHandler));
+    card.appendChild(diaryBox);
+
+    if (day.type !== 'rest') {
+      const doneBtn = document.createElement('button');
+      doneBtn.type = 'button';
+      doneBtn.className = `btn-primary ${isDone ? 'is-done' : ''}`;
+      doneBtn.textContent = isDone ? '✓ Тренировка выполнена' : 'Отметить выполненной';
+      doneBtn.addEventListener('click', () => {
+        userState.done[selectedDayIndex] = !userState.done[selectedDayIndex];
+        saveUserState();
+        render();
+      });
+      card.appendChild(doneBtn);
+    }
+
+    if (isTrainerActive()) {
+      const editBtn = document.createElement('button');
+      editBtn.type = 'button';
+      editBtn.className = 'btn-edit';
+      editBtn.textContent = '✏️ Редактировать день (для всех)';
+      editBtn.addEventListener('click', openEditModal);
+      card.appendChild(editBtn);
+    }
+  }
+
+  function renderWeekList() {
+    const list = document.getElementById('weekList');
+    list.innerHTML = '';
+    schedule.forEach((day, idx) => {
+      const meta = getTypeMeta(day.type);
+      const dateInfo = weekDates[idx];
+      const checkedCount = (userState.checkedGear[idx] || []).length;
+      const isDone = Boolean(userState.done[idx]);
+      const row = document.createElement('div');
+      row.className = `week-row ${idx === todayIndex ? 'is-today' : ''}`;
+      row.addEventListener('click', () => {
+        selectedDayIndex = idx;
+        weatherFilter = 'auto';
+        switchTab('day');
+        render();
+      });
+      row.innerHTML = `
+        <div>
+          <div class="week-row-day">${escapeHtml(day.dayFull)}, ${dateInfo.short} ${idx === todayIndex ? '• СЕГОДНЯ' : ''}</div>
+          <div class="week-row-title">${escapeHtml(day.title)}</div>
+          <div class="week-row-meta">⏱ ${escapeHtml(day.duration || '—')}${day.gear.length ? ` • Форма: ${checkedCount}/${day.gear.length}` : ''}</div>
+        </div>
+        <div style="text-align:right; flex-shrink:0;">
+          <span class="badge ${meta.badge}">${meta.short}</span>
+          ${isDone && day.type !== 'rest' ? '<div style="color:var(--success); font-size:0.78rem; margin-top:4px; font-weight:700;">✓ Вып.</div>' : ''}
+        </div>
+      `;
+      list.appendChild(row);
+    });
+  }
+
+  function switchTab(tab) {
+    document.getElementById('dayView').style.display = tab === 'day' ? 'block' : 'none';
+    document.getElementById('weekView').style.display = tab === 'week' ? 'block' : 'none';
+    document.getElementById('weatherView').style.display = tab === 'weather' ? 'block' : 'none';
+    document.getElementById('tabDay').classList.toggle('active', tab === 'day');
+    document.getElementById('tabWeek').classList.toggle('active', tab === 'week');
+    document.getElementById('tabWeather').classList.toggle('active', tab === 'weather');
+  }
+  document.getElementById('tabDay').onclick = () => switchTab('day');
+  document.getElementById('tabWeek').onclick = () => switchTab('week');
+  document.getElementById('tabWeather').onclick = () => switchTab('weather');
+
+  document.getElementById('resetWeekBtn').onclick = () => {
+    if (confirm('Сбросить ваши отметки выполнения и собранной формы на новую неделю?')) {
+      userState.done = {};
+      userState.checkedGear = {};
+      saveUserState();
+      render();
+    }
+  };
+
+  let tapCount = 0;
+  let tapTimer = null;
+  const pinModal = document.getElementById('pinModal');
+  const pinStep = document.getElementById('pinStep');
+  const fbAuthStep = document.getElementById('firebaseAuthStep');
+
+  function openPinModal() {
+    document.getElementById('pinInput').value = '';
+    if (pinVerified && isFirebaseConfigured && !fbUser) {
+      pinStep.style.display = 'none';
+      fbAuthStep.style.display = 'block';
+    } else {
+      pinStep.style.display = 'block';
+      fbAuthStep.style.display = 'none';
+    }
+    pinModal.classList.add('open');
+  }
+
+  document.getElementById('adminTrigger').onclick = () => {
+    if (isTrainerActive()) return;
+    tapCount++;
+    clearTimeout(tapTimer);
+    if (tapCount >= 5) {
+      tapCount = 0;
+      openPinModal();
+    } else {
+      tapTimer = setTimeout(() => { tapCount = 0; }, 2000);
+    }
+  };
+
+  document.getElementById('closePinBtn').onclick = () => pinModal.classList.remove('open');
+  pinModal.onclick = (e) => { if (e.target === pinModal) pinModal.classList.remove('open'); };
+
+  document.getElementById('pinForm').onsubmit = async (e) => {
+    e.preventDefault();
+    if (pinStep.style.display !== 'none') {
+      const code = document.getElementById('pinInput').value.trim();
+      if (code !== ADMIN_PIN) {
+        alert('Неверный код');
+        return;
+      }
+      pinVerified = true;
+      localStorage.setItem(ADMIN_UNLOCK_KEY, '1');
+      if (isFirebaseConfigured && !fbUser) {
+        pinStep.style.display = 'none';
+        fbAuthStep.style.display = 'block';
+        return;
+      }
+      pinModal.classList.remove('open');
+      render();
+    } else if (isFirebaseConfigured && auth) {
+      const email = document.getElementById('fbEmail').value.trim();
+      const pass = document.getElementById('fbPass').value;
+      const btn = document.getElementById('pinSubmitBtn');
+      btn.textContent = 'Входим...';
+      try {
+        await signInWithEmailAndPassword(auth, email, pass);
+        if (dbEmpty && db) {
+          await set(ref(db, 'schedule'), schedule);
+          dbEmpty = false;
+        }
+        pinModal.classList.remove('open');
+        render();
+      } catch (err) {
+        alert('Ошибка входа Firebase (' + (err.code || 'проверьте Email и пароль') + ')');
+      } finally {
+        btn.textContent = 'Войти';
+      }
+    }
+  };
+
+  document.getElementById('logoutAdminBtn').onclick = async () => {
+    pinVerified = false;
+    localStorage.removeItem(ADMIN_UNLOCK_KEY);
+    if (auth && fbUser) {
+      try { await signOut(auth); } catch (e) {}
+    }
+    render();
+  };
+
+  const editModal = document.getElementById('editModal');
+  const typePills = document.querySelectorAll('.type-pill');
+  let editSelectedType = 'ofp';
+
+  function updateTypePills(val) {
+    editSelectedType = val;
+    typePills.forEach(p => p.classList.toggle('active', p.dataset.type === val));
+  }
+  typePills.forEach(p => p.addEventListener('click', () => updateTypePills(p.dataset.type)));
+
+  function openEditModal() {
+    if (!isTrainerActive()) return;
+    const day = schedule[selectedDayIndex];
+    document.getElementById('modalTitle').textContent = `Редактировать: ${day.dayFull}`;
+    updateTypePills(day.type);
+    document.getElementById('fieldTitle').value = day.title;
+    document.getElementById('fieldDuration').value = day.duration;
+    document.getElementById('fieldDesc').value = day.desc;
+    document.getElementById('fieldGear').value = (day.gear || []).join('\n');
+    editModal.classList.add('open');
+  }
+
+  document.getElementById('closeModalBtn').onclick = () => editModal.classList.remove('open');
+  editModal.onclick = (e) => { if (e.target === editModal) editModal.classList.remove('open'); };
+
+  document.getElementById('editForm').onsubmit = async (e) => {
+    e.preventDefault();
+    if (!isTrainerActive()) return;
+    const updated = schedule.map((d, i) => {
+      if (i !== selectedDayIndex) return d;
+      return {
+        dayShort: d.dayShort,
+        dayFull: d.dayFull,
+        type: editSelectedType,
+        title: document.getElementById('fieldTitle').value.trim() || 'Тренировка',
+        duration: document.getElementById('fieldDuration').value.trim(),
+        desc: document.getElementById('fieldDesc').value.trim(),
+        gear: document.getElementById('fieldGear').value.split('\n').map(s => s.trim()).filter(Boolean)
+      };
+    });
+
+    schedule = updated;
+    localStorage.setItem(CACHE_SCHED_KEY, JSON.stringify(schedule));
+
+    if (isFirebaseConfigured && db && fbUser) {
+      try {
+        await set(ref(db, 'schedule'), schedule);
+      } catch (err) {
+        alert('Не удалось сохранить в Firebase (' + (err.code || 'проверьте Rules') + ').');
+        return;
+      }
+    }
+    editModal.classList.remove('open');
+    render();
+  };
+
+  render();
+  loadPenzaWeather();
+</script>
+</body>
+</html>
