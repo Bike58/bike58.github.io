@@ -117,7 +117,17 @@
       flex-wrap: wrap;
     }
     .admin-bar.visible { display: flex; }
-    .admin-label { font-size: 0.82rem; font-weight: 700; color: var(--ofp); }
+    .admin-label { font-size: 0.82rem; font-weight: 700; color: var(--ofp); display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .admin-online-pill {
+      background: var(--success-bg);
+      color: var(--success);
+      border: 1px solid var(--success);
+      border-radius: 999px;
+      padding: 2px 8px;
+      font-size: 0.74rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
     .admin-actions { display: flex; gap: 6px; align-items: center; }
     .btn-trainer-menu {
       background: var(--ofp);
@@ -734,7 +744,7 @@
     /* Меню тренера */
     .trainer-tabs {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(2, 1fr);
       gap: 6px;
       margin-bottom: 14px;
     }
@@ -743,8 +753,8 @@
       border: 1px solid var(--border);
       color: var(--text-muted);
       border-radius: 10px;
-      padding: 8px 4px;
-      font-size: 0.78rem;
+      padding: 9px 6px;
+      font-size: 0.79rem;
       font-weight: 700;
       cursor: pointer;
       text-align: center;
@@ -754,6 +764,45 @@
       border-color: var(--ofp);
       color: var(--text);
     }
+
+    .online-stats-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .online-stat-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+    }
+    .online-stat-num { font-size: 1.35rem; font-weight: 900; }
+    .online-stat-lbl { font-size: 0.72rem; color: var(--text-muted); font-weight: 600; }
+    .trainer-self-card {
+      background: var(--ofp-bg);
+      border: 1px solid var(--ofp);
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      font-size: 0.84rem;
+      font-weight: 700;
+    }
+    .presence-row {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .presence-row.is-live { border-color: var(--success); }
 
     .att-row {
       background: var(--bg);
@@ -939,7 +988,7 @@
       <h1>Тренировки с тренером Анашин.Д</h1>
       <div class="header-sub">
         <span class="sync-dot" id="syncDot"></span>
-        <span id="syncText">ОФП и Велоспорт • v8</span>
+        <span id="syncText">ОФП и Велоспорт • v9</span>
       </div>
     </div>
     <div class="header-right">
@@ -950,7 +999,10 @@
   </header>
 
   <div class="admin-bar" id="adminBar">
-    <span class="admin-label">🔓 Тренер</span>
+    <div class="admin-label">
+      <span>🔓 Тренер</span>
+      <span class="admin-online-pill" id="adminOnlineBadge" title="Кто сейчас онлайн">🟢 Онлайн: 0</span>
+    </div>
     <div class="admin-actions">
       <button class="btn-trainer-menu" id="openTrainerMenuBtn">📋 Меню тренера</button>
       <button class="btn-logout" id="logoutAdminBtn">🔒 Выйти</button>
@@ -1313,6 +1365,7 @@
     <div class="trainer-tabs">
       <button type="button" class="tr-tab active" id="trTabAttendance">✅ Посещаемость</button>
       <button type="button" class="tr-tab" id="trTabStudents">👥 Ученики / Оценки</button>
+      <button type="button" class="tr-tab" id="trTabOnline">🟢 Онлайн</button>
       <button type="button" class="tr-tab" id="trTabSettings">⚙️ Контакты</button>
     </div>
 
@@ -1358,7 +1411,35 @@
       <div id="trStudentsList"></div>
     </div>
 
-    <!-- ПОДВКЛАДКА 3: КОНТАКТЫ ДЛЯ ОТЧЁТОВ -->
+    <!-- ПОДВКЛАДКА 3: КТО АВТОРИЗОВАЛСЯ И ОНЛАЙН (ТОЛЬКО ДЛЯ ТРЕНЕРА) -->
+    <div id="trOnlinePane" style="display:none;">
+      <div class="trainer-self-card" id="trSelfOnlineCard">
+        <span>🏆 Вы (Тренер Анашин.Д)</span>
+        <span style="color:var(--success);">🟢 В сети</span>
+      </div>
+      <div class="online-stats-grid">
+        <div class="online-stat-box">
+          <div class="online-stat-num" id="trStatOnlineCount" style="color:var(--success);">0</div>
+          <div class="online-stat-lbl">Учеников сейчас онлайн</div>
+        </div>
+        <div class="online-stat-box">
+          <div class="online-stat-num" id="trStatAuthCount">0</div>
+          <div class="online-stat-lbl">Авторизовались (с именем)</div>
+        </div>
+      </div>
+      <div class="section-head" style="margin-bottom:8px;">
+        <span style="font-size:0.84rem;">Пользователи приложения</span>
+        <select id="trOnlineFilter" class="select-input" style="width:auto; padding:5px 8px; font-size:0.76rem;">
+          <option value="all">Все</option>
+          <option value="online">Только онлайн</option>
+          <option value="senior">Старшая группа</option>
+          <option value="junior">Младшая группа</option>
+        </select>
+      </div>
+      <div id="trOnlineList"></div>
+    </div>
+
+    <!-- ПОДВКЛАДКА 4: КОНТАКТЫ ДЛЯ ОТЧЁТОВ -->
     <div id="trSettingsPane" style="display:none;">
       <p class="hint-text">Укажите ваш Email и ссылку на ВК — эти контакты автоматически подставятся всем ученикам при экспорте дневника.</p>
       <div class="form-group">
@@ -1377,7 +1458,7 @@
 <script type="module">
   import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js';
   import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js';
-  import { getDatabase, ref, onValue, set, push, query, limitToLast, remove } from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-database.js';
+  import { getDatabase, ref, onValue, set, push, query, limitToLast, remove, update, onDisconnect, serverTimestamp } from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-database.js';
 
   const firebaseConfig = {
     apiKey: "AIzaSyCzCkUJoBm_fJOQ0dTMRGQYHGVIV06hGY4",
@@ -1593,6 +1674,7 @@
   let chatMessagesList = [];
   let chatInitialized = false;
   let lastNotifiedChatTs = 0;
+  let presenceMap = {};
 
   try {
     chatMessagesList = JSON.parse(localStorage.getItem(CHAT_CACHE_KEY) || '[]');
@@ -1779,7 +1861,7 @@
   function showTrainerRulesError(err) {
     const el = document.getElementById('trRulesStatus');
     el.style.display = 'block';
-    el.textContent = `Ошибка Firebase (${err.code || err.message}). Обновите Rules в Firebase Realtime Database. Данные сохранены локально.`;
+    el.textContent = `Ошибка Firebase (${err.code || err.message}). Обновите Rules в Firebase Realtime Database.`;
   }
 
   async function syncTrainerDataToCloud() {
@@ -1849,6 +1931,73 @@
     for (const st of trainerData.students) {
       await publishStudentFeedback(st);
     }
+  }
+
+  // ПРИСУТСТВИЕ И ОНЛАЙН-СТАТУС
+  function getDeviceLabel() {
+    const ua = navigator.userAgent || '';
+    if (/iPhone|iPad|iPod/i.test(ua)) return 'iPhone';
+    if (/Android/i.test(ua)) return 'Android';
+    return 'ПК';
+  }
+
+  let isRtdbConnected = false;
+  function updateMyPresence(onlineFlag = true) {
+    if (!isFirebaseConfigured || !db) return;
+    const myPresRef = ref(db, `presence/${myClientId}`);
+    const trainerOn = isTrainerActive();
+    const payload = {
+      clientId: myClientId,
+      name: trainerOn ? 'Анашин.Д (Тренер)' : (userProfile.name || ''),
+      group: trainerOn ? 'trainer' : (userProfile.group || 'none'),
+      role: trainerOn ? 'trainer' : 'student',
+      device: getDeviceLabel(),
+      online: Boolean(onlineFlag),
+      lastSeen: serverTimestamp()
+    };
+    set(myPresRef, payload).catch(() => {});
+  }
+
+  function setupPresenceTracking() {
+    if (!isFirebaseConfigured || !db) return;
+    const connectedRef = ref(db, '.info/connected');
+    const myPresRef = ref(db, `presence/${myClientId}`);
+
+    onValue(connectedRef, (snap) => {
+      isRtdbConnected = Boolean(snap.val());
+      if (isRtdbConnected) {
+        onDisconnect(myPresRef).update({
+          online: false,
+          lastSeen: serverTimestamp()
+        }).catch(() => {});
+        updateMyPresence(!document.hidden);
+      }
+    });
+
+    document.addEventListener('visibilitychange', () => {
+      if (!isRtdbConnected) return;
+      if (document.hidden) {
+        update(myPresRef, { online: false, lastSeen: serverTimestamp() }).catch(() => {});
+      } else {
+        updateMyPresence(true);
+      }
+    });
+
+    setInterval(() => {
+      if (isRtdbConnected && !document.hidden) {
+        updateMyPresence(true);
+      }
+    }, 60000);
+  }
+
+  function isPresenceOnline(u) {
+    if (!u || !u.online) return false;
+    if (!u.lastSeen) return true;
+    return (Date.now() - u.lastSeen) < 3 * 60 * 1000;
+  }
+
+  function getOnlineStudentsCount() {
+    return Object.values(presenceMap).filter(u => u && u.role !== 'trainer' && isPresenceOnline(u)).length;
   }
 
   // ЗВУКИ И УВЕДОМЛЕНИЯ (ЧАТ + ТРЕНИРОВКИ)
@@ -1965,40 +2114,60 @@
   }
 
   let trainerDataSubscribed = false;
+  let presenceSubscribed = false;
   if (isFirebaseConfigured) {
     try {
       const app = initializeApp(firebaseConfig);
       auth = getAuth(app);
       db = getDatabase(app);
 
+      setupPresenceTracking();
+
       onAuthStateChanged(auth, (user) => {
         fbUser = user;
-        if (user && !trainerDataSubscribed) {
-          trainerDataSubscribed = true;
-          onValue(ref(db, 'trainerData'), (snap) => {
-            const val = snap.val();
-            if (val && typeof val === 'object') {
-              trainerData = {
-                students: Array.isArray(val.students) ? val.students : (val.students ? Object.values(val.students) : []),
-                attendance: val.attendance || {},
-                reviews: val.reviews || {}
-              };
-              saveTrainerDataLocal();
-              if (document.getElementById('trainerModal').classList.contains('open')) {
-                renderTrainerMenu();
+        if (user) {
+          if (!trainerDataSubscribed) {
+            trainerDataSubscribed = true;
+            onValue(ref(db, 'trainerData'), (snap) => {
+              const val = snap.val();
+              if (val && typeof val === 'object') {
+                trainerData = {
+                  students: Array.isArray(val.students) ? val.students : (val.students ? Object.values(val.students) : []),
+                  attendance: val.attendance || {},
+                  reviews: val.reviews || {}
+                };
+                saveTrainerDataLocal();
+                if (document.getElementById('trainerModal').classList.contains('open')) {
+                  renderTrainerMenu();
+                }
               }
-            }
-          }, (err) => {
-            if (isTrainerActive()) showTrainerRulesError(err);
-          });
+            }, (err) => {
+              if (isTrainerActive()) showTrainerRulesError(err);
+            });
+          }
+          if (!presenceSubscribed) {
+            presenceSubscribed = true;
+            onValue(ref(db, 'presence'), (snap) => {
+              presenceMap = snap.val() || {};
+              renderAdminOnlineBadge();
+              if (document.getElementById('trainerModal').classList.contains('open') && activeTrainerTab === 'online') {
+                renderTrainerOnline();
+              }
+            }, (err) => {
+              if (isTrainerActive()) showTrainerRulesError(err);
+            });
+          }
+        } else {
+          presenceMap = {};
         }
+        updateMyPresence(!document.hidden);
         render();
       });
 
       onValue(ref(db, 'schedule'), (snapshot) => {
         const val = snapshot.val();
         document.getElementById('syncDot').classList.add('online');
-        document.getElementById('syncText').textContent = 'Онлайн • Пенза • v8';
+        document.getElementById('syncText').textContent = 'Онлайн • Пенза • v9';
         if (Array.isArray(val) && val.length === 7) {
           dbEmpty = false;
           schedule = val.map((item, idx) => ({
@@ -2014,7 +2183,7 @@
           dbEmpty = true;
         }
       }, () => {
-        document.getElementById('syncText').textContent = 'Офлайн • v8';
+        document.getElementById('syncText').textContent = 'Офлайн • v9';
       });
 
       onValue(ref(db, 'trainerConfig'), (snap) => {
@@ -2259,6 +2428,14 @@
   }
   document.getElementById('homeGradeBanner').onclick = () => switchTab('diary');
 
+  function renderAdminOnlineBadge() {
+    const cnt = getOnlineStudentsCount();
+    const badge = document.getElementById('adminOnlineBadge');
+    if (badge) badge.textContent = `🟢 Онлайн: ${cnt}`;
+    const tabBtn = document.getElementById('trTabOnline');
+    if (tabBtn) tabBtn.textContent = `🟢 Онлайн (${cnt})`;
+  }
+
   // ОБЩИЙ РЕНДЕР
   function render() {
     const trainerOn = isTrainerActive();
@@ -2266,6 +2443,7 @@
     document.getElementById('notifBtn').classList.toggle('active-notif', notifSettings.enabled || chatNotifSettings.soundEnabled);
     document.getElementById('chatNotifQuickBtn').textContent = chatNotifSettings.soundEnabled ? '🔔 Звук' : '🔕 Без звука';
 
+    renderAdminOnlineBadge();
     renderHomeGradeBanner();
     renderDaysGrid();
     renderWorkoutCard();
@@ -2984,6 +3162,7 @@
     }
     userProfile = { name, group: profileGroupTemp };
     saveProfile();
+    updateMyPresence(!document.hidden);
     profileModal.classList.remove('open');
     render();
   };
@@ -3239,6 +3418,7 @@
         return;
       }
       pinModal.classList.remove('open');
+      updateMyPresence(!document.hidden);
       render();
     } else if (isFirebaseConfigured && auth) {
       const email = document.getElementById('fbEmail').value.trim();
@@ -3252,6 +3432,7 @@
           dbEmpty = false;
         }
         pinModal.classList.remove('open');
+        updateMyPresence(!document.hidden);
         render();
       } catch (err) {
         alert('Ошибка входа Firebase (' + (err.code || 'проверьте Email и пароль') + ')');
@@ -3267,6 +3448,7 @@
     if (auth && fbUser) {
       try { await signOut(auth); } catch (e) {}
     }
+    updateMyPresence(!document.hidden);
     render();
   };
 
@@ -3337,7 +3519,7 @@
     render();
   };
 
-  // МЕНЮ ТРЕНЕРА (ПОСЕЩАЕМОСТЬ, УЧЕНИКИ, ОЦЕНКИ И КОНТАКТЫ)
+  // МЕНЮ ТРЕНЕРА (ПОСЕЩАЕМОСТЬ, УЧЕНИКИ, ОНЛАЙН И КОНТАКТЫ)
   const trainerModal = document.getElementById('trainerModal');
   let activeTrainerTab = 'attendance';
 
@@ -3345,34 +3527,144 @@
     activeTrainerTab = tab;
     document.getElementById('trTabAttendance').classList.toggle('active', tab === 'attendance');
     document.getElementById('trTabStudents').classList.toggle('active', tab === 'students');
+    document.getElementById('trTabOnline').classList.toggle('active', tab === 'online');
     document.getElementById('trTabSettings').classList.toggle('active', tab === 'settings');
     document.getElementById('trAttendancePane').style.display = tab === 'attendance' ? 'block' : 'none';
     document.getElementById('trStudentsPane').style.display = tab === 'students' ? 'block' : 'none';
+    document.getElementById('trOnlinePane').style.display = tab === 'online' ? 'block' : 'none';
     document.getElementById('trSettingsPane').style.display = tab === 'settings' ? 'block' : 'none';
     renderTrainerMenu();
   }
 
   document.getElementById('trTabAttendance').onclick = () => switchTrainerTab('attendance');
   document.getElementById('trTabStudents').onclick = () => switchTrainerTab('students');
+  document.getElementById('trTabOnline').onclick = () => switchTrainerTab('online');
   document.getElementById('trTabSettings').onclick = () => switchTrainerTab('settings');
 
-  document.getElementById('openTrainerMenuBtn').onclick = () => {
+  function openTrainerModal(initialTab = null) {
     if (!isTrainerActive()) return;
     if (!document.getElementById('trDateInput').value) document.getElementById('trDateInput').value = todayIso;
     if (!document.getElementById('trMonthInput').value) document.getElementById('trMonthInput').value = todayIso.slice(0, 7);
     document.getElementById('trEmailInput').value = trainerConfig.email || '';
     document.getElementById('trVkInput').value = trainerConfig.vkUrl || '';
-    renderTrainerMenu();
+    if (initialTab) switchTrainerTab(initialTab);
+    else renderTrainerMenu();
     trainerModal.classList.add('open');
     syncAllFeedbackIfNeeded();
-  };
+  }
+
+  document.getElementById('openTrainerMenuBtn').onclick = () => openTrainerModal(null);
+  document.getElementById('adminOnlineBadge').onclick = () => openTrainerModal('online');
   document.getElementById('closeTrainerModalBtn').onclick = () => trainerModal.classList.remove('open');
   trainerModal.onclick = (e) => { if (e.target === trainerModal) trainerModal.classList.remove('open'); };
 
   function renderTrainerMenu() {
     if (activeTrainerTab === 'attendance') renderTrainerAttendance();
     else if (activeTrainerTab === 'students') renderTrainerStudents();
+    else if (activeTrainerTab === 'online') renderTrainerOnline();
   }
+
+  function formatLastSeen(ts) {
+    if (!ts) return 'время неизвестно';
+    const diffSec = Math.max(0, Math.floor((Date.now() - ts) / 1000));
+    if (diffSec < 60) return 'только что';
+    if (diffSec < 3600) return `${Math.floor(diffSec / 60)} мин назад`;
+    const d = new Date(ts);
+    const hhmm = `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+    if (formatIso(d) === todayIso) return `сегодня в ${hhmm}`;
+    return `${formatRusDate(formatIso(d))} в ${hhmm}`;
+  }
+
+  function renderTrainerOnline() {
+    const allEntries = Object.values(presenceMap || {}).filter(Boolean);
+    const studentsOnly = allEntries.filter(u => u.role !== 'trainer');
+    const onlineStudents = studentsOnly.filter(u => isPresenceOnline(u));
+    const authorizedWithName = studentsOnly.filter(u => Boolean((u.name || '').trim()));
+
+    document.getElementById('trStatOnlineCount').textContent = String(onlineStudents.length);
+    document.getElementById('trStatAuthCount').textContent = String(authorizedWithName.length);
+
+    const filter = document.getElementById('trOnlineFilter').value;
+    let list = studentsOnly.slice();
+    if (filter === 'online') list = list.filter(u => isPresenceOnline(u));
+    else if (filter === 'senior') list = list.filter(u => u.group === 'senior');
+    else if (filter === 'junior') list = list.filter(u => u.group === 'junior');
+
+    list.sort((a, b) => {
+      const ao = isPresenceOnline(a) ? 1 : 0;
+      const bo = isPresenceOnline(b) ? 1 : 0;
+      if (ao !== bo) return bo - ao;
+      return (b.lastSeen || 0) - (a.lastSeen || 0);
+    });
+
+    const listEl = document.getElementById('trOnlineList');
+    if (list.length === 0) {
+      listEl.innerHTML = '<div class="rest-box">Пока никто из учеников не попадает под этот фильтр.</div>';
+      return;
+    }
+
+    const existingStudentNames = new Set(trainerData.students.map(s => normalizeNameWords(s.name)));
+    listEl.innerHTML = '';
+
+    list.forEach(u => {
+      const live = isPresenceOnline(u);
+      const displayName = (u.name || '').trim() || 'Гость (имя ещё не введено)';
+      const grpBadge = u.group === 'senior'
+        ? '<span class="badge badge-senior" style="font-size:0.68rem; padding:2px 7px;">Старшая</span>'
+        : (u.group === 'junior'
+          ? '<span class="badge badge-junior" style="font-size:0.68rem; padding:2px 7px;">Младшая</span>'
+          : '<span class="badge badge-all" style="font-size:0.68rem; padding:2px 7px;">Без группы</span>');
+
+      const alreadyInList = Boolean((u.name || '').trim()) && existingStudentNames.has(normalizeNameWords(u.name));
+
+      const row = document.createElement('div');
+      row.className = `presence-row ${live ? 'is-live' : ''}`;
+      row.innerHTML = `
+        <div style="min-width:0;">
+          <div style="font-size:0.9rem; font-weight:700; word-break:break-word;">
+            ${live ? '🟢' : '⚪'} ${escapeHtml(displayName)}
+          </div>
+          <div style="display:flex; flex-wrap:wrap; gap:5px; align-items:center; margin-top:4px;">
+            ${grpBadge}
+            <span style="font-size:0.72rem; color:var(--text-muted);">📱 ${escapeHtml(u.device || 'Устройство')}</span>
+            <span style="font-size:0.72rem; color:${live ? 'var(--success)' : 'var(--text-muted)'}; font-weight:${live ? '700' : '400'};">
+              ${live ? '• Онлайн' : `• Был(а) ${formatLastSeen(u.lastSeen)}`}
+            </span>
+          </div>
+        </div>
+        <div style="display:flex; flex-direction:column; gap:5px; flex-shrink:0; align-items:flex-end;">
+          ${((u.name || '').trim() && !alreadyInList) ? '<button type="button" class="small-btn add-from-online-btn" style="font-size:0.72rem; padding:4px 8px; color:var(--success); border-color:var(--success);">+ В список</button>' : ''}
+          <button type="button" class="small-btn del-pres-btn" style="font-size:0.72rem; padding:4px 8px; color:var(--danger);">🗑</button>
+        </div>
+      `;
+
+      const addBtn = row.querySelector('.add-from-online-btn');
+      if (addBtn) {
+        addBtn.onclick = async () => {
+          const newSt = {
+            id: 'st_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+            name: u.name.trim(),
+            group: u.group === 'junior' ? 'junior' : 'senior'
+          };
+          trainerData.students.push(newSt);
+          await syncTrainerDataToCloud();
+          await publishStudentFeedback(newSt);
+          renderTrainerOnline();
+        };
+      }
+
+      row.querySelector('.del-pres-btn').onclick = async () => {
+        if (!confirm(`Удалить запись «${displayName}» из списка подключений?`)) return;
+        if (isFirebaseConfigured && db && u.clientId) {
+          try { await remove(ref(db, `presence/${u.clientId}`)); } catch (e) {}
+        }
+      };
+
+      listEl.appendChild(row);
+    });
+  }
+
+  document.getElementById('trOnlineFilter').onchange = renderTrainerOnline;
 
   function renderTrainerAttendance() {
     const dateVal = document.getElementById('trDateInput').value || todayIso;
