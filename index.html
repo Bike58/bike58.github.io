@@ -836,6 +836,33 @@
       padding: 12px;
       margin-bottom: 10px;
     }
+    .st-group-switch {
+      display: inline-flex;
+      gap: 5px;
+      margin-top: 5px;
+      flex-wrap: wrap;
+    }
+    .st-grp-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      border-radius: 999px;
+      padding: 3px 10px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .st-grp-btn.senior.active {
+      background: var(--senior-bg);
+      border-color: var(--senior);
+      color: var(--senior);
+    }
+    .st-grp-btn.junior.active {
+      background: var(--junior-bg);
+      border-color: var(--junior);
+      color: var(--junior);
+    }
+
     .progress-bar-bg {
       height: 7px;
       background: var(--surface-light);
@@ -988,7 +1015,7 @@
       <h1>Тренировки с тренером Анашин.Д</h1>
       <div class="header-sub">
         <span class="sync-dot" id="syncDot"></span>
-        <span id="syncText">ОФП и Велоспорт • v9</span>
+        <span id="syncText">ОФП и Велоспорт • v10</span>
       </div>
     </div>
     <div class="header-right">
@@ -2167,7 +2194,7 @@
       onValue(ref(db, 'schedule'), (snapshot) => {
         const val = snapshot.val();
         document.getElementById('syncDot').classList.add('online');
-        document.getElementById('syncText').textContent = 'Онлайн • Пенза • v9';
+        document.getElementById('syncText').textContent = 'Онлайн • Пенза • v10';
         if (Array.isArray(val) && val.length === 7) {
           dbEmpty = false;
           schedule = val.map((item, idx) => ({
@@ -2183,7 +2210,7 @@
           dbEmpty = true;
         }
       }, () => {
-        document.getElementById('syncText').textContent = 'Офлайн • v9';
+        document.getElementById('syncText').textContent = 'Офлайн • v10';
       });
 
       onValue(ref(db, 'trainerConfig'), (snap) => {
@@ -3745,7 +3772,6 @@
 
     listEl.innerHTML = '';
     trainerData.students.forEach(st => {
-      const stGrp = getGroupMeta(st.group);
       const stats = calcMonthlyStats(st.id, monthStr);
       const review = trainerData.reviews?.[monthStr]?.[st.id] || { grade: '', comment: '' };
 
@@ -3753,11 +3779,17 @@
       card.className = 'student-card';
       card.innerHTML = `
         <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
-          <div>
-            <div style="font-size:0.96rem; font-weight:800;">${escapeHtml(st.name)}</div>
-            <span class="badge ${stGrp.badge}" style="font-size:0.7rem; padding:2px 8px; margin-top:3px;">${stGrp.label.replace('👥 ', '')}</span>
+          <div style="min-width:0;">
+            <div style="font-size:0.96rem; font-weight:800; word-break:break-word;">${escapeHtml(st.name)}</div>
+            <div class="st-group-switch">
+              <button type="button" class="st-grp-btn senior ${st.group === 'senior' ? 'active' : ''}" data-sgrp="senior">👥 Старшая</button>
+              <button type="button" class="st-grp-btn junior ${st.group === 'junior' ? 'active' : ''}" data-sgrp="junior">👥 Младшая</button>
+            </div>
           </div>
-          <button type="button" class="small-btn del-st-btn" style="color:var(--danger);">🗑</button>
+          <div style="display:flex; gap:5px; flex-shrink:0;">
+            <button type="button" class="small-btn edit-st-name-btn" title="Изменить имя">✏️</button>
+            <button type="button" class="small-btn del-st-btn" style="color:var(--danger);" title="Удалить">🗑</button>
+          </div>
         </div>
         <div style="font-size:0.8rem; color:var(--text-muted); margin-top:8px;">
           Прогресс за ${escapeHtml(monthStr)}: <b>${stats.present} из ${stats.totalMarked}</b> отмеченных (${stats.pct}%)
@@ -3775,6 +3807,30 @@
         </div>
         <div class="diary-status rev-status"></div>
       `;
+
+      // Переключение группы ученика
+      card.querySelectorAll('.st-grp-btn').forEach(btn => {
+        btn.onclick = async () => {
+          const newGrp = btn.dataset.sgrp;
+          if (st.group === newGrp) return;
+          st.group = newGrp;
+          renderTrainerStudents();
+          await syncTrainerDataToCloud();
+          await publishStudentFeedback(st);
+        };
+      });
+
+      // Редактирование имени ученика
+      card.querySelector('.edit-st-name-btn').onclick = async () => {
+        const nextName = prompt('Изменить имя и фамилию ученика:', st.name);
+        if (nextName === null) return;
+        const trimmed = nextName.trim();
+        if (!trimmed || trimmed === st.name) return;
+        st.name = trimmed;
+        renderTrainerStudents();
+        await syncTrainerDataToCloud();
+        await publishStudentFeedback(st);
+      };
 
       let chosenGrade = review.grade || '';
       const pills = card.querySelectorAll('.grade-pill');
