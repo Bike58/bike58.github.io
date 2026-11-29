@@ -117,17 +117,29 @@
       flex-wrap: wrap;
     }
     .admin-bar.visible { display: flex; }
-    .admin-label { font-size: 0.82rem; font-weight: 700; color: var(--ofp); display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .admin-label { font-size: 0.82rem; font-weight: 700; color: var(--ofp); display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
     .admin-online-pill {
       background: var(--success-bg);
       color: var(--success);
       border: 1px solid var(--success);
       border-radius: 999px;
       padding: 2px 8px;
-      font-size: 0.74rem;
+      font-size: 0.73rem;
       font-weight: 800;
       cursor: pointer;
     }
+    .admin-reports-pill {
+      background: var(--danger-bg);
+      color: var(--danger);
+      border: 1px solid var(--danger);
+      border-radius: 999px;
+      padding: 2px 8px;
+      font-size: 0.73rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: none;
+    }
+    .admin-reports-pill.visible { display: inline-block; }
     .admin-actions { display: flex; gap: 6px; align-items: center; }
     .btn-trainer-menu {
       background: var(--ofp);
@@ -175,6 +187,32 @@
       white-space: nowrap;
     }
 
+    /* Закреплённое объявление от тренера */
+    .announcement-banner {
+      display: none;
+      background: linear-gradient(135deg, var(--ofp-bg), rgba(239, 68, 68, 0.14));
+      border: 1.5px solid var(--ofp);
+      border-radius: 14px;
+      padding: 11px 12px;
+      margin-bottom: 12px;
+      gap: 10px;
+      align-items: flex-start;
+      justify-content: space-between;
+    }
+    .announcement-banner.visible { display: flex; }
+    .ann-title { font-size: 0.75rem; font-weight: 800; color: var(--ofp); text-transform: uppercase; margin-bottom: 2px; }
+    .ann-text { font-size: 0.88rem; font-weight: 600; white-space: pre-line; word-break: break-word; }
+    .ann-time { font-size: 0.7rem; color: var(--text-muted); margin-top: 3px; }
+    .ann-close {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      cursor: pointer;
+      padding: 2px 4px;
+      flex-shrink: 0;
+    }
+
     .home-grade-banner {
       display: none;
       background: linear-gradient(135deg, var(--ofp-bg), var(--success-bg));
@@ -194,7 +232,7 @@
       border: 1px solid var(--border);
       border-radius: 14px;
       padding: 10px 12px;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 10px;
@@ -205,6 +243,30 @@
     .penza-label { font-size: 0.7rem; color: var(--text-muted); font-weight: 700; text-transform: uppercase; }
     .penza-val { font-size: 0.92rem; font-weight: 700; }
     .penza-sub { font-size: 0.74rem; color: var(--text-muted); }
+
+    /* Фильтр расписания по группе */
+    .group-filter-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .gf-pill {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      border-radius: 10px;
+      padding: 6px 4px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+    }
+    .gf-pill.active {
+      border-color: var(--cycling);
+      background: var(--cycling-bg);
+      color: var(--text);
+    }
 
     .days-grid {
       display: grid;
@@ -225,8 +287,11 @@
       color: var(--text);
       cursor: pointer;
       position: relative;
+      transition: opacity 0.2s;
     }
     .day-btn.active { border-color: var(--text); background: var(--surface-light); }
+    .day-btn.other-group { opacity: 0.34; }
+    .day-btn.other-group.active { opacity: 0.85; }
     .day-today { font-size: 0.54rem; font-weight: 800; color: var(--cycling); height: 9px; }
     .day-name { font-size: 0.82rem; font-weight: 700; }
     .day-date { font-size: 0.6rem; color: var(--text-muted); }
@@ -252,6 +317,16 @@
       border: 1px solid var(--border);
       border-radius: 18px;
       padding: 18px;
+      margin-bottom: 12px;
+    }
+
+    .other-group-notice {
+      background: var(--surface-soft);
+      border: 1px dashed var(--border);
+      border-radius: 10px;
+      padding: 8px 11px;
+      font-size: 0.8rem;
+      color: var(--text-muted);
       margin-bottom: 12px;
     }
 
@@ -409,7 +484,7 @@
     .week-row-title { font-size: 0.94rem; font-weight: 700; }
     .week-row-meta { font-size: 0.76rem; color: var(--text-muted); margin-top: 3px; }
 
-    /* Дневник и оценка ученика */
+    /* Дневник, оценка и нормативы ученика */
     .profile-banner {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -467,6 +542,48 @@
       margin-top: 8px;
     }
 
+    .test-row {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+    .test-result-pill {
+      background: var(--cycling-bg);
+      color: var(--cycling);
+      border: 1px solid var(--cycling);
+      border-radius: 10px;
+      padding: 4px 10px;
+      font-size: 0.86rem;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+    .test-preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+    .test-preset-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .test-preset-btn.active {
+      border-color: var(--cycling);
+      background: var(--cycling-bg);
+    }
+
     .diary-input, .select-input {
       width: 100%;
       background: var(--surface-soft);
@@ -493,6 +610,16 @@
       margin: 10px 0;
     }
     .export-btns { display: flex; flex-direction: column; gap: 8px; }
+    .btn-app-send {
+      background: linear-gradient(135deg, var(--ofp), #fb923c);
+      color: #1f1402;
+      border: none;
+      border-radius: 12px;
+      padding: 13px;
+      font-size: 0.92rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
     .btn-vk {
       background: #0077ff;
       color: #ffffff;
@@ -754,7 +881,7 @@
       color: var(--text-muted);
       border-radius: 10px;
       padding: 9px 6px;
-      font-size: 0.79rem;
+      font-size: 0.78rem;
       font-weight: 700;
       cursor: pointer;
       text-align: center;
@@ -763,6 +890,28 @@
       background: var(--ofp-bg);
       border-color: var(--ofp);
       color: var(--text);
+    }
+
+    .report-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+    .report-card.unread {
+      border-color: var(--ofp);
+    }
+    .report-body {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 10px;
+      font-size: 0.8rem;
+      white-space: pre-wrap;
+      margin: 8px 0;
+      max-height: 220px;
+      overflow-y: auto;
     }
 
     .online-stats-grid {
@@ -1015,7 +1164,7 @@
       <h1>Тренировки с тренером Анашин.Д</h1>
       <div class="header-sub">
         <span class="sync-dot" id="syncDot"></span>
-        <span id="syncText">ОФП и Велоспорт • v10</span>
+        <span id="syncText">ОФП и Велоспорт • v11</span>
       </div>
     </div>
     <div class="header-right">
@@ -1029,11 +1178,22 @@
     <div class="admin-label">
       <span>🔓 Тренер</span>
       <span class="admin-online-pill" id="adminOnlineBadge" title="Кто сейчас онлайн">🟢 Онлайн: 0</span>
+      <span class="admin-reports-pill" id="adminReportsBadge" title="Новые отчёты учеников">📥 0</span>
     </div>
     <div class="admin-actions">
       <button class="btn-trainer-menu" id="openTrainerMenuBtn">📋 Меню тренера</button>
       <button class="btn-logout" id="logoutAdminBtn">🔒 Выйти</button>
     </div>
+  </div>
+
+  <!-- ЗАКРЕПЛЁННОЕ ОБЪЯВЛЕНИЕ ОТ ТРЕНЕРА -->
+  <div class="announcement-banner" id="announcementBanner">
+    <div style="min-width:0;">
+      <div class="ann-title">📣 Важно от тренера</div>
+      <div class="ann-text" id="announcementText"></div>
+      <div class="ann-time" id="announcementTime"></div>
+    </div>
+    <button type="button" class="ann-close" id="announcementCloseBtn" title="Скрыть">✕</button>
   </div>
 
   <div class="install-banner" id="installBanner">
@@ -1061,12 +1221,24 @@
       </div>
     </div>
 
+    <!-- ФИЛЬТР РАСПИСАНИЯ ПО ГРУППЕ -->
+    <div class="group-filter-bar" id="groupFilterBar">
+      <button type="button" class="gf-pill" data-gfilter="all">Все группы</button>
+      <button type="button" class="gf-pill" data-gfilter="senior">Старшая</button>
+      <button type="button" class="gf-pill" data-gfilter="junior">Младшая</button>
+    </div>
+
     <div class="days-grid" id="daysGrid"></div>
     <main class="card" id="workoutCard"></main>
   </div>
 
   <!-- ВКЛАДКА 2: НЕДЕЛЯ -->
   <div id="weekView" style="display:none;">
+    <div class="group-filter-bar" id="weekGroupFilterBar">
+      <button type="button" class="gf-pill" data-gfilter="all">Все группы</button>
+      <button type="button" class="gf-pill" data-gfilter="senior">Старшая</button>
+      <button type="button" class="gf-pill" data-gfilter="junior">Младшая</button>
+    </div>
     <div class="week-list" id="weekList"></div>
   </div>
 
@@ -1087,6 +1259,14 @@
         <input type="month" id="studentReviewMonth" class="select-input" style="width:auto; padding:5px 8px; font-size:0.78rem;" />
       </div>
       <div id="studentGradeContent"></div>
+    </div>
+
+    <!-- НОРМАТИВЫ И ТЕСТЫ УЧЕНИКА -->
+    <div class="card" id="studentTestsCard">
+      <div class="section-head">
+        <span>🏋️ Мои нормативы и тесты</span>
+      </div>
+      <div id="studentTestsContent"></div>
     </div>
 
     <div class="card">
@@ -1125,10 +1305,12 @@
       </div>
       <div class="export-preview" id="exportPreview"></div>
       <div class="export-btns">
+        <button type="button" class="btn-app-send" id="exportAppBtn">📥 Отправить тренеру прямо в приложение</button>
         <button type="button" class="btn-share" id="exportShareBtn">📤 Отправить (ВК / Мессенджеры / Поделиться)</button>
         <button type="button" class="btn-vk" id="exportVkBtn">💬 Скопировать отчёт и открыть ВК</button>
         <button type="button" class="btn-mail" id="exportMailBtn">✉️ Отправить на почту тренеру</button>
       </div>
+      <div class="diary-status" id="exportSendStatus"></div>
     </div>
 
     <div class="card">
@@ -1392,8 +1574,10 @@
     <div class="trainer-tabs">
       <button type="button" class="tr-tab active" id="trTabAttendance">✅ Посещаемость</button>
       <button type="button" class="tr-tab" id="trTabStudents">👥 Ученики / Оценки</button>
+      <button type="button" class="tr-tab" id="trTabTests">🏋️ Нормативы</button>
+      <button type="button" class="tr-tab" id="trTabReports">📥 Отчёты</button>
       <button type="button" class="tr-tab" id="trTabOnline">🟢 Онлайн</button>
-      <button type="button" class="tr-tab" id="trTabSettings">⚙️ Контакты</button>
+      <button type="button" class="tr-tab" id="trTabSettings">⚙️ Объявление</button>
     </div>
 
     <div id="trRulesStatus" class="hint-text" style="display:none; color:var(--danger); background:var(--danger-bg); padding:9px; border-radius:10px;"></div>
@@ -1438,7 +1622,48 @@
       <div id="trStudentsList"></div>
     </div>
 
-    <!-- ПОДВКЛАДКА 3: КТО АВТОРИЗОВАЛСЯ И ОНЛАЙН (ТОЛЬКО ДЛЯ ТРЕНЕРА) -->
+    <!-- ПОДВКЛАДКА 3: НОРМАТИВЫ И ТЕСТЫ -->
+    <div id="trTestsPane" style="display:none;">
+      <div class="form-group">
+        <label for="trTestStudentSelect">Выберите ученика</label>
+        <select id="trTestStudentSelect" class="select-input"></select>
+      </div>
+      <div class="card" style="padding:12px; background:var(--bg); margin-bottom:12px;">
+        <div style="font-size:0.84rem; font-weight:700; margin-bottom:8px;">➕ Записать замер / норматив</div>
+        <div class="test-preset-row" id="trTestPresets">
+          <button type="button" class="test-preset-btn" data-tname="Отжимания">Отжимания</button>
+          <button type="button" class="test-preset-btn" data-tname="Подтягивания">Подтягивания</button>
+          <button type="button" class="test-preset-btn" data-tname="Планка">Планка</button>
+          <button type="button" class="test-preset-btn" data-tname="Приседания">Приседания</button>
+          <button type="button" class="test-preset-btn" data-tname="Вело 1 км">Вело 1 км</button>
+          <button type="button" class="test-preset-btn" data-tname="Вело 5 км">Вело 5 км</button>
+          <button type="button" class="test-preset-btn" data-tname="Станок">Станок</button>
+        </div>
+        <div class="form-group" style="margin-bottom:8px;">
+          <input type="text" id="trTestNameInput" placeholder="Название упражнения / теста" />
+        </div>
+        <div class="diary-grid">
+          <input type="text" id="trTestResultInput" placeholder="Результат (35 раз / 14:20)" />
+          <input type="date" id="trTestDateInput" />
+        </div>
+        <div class="form-group" style="margin-bottom:8px;">
+          <input type="text" id="trTestNoteInput" placeholder="Комментарий (необязательно)" />
+        </div>
+        <button type="button" class="btn-primary" id="trAddTestBtn" style="padding:10px;">💾 Сохранить норматив</button>
+      </div>
+      <div id="trTestsList"></div>
+    </div>
+
+    <!-- ПОДВКЛАДКА 4: ПРИСЛАННЫЕ ДНЕВНИКИ УЧЕНИКОВ -->
+    <div id="trReportsPane" style="display:none;">
+      <div class="section-head" style="margin-bottom:8px;">
+        <span style="font-size:0.84rem;">Отчёты из дневников</span>
+        <button type="button" class="small-btn" id="trClearReadReportsBtn" style="font-size:0.74rem;">🗑 Удалить прочитанные</button>
+      </div>
+      <div id="trReportsList"></div>
+    </div>
+
+    <!-- ПОДВКЛАДКА 5: КТО АВТОРИЗОВАЛСЯ И ОНЛАЙН -->
     <div id="trOnlinePane" style="display:none;">
       <div class="trainer-self-card" id="trSelfOnlineCard">
         <span>🏆 Вы (Тренер Анашин.Д)</span>
@@ -1466,9 +1691,21 @@
       <div id="trOnlineList"></div>
     </div>
 
-    <!-- ПОДВКЛАДКА 4: КОНТАКТЫ ДЛЯ ОТЧЁТОВ -->
+    <!-- ПОДВКЛАДКА 6: ОБЪЯВЛЕНИЕ И КОНТАКТЫ -->
     <div id="trSettingsPane" style="display:none;">
-      <p class="hint-text">Укажите ваш Email и ссылку на ВК — эти контакты автоматически подставятся всем ученикам при экспорте дневника.</p>
+      <div class="card" style="padding:12px; background:var(--bg); margin-bottom:14px;">
+        <div style="font-size:0.88rem; font-weight:800; margin-bottom:6px; color:var(--ofp);">📣 Закреплённое объявление для всех</div>
+        <p class="hint-text" style="margin-bottom:8px;">Появится ярким баннером в самом верху приложения у всех учеников.</p>
+        <div class="form-group" style="margin-bottom:8px;">
+          <textarea id="trAnnouncementInput" placeholder="Например: Сегодня тренировка переносится в зал на 17:30!"></textarea>
+        </div>
+        <div style="display:flex; gap:8px;">
+          <button type="button" class="btn-save" id="trPublishAnnBtn" style="flex:1; padding:10px; border-radius:10px;">📣 Опубликовать</button>
+          <button type="button" class="small-btn" id="trClearAnnBtn" style="color:var(--danger); border-color:var(--danger);">🗑 Снять</button>
+        </div>
+      </div>
+
+      <p class="hint-text">Контакты для экспорта дневников в ВК и на Email:</p>
       <div class="form-group">
         <label for="trEmailInput">Email тренера для дневников</label>
         <input type="email" id="trEmailInput" placeholder="mit.dmi58@gmail.com" />
@@ -1691,6 +1928,9 @@
   const CLIENT_ID_KEY = 'workouts_client_id_v6';
   const CHAT_READ_KEY = 'workouts_chat_read_ts_v6';
   const CHAT_CACHE_KEY = 'workouts_chat_cache_v6';
+  const GROUP_FILTER_KEY = 'workouts_group_filter_v11';
+  const ANN_CACHE_KEY = 'workouts_ann_cache_v11';
+  const ANN_DISMISSED_KEY = 'workouts_ann_dismissed_v11';
 
   let myClientId = localStorage.getItem(CLIENT_ID_KEY);
   if (!myClientId) {
@@ -1702,11 +1942,20 @@
   let chatInitialized = false;
   let lastNotifiedChatTs = 0;
   let presenceMap = {};
+  let diaryReportsList = [];
 
   try {
     chatMessagesList = JSON.parse(localStorage.getItem(CHAT_CACHE_KEY) || '[]');
     if (!Array.isArray(chatMessagesList)) chatMessagesList = [];
   } catch (e) { chatMessagesList = []; }
+
+  function loadAnnouncement() {
+    try {
+      return JSON.parse(localStorage.getItem(ANN_CACHE_KEY) || 'null') || { text: '', updatedAt: 0 };
+    } catch (e) { return { text: '', updatedAt: 0 }; }
+  }
+  let announcementData = loadAnnouncement();
+  let dismissedAnnTs = Number(localStorage.getItem(ANN_DISMISSED_KEY) || 0);
 
   function loadChatNotifSettings() {
     try {
@@ -1804,6 +2053,8 @@
   let userProfile = loadProfile();
   function saveProfile() { localStorage.setItem(PROFILE_KEY, JSON.stringify(userProfile)); }
 
+  let scheduleGroupFilter = localStorage.getItem(GROUP_FILTER_KEY) || (userProfile.group === 'senior' || userProfile.group === 'junior' ? userProfile.group : 'all');
+
   function loadNotifSettings() {
     try {
       const n = JSON.parse(localStorage.getItem(NOTIF_KEY) || '{}');
@@ -1848,10 +2099,11 @@
       return {
         students: Array.isArray(d.students) ? d.students : [],
         attendance: d.attendance || {},
-        reviews: d.reviews || {}
+        reviews: d.reviews || {},
+        tests: d.tests || {}
       };
     } catch (e) {
-      return { students: [], attendance: {}, reviews: {} };
+      return { students: [], attendance: {}, reviews: {}, tests: {} };
     }
   }
   let trainerData = loadTrainerData();
@@ -1936,11 +2188,13 @@
         };
       }
     });
+    const studentTests = Array.isArray(trainerData.tests?.[st.id]) ? trainerData.tests[st.id] : [];
     const payload = {
       id: st.id,
       name: st.name,
       group: st.group,
-      months: monthsObj
+      months: monthsObj,
+      tests: studentTests
     };
     studentFeedback[st.id] = payload;
     localStorage.setItem(FEEDBACK_KEY, JSON.stringify(studentFeedback));
@@ -2142,6 +2396,8 @@
 
   let trainerDataSubscribed = false;
   let presenceSubscribed = false;
+  let reportsSubscribed = false;
+
   if (isFirebaseConfigured) {
     try {
       const app = initializeApp(firebaseConfig);
@@ -2161,7 +2417,8 @@
                 trainerData = {
                   students: Array.isArray(val.students) ? val.students : (val.students ? Object.values(val.students) : []),
                   attendance: val.attendance || {},
-                  reviews: val.reviews || {}
+                  reviews: val.reviews || {},
+                  tests: val.tests || {}
                 };
                 saveTrainerDataLocal();
                 if (document.getElementById('trainerModal').classList.contains('open')) {
@@ -2184,8 +2441,24 @@
               if (isTrainerActive()) showTrainerRulesError(err);
             });
           }
+          if (!reportsSubscribed) {
+            reportsSubscribed = true;
+            onValue(query(ref(db, 'diaryReports'), limitToLast(100)), (snap) => {
+              const val = snap.val() || {};
+              const arr = Object.entries(val).map(([id, r]) => ({ id, ...r }));
+              arr.sort((a, b) => (b.ts || 0) - (a.ts || 0));
+              diaryReportsList = arr;
+              renderAdminReportsBadge();
+              if (document.getElementById('trainerModal').classList.contains('open') && activeTrainerTab === 'reports') {
+                renderTrainerReports();
+              }
+            }, (err) => {
+              if (isTrainerActive()) showTrainerRulesError(err);
+            });
+          }
         } else {
           presenceMap = {};
+          diaryReportsList = [];
         }
         updateMyPresence(!document.hidden);
         render();
@@ -2194,7 +2467,7 @@
       onValue(ref(db, 'schedule'), (snapshot) => {
         const val = snapshot.val();
         document.getElementById('syncDot').classList.add('online');
-        document.getElementById('syncText').textContent = 'Онлайн • Пенза • v10';
+        document.getElementById('syncText').textContent = 'Онлайн • Пенза • v11';
         if (Array.isArray(val) && val.length === 7) {
           dbEmpty = false;
           schedule = val.map((item, idx) => ({
@@ -2210,7 +2483,14 @@
           dbEmpty = true;
         }
       }, () => {
-        document.getElementById('syncText').textContent = 'Офлайн • v10';
+        document.getElementById('syncText').textContent = 'Офлайн • v11';
+      });
+
+      onValue(ref(db, 'announcement'), (snap) => {
+        const val = snap.val();
+        announcementData = (val && typeof val === 'object') ? { text: val.text || '', updatedAt: val.updatedAt || 0 } : { text: '', updatedAt: 0 };
+        localStorage.setItem(ANN_CACHE_KEY, JSON.stringify(announcementData));
+        renderAnnouncementBanner();
       });
 
       onValue(ref(db, 'trainerConfig'), (snap) => {
@@ -2440,6 +2720,55 @@
     return '🧥 Прохладно: термобельё под джерси, ветровка или жилетка, длинные велорейтузы/наколенники, бафф и закрытые перчатки.';
   }
 
+  // ОБЪЯВЛЕНИЕ ТРЕНЕРА
+  function renderAnnouncementBanner() {
+    const banner = document.getElementById('announcementBanner');
+    const txt = (announcementData && announcementData.text || '').trim();
+    const ts = announcementData?.updatedAt || 0;
+    if (txt && ts > dismissedAnnTs) {
+      document.getElementById('announcementText').textContent = txt;
+      document.getElementById('announcementTime').textContent = ts ? `Опубликовано: ${formatLastSeen(ts)}` : '';
+      banner.classList.add('visible');
+    } else {
+      banner.classList.remove('visible');
+    }
+  }
+
+  document.getElementById('announcementCloseBtn').onclick = () => {
+    dismissedAnnTs = announcementData?.updatedAt || Date.now();
+    localStorage.setItem(ANN_DISMISSED_KEY, String(dismissedAnnTs));
+    renderAnnouncementBanner();
+  };
+
+  // ФИЛЬТР ПО ГРУППЕ
+  function dayMatchesGroupFilter(day) {
+    if (scheduleGroupFilter === 'all') return true;
+    if (day.type === 'rest') return true;
+    return day.group === 'all' || day.group === scheduleGroupFilter;
+  }
+
+  function renderGroupFilterBars() {
+    ['groupFilterBar', 'weekGroupFilterBar'].forEach(barId => {
+      const bar = document.getElementById(barId);
+      if (!bar) return;
+      bar.querySelectorAll('.gf-pill').forEach(btn => {
+        const gf = btn.dataset.gfilter;
+        btn.classList.toggle('active', gf === scheduleGroupFilter);
+        if (gf === 'senior') btn.textContent = userProfile.group === 'senior' ? '★ Старшая' : 'Старшая';
+        else if (gf === 'junior') btn.textContent = userProfile.group === 'junior' ? '★ Младшая' : 'Младшая';
+        else btn.textContent = 'Все группы';
+      });
+    });
+  }
+
+  document.querySelectorAll('.group-filter-bar .gf-pill').forEach(btn => {
+    btn.addEventListener('click', () => {
+      scheduleGroupFilter = btn.dataset.gfilter;
+      localStorage.setItem(GROUP_FILTER_KEY, scheduleGroupFilter);
+      render();
+    });
+  });
+
   function renderHomeGradeBanner() {
     const banner = document.getElementById('homeGradeBanner');
     const matched = findMatchedStudentFeedback();
@@ -2463,6 +2792,17 @@
     if (tabBtn) tabBtn.textContent = `🟢 Онлайн (${cnt})`;
   }
 
+  function renderAdminReportsBadge() {
+    const unreadCnt = diaryReportsList.filter(r => !r.read).length;
+    const pill = document.getElementById('adminReportsBadge');
+    if (pill) {
+      pill.textContent = `📥 ${unreadCnt}`;
+      pill.classList.toggle('visible', unreadCnt > 0);
+    }
+    const tabBtn = document.getElementById('trTabReports');
+    if (tabBtn) tabBtn.textContent = unreadCnt > 0 ? `📥 Отчёты (${unreadCnt})` : '📥 Отчёты';
+  }
+
   // ОБЩИЙ РЕНДЕР
   function render() {
     const trainerOn = isTrainerActive();
@@ -2470,8 +2810,11 @@
     document.getElementById('notifBtn').classList.toggle('active-notif', notifSettings.enabled || chatNotifSettings.soundEnabled);
     document.getElementById('chatNotifQuickBtn').textContent = chatNotifSettings.soundEnabled ? '🔔 Звук' : '🔕 Без звука';
 
+    renderAnnouncementBanner();
     renderAdminOnlineBadge();
+    renderAdminReportsBadge();
     renderHomeGradeBanner();
+    renderGroupFilterBars();
     renderDaysGrid();
     renderWorkoutCard();
     renderWeekList();
@@ -2487,8 +2830,10 @@
       const grp = getGroupMeta(day.group);
       const iso = weekDates[idx].iso;
       const isDone = Boolean(userState.doneByDate[iso]);
+      const matchesFilter = dayMatchesGroupFilter(day);
+
       const btn = document.createElement('button');
-      btn.className = `day-btn ${idx === selectedDayIndex ? 'active' : ''}`;
+      btn.className = `day-btn ${idx === selectedDayIndex ? 'active' : ''} ${!matchesFilter ? 'other-group' : ''}`;
       btn.addEventListener('click', () => {
         selectedDayIndex = idx;
         weatherFilter = 'auto';
@@ -2518,6 +2863,13 @@
     const isDone = Boolean(userState.doneByDate[dateInfo.iso]);
 
     card.innerHTML = '';
+
+    if (!dayMatchesGroupFilter(day)) {
+      const notice = document.createElement('div');
+      notice.className = 'other-group-notice';
+      notice.textContent = `ℹ️ По вашему фильтру сегодня день другой группы (${grp.label.replace('👥 ', '')}).`;
+      card.appendChild(notice);
+    }
 
     const badgeRow = document.createElement('div');
     badgeRow.className = 'badge-row';
@@ -2658,7 +3010,11 @@
   function renderWeekList() {
     const list = document.getElementById('weekList');
     list.innerHTML = '';
+    let shownCount = 0;
+
     schedule.forEach((day, idx) => {
+      if (!dayMatchesGroupFilter(day)) return;
+      shownCount++;
       const meta = getTypeMeta(day.type);
       const grp = getGroupMeta(day.group);
       const dateInfo = weekDates[idx];
@@ -2690,9 +3046,13 @@
       `;
       list.appendChild(row);
     });
+
+    if (shownCount === 0) {
+      list.innerHTML = '<div class="rest-box">Для выбранной группы тренировочных дней пока нет.</div>';
+    }
   }
 
-  // ДНЕВНИК, ОЦЕНКА ОТ ТРЕНЕРА И ЭКСПОРТ
+  // ДНЕВНИК, ОЦЕНКА, НОРМАТИВЫ И ЭКСПОРТ
   let diarySelectedIso = todayIso;
 
   function formatGroupLabel(g) {
@@ -2759,6 +3119,34 @@
     `;
   }
 
+  function renderStudentTestsCard() {
+    const contentEl = document.getElementById('studentTestsContent');
+    const matched = findMatchedStudentFeedback();
+    const tests = Array.isArray(matched?.tests) ? matched.tests.slice() : [];
+
+    if (tests.length === 0) {
+      contentEl.innerHTML = '<div class="hint-text" style="margin-bottom:0;">Тренер пока не записал ваши контрольные нормативы и тесты.</div>';
+      return;
+    }
+
+    tests.sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
+    contentEl.innerHTML = '';
+    tests.forEach(t => {
+      const row = document.createElement('div');
+      row.className = 'test-row';
+      row.innerHTML = `
+        <div style="min-width:0;">
+          <div style="font-size:0.9rem; font-weight:700;">${escapeHtml(t.name)}</div>
+          <div style="font-size:0.74rem; color:var(--text-muted);">
+            📅 ${t.date ? formatRusDate(t.date) : '—'}${t.note ? ` • ${escapeHtml(t.note)}` : ''}
+          </div>
+        </div>
+        <div class="test-result-pill">${escapeHtml(t.result)}</div>
+      `;
+      contentEl.appendChild(row);
+    });
+  }
+
   document.getElementById('studentReviewMonth').onchange = renderStudentGradeCard;
 
   function buildExportReportText() {
@@ -2821,6 +3209,7 @@
     document.getElementById('diaryProfileGroup').textContent = formatGroupLabel(userProfile.group);
 
     renderStudentGradeCard();
+    renderStudentTestsCard();
 
     const sel = document.getElementById('diaryDaySelect');
     sel.innerHTML = '';
@@ -2949,6 +3338,40 @@
       return true;
     }
   }
+
+  // Прямая отправка дневника тренеру в приложение
+  document.getElementById('exportAppBtn').onclick = async () => {
+    if (!userProfile.name) {
+      alert('Сначала введите ваше имя и фамилию, чтобы тренер знал, от кого отчёт.');
+      openProfileModal(true);
+      return;
+    }
+    if (!isFirebaseConfigured || !db) {
+      alert('Нет подключения к Firebase.');
+      return;
+    }
+    const btn = document.getElementById('exportAppBtn');
+    const statusEl = document.getElementById('exportSendStatus');
+    btn.disabled = true;
+    btn.textContent = 'Отправляем...';
+    try {
+      await push(ref(db, 'diaryReports'), {
+        clientId: myClientId,
+        studentName: userProfile.name,
+        group: userProfile.group || 'none',
+        scope: document.getElementById('exportScopeSelect').value,
+        text: buildExportReportText(),
+        ts: Date.now(),
+        read: false
+      });
+      statusEl.textContent = '✓ Отчёт отправлен тренеру прямо в приложение!';
+    } catch (err) {
+      alert('Не удалось отправить отчёт (' + (err.code || 'проверьте интернет и Rules для diaryReports') + ').');
+    } finally {
+      btn.disabled = false;
+      btn.textContent = '📥 Отправить тренеру прямо в приложение';
+    }
+  };
 
   document.getElementById('exportShareBtn').onclick = async () => {
     const text = buildExportReportText();
@@ -3187,8 +3610,13 @@
       alert('Пожалуйста, введите имя и фамилию.');
       return;
     }
+    const prevGroup = userProfile.group;
     userProfile = { name, group: profileGroupTemp };
     saveProfile();
+    if ((profileGroupTemp === 'senior' || profileGroupTemp === 'junior') && (!localStorage.getItem(GROUP_FILTER_KEY) || prevGroup !== profileGroupTemp)) {
+      scheduleGroupFilter = profileGroupTemp;
+      localStorage.setItem(GROUP_FILTER_KEY, scheduleGroupFilter);
+    }
     updateMyPresence(!document.hidden);
     profileModal.classList.remove('open');
     render();
@@ -3546,7 +3974,7 @@
     render();
   };
 
-  // МЕНЮ ТРЕНЕРА (ПОСЕЩАЕМОСТЬ, УЧЕНИКИ, ОНЛАЙН И КОНТАКТЫ)
+  // МЕНЮ ТРЕНЕРА
   const trainerModal = document.getElementById('trainerModal');
   let activeTrainerTab = 'attendance';
 
@@ -3554,10 +3982,14 @@
     activeTrainerTab = tab;
     document.getElementById('trTabAttendance').classList.toggle('active', tab === 'attendance');
     document.getElementById('trTabStudents').classList.toggle('active', tab === 'students');
+    document.getElementById('trTabTests').classList.toggle('active', tab === 'tests');
+    document.getElementById('trTabReports').classList.toggle('active', tab === 'reports');
     document.getElementById('trTabOnline').classList.toggle('active', tab === 'online');
     document.getElementById('trTabSettings').classList.toggle('active', tab === 'settings');
     document.getElementById('trAttendancePane').style.display = tab === 'attendance' ? 'block' : 'none';
     document.getElementById('trStudentsPane').style.display = tab === 'students' ? 'block' : 'none';
+    document.getElementById('trTestsPane').style.display = tab === 'tests' ? 'block' : 'none';
+    document.getElementById('trReportsPane').style.display = tab === 'reports' ? 'block' : 'none';
     document.getElementById('trOnlinePane').style.display = tab === 'online' ? 'block' : 'none';
     document.getElementById('trSettingsPane').style.display = tab === 'settings' ? 'block' : 'none';
     renderTrainerMenu();
@@ -3565,6 +3997,8 @@
 
   document.getElementById('trTabAttendance').onclick = () => switchTrainerTab('attendance');
   document.getElementById('trTabStudents').onclick = () => switchTrainerTab('students');
+  document.getElementById('trTabTests').onclick = () => switchTrainerTab('tests');
+  document.getElementById('trTabReports').onclick = () => switchTrainerTab('reports');
   document.getElementById('trTabOnline').onclick = () => switchTrainerTab('online');
   document.getElementById('trTabSettings').onclick = () => switchTrainerTab('settings');
 
@@ -3572,6 +4006,8 @@
     if (!isTrainerActive()) return;
     if (!document.getElementById('trDateInput').value) document.getElementById('trDateInput').value = todayIso;
     if (!document.getElementById('trMonthInput').value) document.getElementById('trMonthInput').value = todayIso.slice(0, 7);
+    if (!document.getElementById('trTestDateInput').value) document.getElementById('trTestDateInput').value = todayIso;
+    document.getElementById('trAnnouncementInput').value = announcementData?.text || '';
     document.getElementById('trEmailInput').value = trainerConfig.email || '';
     document.getElementById('trVkInput').value = trainerConfig.vkUrl || '';
     if (initialTab) switchTrainerTab(initialTab);
@@ -3582,12 +4018,15 @@
 
   document.getElementById('openTrainerMenuBtn').onclick = () => openTrainerModal(null);
   document.getElementById('adminOnlineBadge').onclick = () => openTrainerModal('online');
+  document.getElementById('adminReportsBadge').onclick = () => openTrainerModal('reports');
   document.getElementById('closeTrainerModalBtn').onclick = () => trainerModal.classList.remove('open');
   trainerModal.onclick = (e) => { if (e.target === trainerModal) trainerModal.classList.remove('open'); };
 
   function renderTrainerMenu() {
     if (activeTrainerTab === 'attendance') renderTrainerAttendance();
     else if (activeTrainerTab === 'students') renderTrainerStudents();
+    else if (activeTrainerTab === 'tests') renderTrainerTests();
+    else if (activeTrainerTab === 'reports') renderTrainerReports();
     else if (activeTrainerTab === 'online') renderTrainerOnline();
   }
 
@@ -3601,6 +4040,174 @@
     if (formatIso(d) === todayIso) return `сегодня в ${hhmm}`;
     return `${formatRusDate(formatIso(d))} в ${hhmm}`;
   }
+
+  // ВКЛАДКА ТРЕНЕРА: ОТЧЁТЫ ИЗ ДНЕВНИКОВ
+  function renderTrainerReports() {
+    const listEl = document.getElementById('trReportsList');
+    if (diaryReportsList.length === 0) {
+      listEl.innerHTML = '<div class="rest-box">Пока никто не отправлял дневник внутрь приложения.</div>';
+      return;
+    }
+    listEl.innerHTML = '';
+    diaryReportsList.forEach(rep => {
+      const grpBadge = rep.group === 'senior'
+        ? '<span class="badge badge-senior" style="font-size:0.68rem; padding:2px 7px;">Старшая</span>'
+        : (rep.group === 'junior'
+          ? '<span class="badge badge-junior" style="font-size:0.68rem; padding:2px 7px;">Младшая</span>'
+          : '');
+
+      const card = document.createElement('div');
+      card.className = `report-card ${!rep.read ? 'unread' : ''}`;
+      card.innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
+          <div>
+            <div style="font-size:0.92rem; font-weight:800;">
+              ${!rep.read ? '🟠 ' : ''}${escapeHtml(rep.studentName || 'Ученик')} ${grpBadge}
+            </div>
+            <div style="font-size:0.72rem; color:var(--text-muted); margin-top:2px;">
+              🕒 ${formatLastSeen(rep.ts)}
+            </div>
+          </div>
+          <div style="display:flex; gap:5px; flex-shrink:0;">
+            ${!rep.read ? '<button type="button" class="small-btn mark-read-btn" style="font-size:0.72rem; color:var(--success); border-color:var(--success);">✓ Прочитано</button>' : ''}
+            <button type="button" class="small-btn del-rep-btn" style="font-size:0.72rem; color:var(--danger);">🗑</button>
+          </div>
+        </div>
+        <div class="report-body">${escapeHtml(rep.text || '')}</div>
+      `;
+
+      const markBtn = card.querySelector('.mark-read-btn');
+      if (markBtn) {
+        markBtn.onclick = async () => {
+          if (isFirebaseConfigured && db) {
+            try { await update(ref(db, `diaryReports/${rep.id}`), { read: true }); } catch (e) {}
+          }
+        };
+      }
+      card.querySelector('.del-rep-btn').onclick = async () => {
+        if (!confirm('Удалить этот отчёт?')) return;
+        if (isFirebaseConfigured && db) {
+          try { await remove(ref(db, `diaryReports/${rep.id}`)); } catch (e) {}
+        }
+      };
+      listEl.appendChild(card);
+    });
+  }
+
+  document.getElementById('trClearReadReportsBtn').onclick = async () => {
+    const readOnes = diaryReportsList.filter(r => r.read);
+    if (readOnes.length === 0) {
+      alert('Нет прочитанных отчётов для удаления.');
+      return;
+    }
+    if (!confirm(`Удалить прочитанные отчёты (${readOnes.length} шт.)?`)) return;
+    if (isFirebaseConfigured && db) {
+      for (const r of readOnes) {
+        try { await remove(ref(db, `diaryReports/${r.id}`)); } catch (e) {}
+      }
+    }
+  };
+
+  // ВКЛАДКА ТРЕНЕРА: НОРМАТИВЫ И ТЕСТЫ
+  function renderTrainerTests() {
+    const sel = document.getElementById('trTestStudentSelect');
+    const prevVal = sel.value;
+    sel.innerHTML = '';
+
+    if (trainerData.students.length === 0) {
+      sel.innerHTML = '<option value="">Сначала добавьте учеников</option>';
+      document.getElementById('trTestsList').innerHTML = '<div class="rest-box">Список учеников пуст. Добавьте учеников на вкладке «👥 Ученики / Оценки».</div>';
+      return;
+    }
+
+    trainerData.students.forEach(st => {
+      const opt = document.createElement('option');
+      opt.value = st.id;
+      opt.textContent = `${st.name} (${st.group === 'senior' ? 'Старшая' : 'Младшая'})`;
+      sel.appendChild(opt);
+    });
+    if (prevVal && trainerData.students.some(s => s.id === prevVal)) {
+      sel.value = prevVal;
+    }
+
+    const stId = sel.value;
+    const tests = Array.isArray(trainerData.tests?.[stId]) ? trainerData.tests[stId].slice() : [];
+    tests.sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
+
+    const listEl = document.getElementById('trTestsList');
+    if (tests.length === 0) {
+      listEl.innerHTML = '<div class="rest-box">У этого ученика пока нет записанных нормативов.</div>';
+      return;
+    }
+
+    listEl.innerHTML = '';
+    tests.forEach(t => {
+      const row = document.createElement('div');
+      row.className = 'test-row';
+      row.innerHTML = `
+        <div style="min-width:0;">
+          <div style="font-size:0.9rem; font-weight:700;">${escapeHtml(t.name)}</div>
+          <div style="font-size:0.74rem; color:var(--text-muted);">
+            📅 ${t.date ? formatRusDate(t.date) : '—'}${t.note ? ` • ${escapeHtml(t.note)}` : ''}
+          </div>
+        </div>
+        <div style="display:flex; align-items:center; gap:6px; flex-shrink:0;">
+          <span class="test-result-pill">${escapeHtml(t.result)}</span>
+          <button type="button" class="small-btn del-test-btn" style="padding:4px 8px; color:var(--danger);">🗑</button>
+        </div>
+      `;
+      row.querySelector('.del-test-btn').onclick = async () => {
+        if (!confirm(`Удалить замер «${t.name}» (${t.result})?`)) return;
+        trainerData.tests[stId] = (trainerData.tests[stId] || []).filter(x => x.id !== t.id);
+        renderTrainerTests();
+        await syncTrainerDataToCloud();
+        const stObj = trainerData.students.find(s => s.id === stId);
+        if (stObj) await publishStudentFeedback(stObj);
+      };
+      listEl.appendChild(row);
+    });
+  }
+
+  document.getElementById('trTestStudentSelect').onchange = renderTrainerTests;
+  document.querySelectorAll('#trTestPresets .test-preset-btn').forEach(btn => {
+    btn.onclick = () => {
+      document.querySelectorAll('#trTestPresets .test-preset-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('trTestNameInput').value = btn.dataset.tname;
+      document.getElementById('trTestResultInput').focus();
+    };
+  });
+
+  document.getElementById('trAddTestBtn').onclick = async () => {
+    const stId = document.getElementById('trTestStudentSelect').value;
+    if (!stId) {
+      alert('Сначала выберите ученика.');
+      return;
+    }
+    const name = document.getElementById('trTestNameInput').value.trim();
+    const result = document.getElementById('trTestResultInput').value.trim();
+    const date = document.getElementById('trTestDateInput').value || todayIso;
+    const note = document.getElementById('trTestNoteInput').value.trim();
+    if (!name || !result) {
+      alert('Укажите название упражнения и результат.');
+      return;
+    }
+    if (!trainerData.tests) trainerData.tests = {};
+    if (!Array.isArray(trainerData.tests[stId])) trainerData.tests[stId] = [];
+    trainerData.tests[stId].push({
+      id: 'tst_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
+      date,
+      name,
+      result,
+      note
+    });
+    document.getElementById('trTestResultInput').value = '';
+    document.getElementById('trTestNoteInput').value = '';
+    renderTrainerTests();
+    await syncTrainerDataToCloud();
+    const stObj = trainerData.students.find(s => s.id === stId);
+    if (stObj) await publishStudentFeedback(stObj);
+  };
 
   function renderTrainerOnline() {
     const allEntries = Object.values(presenceMap || {}).filter(Boolean);
@@ -3808,7 +4415,6 @@
         <div class="diary-status rev-status"></div>
       `;
 
-      // Переключение группы ученика
       card.querySelectorAll('.st-grp-btn').forEach(btn => {
         btn.onclick = async () => {
           const newGrp = btn.dataset.sgrp;
@@ -3820,7 +4426,6 @@
         };
       });
 
-      // Редактирование имени ученика
       card.querySelector('.edit-st-name-btn').onclick = async () => {
         const nextName = prompt('Изменить имя и фамилию ученика:', st.name);
         if (nextName === null) return;
@@ -3888,6 +4493,48 @@
     renderTrainerStudents();
     await syncTrainerDataToCloud();
     await publishStudentFeedback(newSt);
+  };
+
+  // ОБЪЯВЛЕНИЕ И КОНТАКТЫ
+  document.getElementById('trPublishAnnBtn').onclick = async () => {
+    const text = document.getElementById('trAnnouncementInput').value.trim();
+    if (!text) {
+      alert('Введите текст объявления (или нажмите «Снять», чтобы убрать старое).');
+      return;
+    }
+    const payload = { text, updatedAt: Date.now() };
+    announcementData = payload;
+    localStorage.setItem(ANN_CACHE_KEY, JSON.stringify(payload));
+    dismissedAnnTs = 0;
+    localStorage.removeItem(ANN_DISMISSED_KEY);
+    if (isFirebaseConfigured && db && fbUser) {
+      try {
+        await set(ref(db, 'announcement'), payload);
+        renderAnnouncementBanner();
+        alert('Объявление опубликовано для всех!');
+      } catch (err) {
+        showTrainerRulesError(err);
+      }
+    } else {
+      renderAnnouncementBanner();
+    }
+  };
+
+  document.getElementById('trClearAnnBtn').onclick = async () => {
+    document.getElementById('trAnnouncementInput').value = '';
+    announcementData = { text: '', updatedAt: 0 };
+    localStorage.setItem(ANN_CACHE_KEY, JSON.stringify(announcementData));
+    if (isFirebaseConfigured && db && fbUser) {
+      try {
+        await set(ref(db, 'announcement'), null);
+        renderAnnouncementBanner();
+        alert('Объявление снято.');
+      } catch (err) {
+        showTrainerRulesError(err);
+      }
+    } else {
+      renderAnnouncementBanner();
+    }
   };
 
   document.getElementById('trSaveSettingsBtn').onclick = async () => {
