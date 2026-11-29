@@ -1,3 +1,4 @@
+```html
 <!DOCTYPE html>
 <html lang="ru">
 <head>
@@ -27,9 +28,15 @@
       --ofp-bg: rgba(245, 158, 11, 0.15);
       --rest: #64748b;
       --rest-bg: rgba(100, 116, 139, 0.18);
+      --senior: #a855f7;
+      --senior-bg: rgba(168, 85, 247, 0.16);
+      --junior: #38bdf8;
+      --junior-bg: rgba(56, 189, 248, 0.16);
       --success: #10b981;
       --success-bg: rgba(16, 185, 129, 0.16);
       --success-text: #a7f3d0;
+      --danger: #ef4444;
+      --danger-bg: rgba(239, 68, 68, 0.16);
     }
 
     [data-theme="light"] {
@@ -41,10 +48,7 @@
       --text-muted: #475569;
       --border: #cbd5e1;
       --nav-bg: rgba(255, 255, 255, 0.94);
-      --cycling-bg: rgba(6, 182, 212, 0.14);
-      --ofp-bg: rgba(245, 158, 11, 0.16);
       --rest-bg: rgba(100, 116, 139, 0.14);
-      --success-bg: rgba(16, 185, 129, 0.15);
       --success-text: #065f46;
     }
 
@@ -82,30 +86,29 @@
 
     .header-right { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
 
-    .pill {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      padding: 5px 10px;
-      font-size: 0.76rem;
-      font-weight: 700;
-      white-space: nowrap;
-    }
-
     .icon-btn {
       background: var(--surface);
       border: 1px solid var(--border);
       color: var(--text);
       border-radius: 10px;
-      padding: 5px 9px;
-      font-size: 0.85rem;
+      padding: 6px 9px;
+      font-size: 0.88rem;
       cursor: pointer;
+      position: relative;
+    }
+    .icon-btn.active-notif::after {
+      content: '';
+      position: absolute;
+      top: 4px; right: 4px;
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: var(--success);
     }
 
     .admin-bar {
       display: none;
       background: var(--ofp-bg);
-      border: 1px solid rgba(245, 158, 11, 0.5);
+      border: 1px solid var(--ofp);
       border-radius: 14px;
       padding: 10px 12px;
       margin-bottom: 12px;
@@ -116,6 +119,17 @@
     }
     .admin-bar.visible { display: flex; }
     .admin-label { font-size: 0.82rem; font-weight: 700; color: var(--ofp); }
+    .admin-actions { display: flex; gap: 6px; align-items: center; }
+    .btn-trainer-menu {
+      background: var(--ofp);
+      color: #1f1402;
+      border: none;
+      border-radius: 9px;
+      padding: 6px 11px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
     .btn-logout {
       background: var(--surface);
       color: var(--text);
@@ -129,8 +143,8 @@
 
     .install-banner {
       display: none;
-      background: linear-gradient(135deg, rgba(6, 182, 212, 0.2), rgba(16, 185, 129, 0.16));
-      border: 1px solid rgba(6, 182, 212, 0.45);
+      background: linear-gradient(135deg, var(--cycling-bg), var(--success-bg));
+      border: 1px solid var(--cycling);
       border-radius: 14px;
       padding: 10px 12px;
       margin-bottom: 12px;
@@ -151,6 +165,20 @@
       cursor: pointer;
       white-space: nowrap;
     }
+
+    .home-grade-banner {
+      display: none;
+      background: linear-gradient(135deg, var(--ofp-bg), var(--success-bg));
+      border: 1px solid var(--ofp);
+      border-radius: 14px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      cursor: pointer;
+    }
+    .home-grade-banner.visible { display: flex; }
 
     .penza-mini {
       background: var(--surface);
@@ -180,24 +208,34 @@
       background: var(--surface);
       border: 2px solid transparent;
       border-radius: 12px;
-      padding: 7px 2px;
+      padding: 6px 2px;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 3px;
+      gap: 2px;
       color: var(--text);
       cursor: pointer;
       position: relative;
     }
     .day-btn.active { border-color: var(--text); background: var(--surface-light); }
-    .day-today { font-size: 0.55rem; font-weight: 800; color: var(--cycling); height: 9px; }
+    .day-today { font-size: 0.54rem; font-weight: 800; color: var(--cycling); height: 9px; }
     .day-name { font-size: 0.82rem; font-weight: 700; }
-    .day-date { font-size: 0.62rem; color: var(--text-muted); }
+    .day-date { font-size: 0.6rem; color: var(--text-muted); }
     .day-dot { width: 8px; height: 8px; border-radius: 50%; margin-top: 1px; }
     .dot-cycling { background: var(--cycling); box-shadow: 0 0 6px var(--cycling); }
     .dot-ofp { background: var(--ofp); box-shadow: 0 0 6px var(--ofp); }
     .dot-rest { background: var(--rest); opacity: 0.5; }
-    .day-short { font-size: 0.6rem; color: var(--text-muted); }
+    .day-short { font-size: 0.59rem; color: var(--text-muted); }
+    .day-group-tag {
+      font-size: 0.54rem;
+      font-weight: 800;
+      padding: 1px 4px;
+      border-radius: 5px;
+      margin-top: 1px;
+    }
+    .grp-senior { background: var(--senior-bg); color: var(--senior); }
+    .grp-junior { background: var(--junior-bg); color: var(--junior); }
+    .grp-all { background: var(--surface-soft); color: var(--text-muted); }
     .day-done-mark { position: absolute; top: 3px; right: 4px; font-size: 0.65rem; color: var(--success); font-weight: 800; }
 
     .card {
@@ -205,16 +243,20 @@
       border: 1px solid var(--border);
       border-radius: 18px;
       padding: 18px;
+      margin-bottom: 12px;
     }
 
-    .badge-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
-    .badge { display: inline-block; padding: 5px 12px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; }
+    .badge-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 10px; }
+    .badge { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 0.76rem; font-weight: 700; }
     .badge-cycling { background: var(--cycling-bg); color: var(--cycling); }
     .badge-ofp { background: var(--ofp-bg); color: var(--ofp); }
     .badge-rest { background: var(--rest-bg); color: var(--text-muted); }
+    .badge-senior { background: var(--senior-bg); color: var(--senior); }
+    .badge-junior { background: var(--junior-bg); color: var(--junior); }
+    .badge-all { background: var(--surface-soft); color: var(--text-muted); border: 1px solid var(--border); }
 
     .day-weather-chip {
-      font-size: 0.76rem;
+      font-size: 0.75rem;
       background: var(--surface-soft);
       border: 1px solid var(--border);
       padding: 4px 9px;
@@ -223,8 +265,8 @@
       font-weight: 600;
     }
 
-    .card-title { font-size: 1.24rem; font-weight: 800; margin-bottom: 4px; }
-    .card-meta { font-size: 0.85rem; color: var(--text-muted); margin-bottom: 12px; }
+    .card-title { font-size: 1.22rem; font-weight: 800; margin-bottom: 4px; }
+    .card-meta { font-size: 0.85rem; color: var(--text-muted); margin-bottom: 12px; display: flex; flex-wrap: wrap; gap: 10px; }
 
     .desc-box {
       background: var(--surface-soft);
@@ -243,6 +285,7 @@
       margin-bottom: 10px;
       font-size: 0.94rem;
       font-weight: 700;
+      gap: 8px;
     }
     .gear-count { font-size: 0.8rem; color: var(--text-muted); font-weight: 500; }
 
@@ -283,7 +326,7 @@
     }
     .gear-item.checked {
       background: var(--success-bg);
-      border-color: rgba(16, 185, 129, 0.45);
+      border-color: var(--success);
       color: var(--success-text);
     }
     .gear-item.checked span { text-decoration: line-through; opacity: 0.85; }
@@ -298,78 +341,6 @@
       font-size: 0.88rem;
       margin-bottom: 16px;
     }
-
-    .timer-box {
-      background: var(--surface-soft);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 12px;
-      margin-bottom: 16px;
-    }
-    .timer-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
-    .timer-mode-tabs { display: flex; gap: 6px; }
-    .tm-btn {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      color: var(--text-muted);
-      border-radius: 8px;
-      padding: 4px 10px;
-      font-size: 0.76rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .tm-btn.active { border-color: var(--ofp); background: var(--ofp-bg); color: var(--text); }
-    .timer-display {
-      font-size: 2rem;
-      font-weight: 800;
-      text-align: center;
-      font-variant-numeric: tabular-nums;
-      letter-spacing: 0.04em;
-      margin: 6px 0 10px;
-    }
-    .timer-presets { display: flex; justify-content: center; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
-    .preset-btn {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      color: var(--text);
-      border-radius: 8px;
-      padding: 4px 9px;
-      font-size: 0.74rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .timer-controls { display: flex; gap: 8px; }
-    .timer-controls button {
-      flex: 1;
-      border-radius: 10px;
-      padding: 9px;
-      font-size: 0.85rem;
-      font-weight: 700;
-      cursor: pointer;
-      border: none;
-    }
-    .t-start { background: var(--ofp); color: #241602; }
-    .t-reset { background: var(--surface); color: var(--text); border: 1px solid var(--border) !important; }
-
-    .diary-box {
-      background: var(--surface-soft);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 12px;
-      margin-bottom: 16px;
-    }
-    .diary-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
-    .diary-input {
-      width: 100%;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      color: var(--text);
-      border-radius: 9px;
-      padding: 8px 10px;
-      font-family: inherit;
-      font-size: 0.84rem;
-    }
-    .diary-status { font-size: 0.74rem; color: var(--success); margin-top: 4px; min-height: 16px; }
 
     .btn-primary {
       width: 100%;
@@ -387,12 +358,24 @@
       color: var(--success);
       border: 1px solid var(--success);
     }
+    .btn-secondary {
+      width: 100%;
+      margin-top: 8px;
+      background: var(--surface-soft);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
     .btn-edit {
       width: 100%;
       margin-top: 10px;
       background: var(--ofp-bg);
       color: var(--ofp);
-      border: 1px solid rgba(245, 158, 11, 0.5);
+      border: 1px solid var(--ofp);
       border-radius: 12px;
       padding: 12px;
       font-size: 0.9rem;
@@ -415,23 +398,270 @@
     .week-row.is-today { border-color: var(--cycling); }
     .week-row-day { font-size: 0.76rem; color: var(--text-muted); font-weight: 700; margin-bottom: 2px; }
     .week-row-title { font-size: 0.94rem; font-weight: 700; }
-    .week-row-meta { font-size: 0.76rem; color: var(--text-muted); margin-top: 2px; }
+    .week-row-meta { font-size: 0.76rem; color: var(--text-muted); margin-top: 3px; }
 
-    .weather-hero {
+    /* Дневник и оценка ученика */
+    .profile-banner {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 16px;
+      border-radius: 16px;
+      padding: 12px 14px;
       margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
     }
-    .weather-hero-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
-    .weather-temp-big { font-size: 2.2rem; font-weight: 800; }
-    .weather-cards-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
-    .w-subcard {
+    .profile-name { font-size: 0.98rem; font-weight: 800; }
+    .profile-sub { font-size: 0.78rem; color: var(--text-muted); }
+    .small-btn {
+      background: var(--surface-light);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 9px;
+      padding: 6px 10px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .grade-card {
+      border-color: var(--ofp);
+      background: linear-gradient(180deg, var(--ofp-bg) 0%, var(--surface) 48%);
+    }
+    .grade-hero {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+    .grade-badge-big {
+      background: var(--ofp);
+      color: #1f1402;
+      font-size: 1.35rem;
+      font-weight: 900;
+      padding: 8px 16px;
+      border-radius: 14px;
+      min-width: 58px;
+      text-align: center;
+    }
+    .trainer-comment-box {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--ofp);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.88rem;
+      white-space: pre-line;
+      margin-top: 8px;
+    }
+
+    .diary-input, .select-input {
+      width: 100%;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 9px 11px;
+      font-family: inherit;
+      font-size: 0.88rem;
+    }
+    .diary-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
+    .diary-status { font-size: 0.76rem; color: var(--success); margin-top: 6px; min-height: 16px; font-weight: 600; }
+
+    .export-preview {
       background: var(--surface-soft);
       border: 1px solid var(--border);
       border-radius: 12px;
+      padding: 11px;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      white-space: pre-wrap;
+      max-height: 180px;
+      overflow-y: auto;
+      margin: 10px 0;
+    }
+    .export-btns { display: flex; flex-direction: column; gap: 8px; }
+    .btn-vk {
+      background: #0077ff;
+      color: #ffffff;
+      border: none;
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-mail {
+      background: var(--cycling);
+      color: #06252c;
+      border: none;
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-share {
+      background: var(--success);
+      color: #06281e;
+      border: none;
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .history-item {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+    }
+    .history-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.82rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+    .history-body { font-size: 0.82rem; color: var(--text-muted); white-space: pre-line; }
+
+    /* Палитра цветов */
+    .palette-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .palette-card {
+      background: var(--bg);
+      border: 2px solid var(--border);
+      border-radius: 12px;
       padding: 10px;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      cursor: pointer;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+    .palette-card.active { border-color: var(--cycling); background: var(--surface-light); }
+    .palette-dots { display: flex; gap: 3px; flex-shrink: 0; }
+    .p-dot { width: 14px; height: 14px; border-radius: 50%; }
+
+    /* Погода в модалке */
+    .weather-hero {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .weather-temp-big { font-size: 2rem; font-weight: 800; }
+    .weather-cards-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+    .w-subcard {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px;
+    }
+
+    /* Меню тренера */
+    .trainer-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+    .tr-tab {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      border-radius: 10px;
+      padding: 8px 4px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+    }
+    .tr-tab.active {
+      background: var(--ofp-bg);
+      border-color: var(--ofp);
+      color: var(--text);
+    }
+
+    .att-row {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .att-btns { display: flex; gap: 6px; flex-shrink: 0; }
+    .att-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .att-btn.yes.active { background: var(--success); color: #06281e; border-color: var(--success); }
+    .att-btn.no.active { background: var(--danger); color: #ffffff; border-color: var(--danger); }
+
+    .student-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+    .progress-bar-bg {
+      height: 7px;
+      background: var(--surface-light);
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 6px 0 10px;
+    }
+    .progress-bar-fill {
+      height: 100%;
+      background: var(--success);
+      border-radius: 999px;
+      transition: width 0.25s;
+    }
+    .grade-row {
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+    .grade-pill {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .grade-pill.active {
+      background: var(--cycling-bg);
+      border-color: var(--cycling);
+      color: var(--text);
     }
 
     .bottom-nav {
@@ -481,10 +711,11 @@
       width: 100%;
       max-width: 580px;
       padding: 20px 18px calc(24px + env(safe-area-inset-bottom));
-      max-height: 90vh;
+      max-height: 92vh;
       overflow-y: auto;
     }
-    .modal h2 { font-size: 1.1rem; margin-bottom: 12px; }
+    .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .modal h2 { font-size: 1.08rem; }
     .form-group { margin-bottom: 11px; }
     .form-group label { display: block; font-size: 0.8rem; color: var(--text-muted); margin-bottom: 5px; }
     .type-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
@@ -494,13 +725,13 @@
       color: var(--text-muted);
       padding: 9px 4px;
       border-radius: 10px;
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       font-weight: 600;
       text-align: center;
       cursor: pointer;
     }
     .type-pill.active { border-color: var(--cycling); background: var(--cycling-bg); color: var(--text); }
-    .form-group input, .form-group textarea {
+    .form-group input, .form-group textarea, .form-group select {
       width: 100%;
       background: var(--bg);
       border: 1px solid var(--border);
@@ -508,14 +739,25 @@
       border-radius: 10px;
       padding: 10px 12px;
       font-family: inherit;
-      font-size: 0.92rem;
+      font-size: 0.9rem;
     }
-    .form-group textarea { min-height: 76px; resize: vertical; }
+    .form-group textarea { min-height: 70px; resize: vertical; }
     .modal-actions { display: flex; gap: 10px; margin-top: 14px; }
     .modal-actions button { flex: 1; padding: 12px; border-radius: 12px; font-weight: 700; cursor: pointer; }
     .btn-cancel { background: transparent; border: 1px solid var(--border); color: var(--text-muted); }
     .btn-save { background: var(--success); border: none; color: #06281e; }
     .hint-text { font-size: 0.8rem; color: var(--text-muted); margin-bottom: 10px; line-height: 1.4; }
+    .switch-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
   </style>
 </head>
 <body>
@@ -526,19 +768,22 @@
       <h1>Тренировки Анашин.Д</h1>
       <div class="header-sub">
         <span class="sync-dot" id="syncDot"></span>
-        <span id="syncText">ОФП и Велоспорт • v4</span>
+        <span id="syncText">ОФП и Велоспорт • v5</span>
       </div>
     </div>
     <div class="header-right">
-      <span class="pill" id="weekProgress">0 / 0 вып.</span>
-      <button class="icon-btn" id="themeBtn" title="Сменить тему">🌙</button>
-      <button class="icon-btn" id="resetWeekBtn" title="Сбросить отметки недели">↺</button>
+      <button class="icon-btn" id="notifBtn" title="Напоминания за 30 мин">🔔</button>
+      <button class="icon-btn" id="themeModalBtn" title="Цвета и тема">🎨</button>
+      <button class="icon-btn" id="profileBtn" title="Профиль ученика">👤</button>
     </div>
   </header>
 
   <div class="admin-bar" id="adminBar">
-    <span class="admin-label">🔓 Режим тренера (онлайн)</span>
-    <button class="btn-logout" id="logoutAdminBtn">🔒 Выйти</button>
+    <span class="admin-label">🔓 Тренер</span>
+    <div class="admin-actions">
+      <button class="btn-trainer-menu" id="openTrainerMenuBtn">📋 Меню тренера</button>
+      <button class="btn-logout" id="logoutAdminBtn">🔒 Выйти</button>
+    </div>
   </div>
 
   <div class="install-banner" id="installBanner">
@@ -546,8 +791,14 @@
     <button class="install-btn" id="installBtn">📲 Установить</button>
   </div>
 
+  <!-- ВКЛАДКА 1: ПЛАН -->
   <div id="dayView">
-    <div class="penza-mini" id="penzaMiniWidget">
+    <div class="home-grade-banner" id="homeGradeBanner">
+      <div style="font-size:0.84rem; font-weight:700;" id="homeGradeBannerText"></div>
+      <span style="font-size:0.8rem; color:var(--ofp); font-weight:800; white-space:nowrap;">Открыть →</span>
+    </div>
+
+    <div class="penza-mini" id="penzaMiniWidget" title="Нажмите, чтобы открыть прогноз на неделю">
       <div class="penza-mini-col">
         <span class="penza-label">Пенза • Сегодня</span>
         <span class="penza-val" id="miniTodayVal">Загрузка...</span>
@@ -564,13 +815,81 @@
     <main class="card" id="workoutCard"></main>
   </div>
 
+  <!-- ВКЛАДКА 2: НЕДЕЛЯ -->
   <div id="weekView" style="display:none;">
     <div class="week-list" id="weekList"></div>
   </div>
 
-  <div id="weatherView" style="display:none;">
-    <div id="weatherFullContent">
-      <div class="weather-hero">Загружаем прогноз для Пензы...</div>
+  <!-- ВКЛАДКА 3: ДНЕВНИК -->
+  <div id="diaryView" style="display:none;">
+    <div class="profile-banner">
+      <div>
+        <div class="profile-name" id="diaryProfileName">Ученик не указан</div>
+        <div class="profile-sub" id="diaryProfileGroup">Нажмите «Изменить», чтобы указать имя</div>
+      </div>
+      <button class="small-btn" id="editProfileBtn">✏️ Изменить</button>
+    </div>
+
+    <!-- ОЦЕНКА И КОММЕНТАРИЙ ОТ ТРЕНЕРА ДЛЯ УЧЕНИКА -->
+    <div class="card grade-card" id="studentGradeCard">
+      <div class="section-head">
+        <span>🏆 Оценка от тренера</span>
+        <input type="month" id="studentReviewMonth" class="select-input" style="width:auto; padding:5px 8px; font-size:0.78rem;" />
+      </div>
+      <div id="studentGradeContent"></div>
+    </div>
+
+    <div class="card">
+      <div class="section-head">
+        <span>📝 Запись в дневник</span>
+      </div>
+      <div class="form-group">
+        <label for="diaryDaySelect">День тренировки</label>
+        <select id="diaryDaySelect" class="select-input"></select>
+      </div>
+      <div class="diary-grid">
+        <input type="text" class="diary-input" id="diaryStat1" placeholder="Дистанция (км) / Подходы" />
+        <input type="text" class="diary-input" id="diaryStat2" placeholder="Пульс / Самочувствие" />
+      </div>
+      <div class="form-group" style="margin-bottom:8px;">
+        <textarea id="diaryNote" class="diary-input" style="min-height:66px;" placeholder="Как прошла тренировка, что получилось..."></textarea>
+      </div>
+      <label style="display:flex; align-items:center; gap:8px; font-size:0.86rem; cursor:pointer;">
+        <input type="checkbox" id="diaryDoneCheck" style="width:18px; height:18px; accent-color:var(--success);" />
+        <span>Тренировка выполнена</span>
+      </label>
+      <div class="diary-status" id="diarySaveStatus"></div>
+    </div>
+
+    <div class="card">
+      <div class="section-head">
+        <span>📤 Отправить отчёт тренеру</span>
+      </div>
+      <div class="form-group" style="margin-bottom:6px;">
+        <label for="exportScopeSelect">За какой период отправить?</label>
+        <select id="exportScopeSelect" class="select-input">
+          <option value="day">За выбранный день</option>
+          <option value="week" selected>За текущую неделю</option>
+          <option value="month">За весь месяц</option>
+        </select>
+      </div>
+      <div class="export-preview" id="exportPreview"></div>
+      <div class="export-btns">
+        <button type="button" class="btn-share" id="exportShareBtn">📤 Отправить (ВК / Мессенджеры / Поделиться)</button>
+        <button type="button" class="btn-vk" id="exportVkBtn">💬 Скопировать отчёт и открыть ВК</button>
+        <button type="button" class="btn-mail" id="exportMailBtn">✉️ Отправить на почту тренеру</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-head">
+        <span>📚 Сохранённые записи</span>
+        <select id="diaryHistoryFilter" class="select-input" style="width:auto; padding:5px 8px; font-size:0.78rem;">
+          <option value="week">Эта неделя</option>
+          <option value="month">Весь месяц</option>
+        </select>
+      </div>
+      <div id="diaryHistoryList"></div>
     </div>
   </div>
 </div>
@@ -584,12 +903,13 @@
     <span class="nav-icon">📋</span>
     <span>Неделя</span>
   </button>
-  <button class="nav-tab" id="tabWeather">
-    <span class="nav-icon">🌤</span>
-    <span>Пенза</span>
+  <button class="nav-tab" id="tabDiary">
+    <span class="nav-icon">📓</span>
+    <span>Дневник</span>
   </button>
 </nav>
 
+<!-- МОДАЛКА: РЕДАКТИРОВАНИЕ ДНЯ (ТРЕНЕР) -->
 <div class="modal-backdrop" id="editModal">
   <div class="modal">
     <h2 id="modalTitle">Редактировать день</h2>
@@ -601,6 +921,18 @@
           <div class="type-pill" data-type="cycling">Велоспорт</div>
           <div class="type-pill" data-type="rest">Отдых</div>
         </div>
+      </div>
+      <div class="form-group">
+        <label>Для какой группы тренировка?</label>
+        <div class="type-row" id="groupSelector">
+          <div class="type-pill" data-group="all">Обе группы</div>
+          <div class="type-pill" data-group="senior">Старшая</div>
+          <div class="type-pill" data-group="junior">Младшая</div>
+        </div>
+      </div>
+      <div class="form-group">
+        <label for="fieldStartTime">Время начала (для сигнала за 30 мин)</label>
+        <input type="time" id="fieldStartTime" />
       </div>
       <div class="form-group">
         <label for="fieldTitle">Название</label>
@@ -626,6 +958,7 @@
   </div>
 </div>
 
+<!-- МОДАЛКА: ВХОД ТРЕНЕРА -->
 <div class="modal-backdrop" id="pinModal">
   <div class="modal">
     <h2>Вход для тренера</h2>
@@ -655,6 +988,162 @@
   </div>
 </div>
 
+<!-- МОДАЛКА: ПРОФИЛЬ УЧЕНИКА (ПРИ ПЕРВОМ ВХОДЕ И РЕДАКТИРОВАНИИ) -->
+<div class="modal-backdrop" id="profileModal">
+  <div class="modal">
+    <h2 id="profileModalTitle">Добро пожаловать!</h2>
+    <p class="hint-text">Введите ваше имя и выберите группу, чтобы тренер знал, от кого приходит отчёт, и чтобы видеть свою оценку.</p>
+    <form id="profileForm">
+      <div class="form-group">
+        <label for="profileNameInput">Имя и Фамилия ученика *</label>
+        <input type="text" id="profileNameInput" placeholder="Например: Иван Петров" required />
+      </div>
+      <div class="form-group">
+        <label>Ваша группа</label>
+        <div class="type-row" id="profileGroupSelector">
+          <div class="type-pill" data-pgroup="senior">Старшая</div>
+          <div class="type-pill" data-pgroup="junior">Младшая</div>
+          <div class="type-pill" data-pgroup="none">Не выбрана</div>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn-cancel" id="cancelProfileBtn">Отмена</button>
+        <button type="submit" class="btn-save">Сохранить</button>
+      </div>
+      <button type="button" class="btn-secondary" id="resetWeekInnerBtn" style="margin-top:12px;">↺ Сбросить отметки формы и недели</button>
+    </form>
+  </div>
+</div>
+
+<!-- МОДАЛКА: ЦВЕТА И ТЕМА -->
+<div class="modal-backdrop" id="themeModal">
+  <div class="modal">
+    <div class="modal-head">
+      <h2>🎨 Цвета приложения</h2>
+      <button type="button" class="small-btn" id="closeThemeModalBtn">Готово</button>
+    </div>
+    <div class="form-group">
+      <label>Режим фона</label>
+      <div class="type-row" style="grid-template-columns:1fr 1fr;">
+        <div class="type-pill" id="modeDarkBtn">🌙 Тёмный</div>
+        <div class="type-pill" id="modeLightBtn">☀️ Светлый</div>
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Цветовая схема</label>
+      <div class="palette-grid" id="paletteGrid"></div>
+    </div>
+  </div>
+</div>
+
+<!-- МОДАЛКА: НАПОМИНАНИЯ ЗА 30 МИН -->
+<div class="modal-backdrop" id="notifModal">
+  <div class="modal">
+    <div class="modal-head">
+      <h2>🔔 Напоминание о тренировке</h2>
+      <button type="button" class="small-btn" id="closeNotifModalBtn">Закрыть</button>
+    </div>
+    <div class="switch-row">
+      <div>
+        <div style="font-size:0.9rem; font-weight:700;">Сигнал за 30 минут</div>
+        <div style="font-size:0.76rem; color:var(--text-muted);">Уведомление и звук до старта тренировки</div>
+      </div>
+      <input type="checkbox" id="notifToggle" style="width:22px; height:22px; accent-color:var(--success);" />
+    </div>
+    <p class="hint-text" id="notifStatusText"></p>
+    <div style="display:flex; flex-direction:column; gap:8px;">
+      <button type="button" class="btn-secondary" id="testNotifBtn" style="margin-top:0;">🔊 Проверить сигнал сейчас</button>
+      <button type="button" class="btn-primary" id="downloadIcsBtn">📅 Добавить в Календарь (гарант. сигнал на телефоне)</button>
+    </div>
+    <p class="hint-text" style="margin-top:10px; margin-bottom:0;">
+      Совет для iPhone и Android: если приложение полностью закрыто, браузер может не показать уведомление сам. Нажмите «Добавить в Календарь» — и телефон сработает за 30 минут автоматически каждую неделю.
+    </p>
+  </div>
+</div>
+
+<!-- МОДАЛКА: ПРОГНОЗ ПОГОДЫ В ПЕНЗЕ -->
+<div class="modal-backdrop" id="weatherModal">
+  <div class="modal">
+    <div class="modal-head">
+      <h2>🌤 Погода в Пензе</h2>
+      <button type="button" class="small-btn" id="closeWeatherModalBtn">Закрыть</button>
+    </div>
+    <div id="weatherFullContent">Загружаем прогноз...</div>
+  </div>
+</div>
+
+<!-- МОДАЛКА: МЕНЮ ТРЕНЕРА -->
+<div class="modal-backdrop" id="trainerModal">
+  <div class="modal" style="max-height:94vh;">
+    <div class="modal-head">
+      <h2>📋 Меню тренера</h2>
+      <button type="button" class="small-btn" id="closeTrainerModalBtn">Закрыть</button>
+    </div>
+
+    <div class="trainer-tabs">
+      <button type="button" class="tr-tab active" id="trTabAttendance">✅ Посещаемость</button>
+      <button type="button" class="tr-tab" id="trTabStudents">👥 Ученики / Оценки</button>
+      <button type="button" class="tr-tab" id="trTabSettings">⚙️ Контакты</button>
+    </div>
+
+    <div id="trRulesStatus" class="hint-text" style="display:none; color:var(--danger); background:var(--danger-bg); padding:9px; border-radius:10px;"></div>
+
+    <!-- ПОДВКЛАДКА 1: ПОСЕЩАЕМОСТЬ -->
+    <div id="trAttendancePane">
+      <div class="form-group">
+        <label for="trDateInput">Дата тренировки</label>
+        <input type="date" id="trDateInput" />
+      </div>
+      <div class="desc-box" id="trDayPlanInfo" style="margin-bottom:10px; padding:10px 12px; font-size:0.84rem;"></div>
+      <div class="section-head" style="margin-bottom:8px;">
+        <span id="trAttendanceSummary" style="font-size:0.84rem;">Отметьте кто был</span>
+        <select id="trGroupFilter" class="select-input" style="width:auto; padding:5px 8px; font-size:0.76rem;">
+          <option value="day">По группе дня</option>
+          <option value="all">Все ученики</option>
+        </select>
+      </div>
+      <div id="trAttendanceList"></div>
+    </div>
+
+    <!-- ПОДВКЛАДКА 2: УЧЕНИКИ, ПРОГРЕСС И ОЦЕНКИ ЗА МЕСЯЦ -->
+    <div id="trStudentsPane" style="display:none;">
+      <div class="card" style="padding:12px; background:var(--bg); margin-bottom:12px;">
+        <div style="font-size:0.84rem; font-weight:700; margin-bottom:8px;">➕ Добавить ученика</div>
+        <div class="form-group" style="margin-bottom:8px;">
+          <input type="text" id="trNewStudentName" placeholder="Имя и Фамилия ученика" />
+        </div>
+        <div style="display:flex; gap:8px;">
+          <select id="trNewStudentGroup" class="select-input">
+            <option value="senior">Старшая группа</option>
+            <option value="junior">Младшая группа</option>
+          </select>
+          <button type="button" class="btn-save" id="trAddStudentBtn" style="padding:9px 14px; border-radius:10px; white-space:nowrap;">Добавить</button>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="trMonthInput">Месяц для прогресса и оценок</label>
+        <input type="month" id="trMonthInput" />
+      </div>
+      <div id="trStudentsList"></div>
+    </div>
+
+    <!-- ПОДВКЛАДКА 3: КОНТАКТЫ ДЛЯ ОТЧЁТОВ -->
+    <div id="trSettingsPane" style="display:none;">
+      <p class="hint-text">Укажите ваш Email и ссылку на ВК — эти контакты автоматически подставятся всем ученикам при экспорте дневника.</p>
+      <div class="form-group">
+        <label for="trEmailInput">Email тренера для дневников</label>
+        <input type="email" id="trEmailInput" placeholder="mit.dmi58@gmail.com" />
+      </div>
+      <div class="form-group">
+        <label for="trVkInput">Ссылка на ВК (чат или профиль)</label>
+        <input type="url" id="trVkInput" placeholder="https://vk.com/im" />
+      </div>
+      <button type="button" class="btn-primary" id="trSaveSettingsBtn">💾 Сохранить контакты</button>
+    </div>
+  </div>
+</div>
+
 <script type="module">
   import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js';
   import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js';
@@ -675,47 +1164,56 @@
 
   const DEFAULT_SCHEDULE = [
     {
-      dayShort: 'Пн', dayFull: 'Понедельник', type: 'ofp',
+      dayShort: 'Пн', dayFull: 'Понедельник', type: 'ofp', group: 'junior', startTime: '16:30',
       title: 'ОФП: Сила и мышцы кора', duration: '60 мин',
       desc: 'Разминка 10 мин.\nОсновной блок: приседания, выпады, отжимания, планка, гиперэкстензия (3–4 круга).\nЗаминка и растяжка.',
       gear: ['Спортивная футболка и шорты', 'Кроссовки с плотной подошвой', 'Коврик для фитнеса', 'Бутылка воды 0.7 л', 'Полотенце']
     },
     {
-      dayShort: 'Вт', dayFull: 'Вторник', type: 'cycling',
+      dayShort: 'Вт', dayFull: 'Вторник', type: 'cycling', group: 'senior', startTime: '17:00',
       title: 'Велоспорт: Каденс и интервалы', duration: '1 ч 15 мин',
       desc: 'Раскатка 15 мин на легкой передаче.\nРабота на высокий каденс (90–100 об/мин) и короткие ускорения.\nЗаминка 15 мин.',
       gear: ['Велошлем', 'Велотрусы с памперсом и джерси', 'Велотуфли / жесткие кроссовки', 'Велоперчатки', 'Спортивные очки', 'Фляга с водой / изотоником']
     },
     {
-      dayShort: 'Ср', dayFull: 'Среда', type: 'rest',
+      dayShort: 'Ср', dayFull: 'Среда', type: 'rest', group: 'all', startTime: '',
       title: 'День отдыха', duration: 'Без нагрузки',
       desc: 'Тренировки сегодня нет. Важно выспаться, погулять пешком и дать мышцам восстановиться.',
       gear: []
     },
     {
-      dayShort: 'Чт', dayFull: 'Четверг', type: 'ofp',
+      dayShort: 'Чт', dayFull: 'Четверг', type: 'ofp', group: 'junior', startTime: '16:30',
       title: 'ОФП: Выносливость и баланс', duration: '50–60 мин',
       desc: 'Круговая тренировка на все тело, прыжковые упражнения, баланс и гибкость голеностопа.',
       gear: ['Удобная спортивная форма', 'Тренировочные кроссовки', 'Скакалка / эспандер', 'Бутылка воды']
     },
     {
-      dayShort: 'Пт', dayFull: 'Пятница', type: 'rest',
+      dayShort: 'Пт', dayFull: 'Пятница', type: 'rest', group: 'all', startTime: '',
       title: 'Отдых перед длительной', duration: 'Без нагрузки',
       desc: 'Тренировки нет. Можно сделать легкую растяжку и проверить давление в колесах велосипеда.',
       gear: []
     },
     {
-      dayShort: 'Сб', dayFull: 'Суббота', type: 'cycling',
+      dayShort: 'Сб', dayFull: 'Суббота', type: 'cycling', group: 'all', startTime: '10:00',
       title: 'Велоспорт: Длительная поездка', duration: '2–3 часа',
       desc: 'Ровная аэробная работа. Не забывайте пить каждые 15–20 минут и брать перекус.',
       gear: ['Велошлем', 'Велоформа', 'Велотуфли и носки', 'Перчатки и велоочки', '2 фляги воды', 'Батончик / гель на перекус', 'Ремкомплект, насос, маячок']
     },
     {
-      dayShort: 'Вс', dayFull: 'Воскресенье', type: 'rest',
+      dayShort: 'Вс', dayFull: 'Воскресенье', type: 'rest', group: 'all', startTime: '',
       title: 'Выходной / Активный отдых', duration: 'По желанию',
       desc: 'Плановой тренировки нет. Спокойная прогулка или легкая растяжка.',
       gear: []
     }
+  ];
+
+  const PALETTES = [
+    { id: 'classic', name: 'Классика', cycling: '#06b6d4', ofp: '#f59e0b', success: '#10b981', darkBg: '#0f172a', darkSurf: '#1e293b', lightBg: '#f1f5f9' },
+    { id: 'ocean', name: 'Океан', cycling: '#3b82f6', ofp: '#06b6d4', success: '#10b981', darkBg: '#0b132b', darkSurf: '#1c2541', lightBg: '#eff6ff' },
+    { id: 'emerald', name: 'Спорт', cycling: '#10b981', ofp: '#84cc16', success: '#059669', darkBg: '#071a14', darkSurf: '#112921', lightBg: '#ecfdf5' },
+    { id: 'drive', name: 'Драйв', cycling: '#f97316', ofp: '#ef4444', success: '#22c55e', darkBg: '#1c1010', darkSurf: '#2b1818', lightBg: '#fff7ed' },
+    { id: 'ultra', name: 'Ультра', cycling: '#a855f7', ofp: '#ec4899', success: '#14b8a6', darkBg: '#150f24', darkSurf: '#23193b', lightBg: '#faf5ff' },
+    { id: 'gold', name: 'Золото', cycling: '#eab308', ofp: '#fb923c', success: '#10b981', darkBg: '#141413', darkSurf: '#242320', lightBg: '#fefce8' }
   ];
 
   // Иконка шоссейного велосипеда для iPhone (apple-touch-icon)
@@ -728,16 +1226,13 @@
     ctx.scale(180 / 512, 180 / 512);
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
-
     ctx.strokeStyle = '#06b6d4';
     ctx.lineWidth = 14;
     ctx.beginPath(); ctx.arc(136, 292, 72, 0, Math.PI * 2); ctx.stroke();
     ctx.beginPath(); ctx.arc(376, 292, 72, 0, Math.PI * 2); ctx.stroke();
-
     ctx.fillStyle = '#f8fafc';
     ctx.beginPath(); ctx.arc(136, 292, 9, 0, Math.PI * 2); ctx.fill();
     ctx.beginPath(); ctx.arc(376, 292, 9, 0, Math.PI * 2); ctx.fill();
-
     ctx.strokeStyle = '#f8fafc';
     ctx.lineWidth = 14;
     ctx.beginPath();
@@ -746,11 +1241,9 @@
     ctx.moveTo(234, 292); ctx.lineTo(190, 148);
     ctx.moveTo(324, 156); ctx.lineTo(376, 292);
     ctx.stroke();
-
     ctx.strokeStyle = '#f59e0b';
     ctx.lineWidth = 10;
     ctx.beginPath(); ctx.arc(234, 292, 20, 0, Math.PI * 2); ctx.stroke();
-
     ctx.lineWidth = 14;
     ctx.beginPath();
     ctx.moveTo(162, 146); ctx.lineTo(214, 146);
@@ -758,15 +1251,17 @@
     ctx.bezierCurveTo(408, 140, 408, 194, 378, 194);
     ctx.lineTo(358, 194);
     ctx.stroke();
-
     const link = document.createElement('link');
     link.rel = 'apple-touch-icon';
     link.href = c.toDataURL('image/png');
     document.head.appendChild(link);
   } catch (e) {}
 
+  let swReg = null;
   if ('serviceWorker' in navigator) {
-    window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
+    window.addEventListener('load', async () => {
+      try { swReg = await navigator.serviceWorker.register('/sw.js'); } catch (e) {}
+    });
   }
 
   let deferredPrompt = null;
@@ -781,41 +1276,86 @@
   };
   window.addEventListener('appinstalled', () => installBanner.classList.remove('visible'));
 
-  const THEME_KEY = 'workouts_theme_v4';
-  let currentTheme = localStorage.getItem(THEME_KEY) || 'dark';
-  function applyTheme(theme) {
-    currentTheme = theme;
-    document.documentElement.setAttribute('data-theme', theme);
-    document.getElementById('themeBtn').textContent = theme === 'dark' ? '☀️' : '🌙';
-    document.getElementById('metaThemeColor').content = theme === 'dark' ? '#0f172a' : '#f1f5f9';
-    localStorage.setItem(THEME_KEY, theme);
+  // ЦВЕТА И ТЕМА
+  const THEME_KEY = 'workouts_theme_v5';
+  const PALETTE_KEY = 'workouts_palette_v5';
+  let currentTheme = localStorage.getItem(THEME_KEY) || localStorage.getItem('workouts_theme_v4') || 'dark';
+  let currentPaletteId = localStorage.getItem(PALETTE_KEY) || 'classic';
+
+  function hexToRgba(hex, alpha) {
+    const r = parseInt(hex.slice(1, 3), 16);
+    const g = parseInt(hex.slice(3, 5), 16);
+    const b = parseInt(hex.slice(5, 7), 16);
+    return `rgba(${r}, ${g}, ${b}, ${alpha})`;
   }
-  applyTheme(currentTheme);
-  document.getElementById('themeBtn').onclick = () => applyTheme(currentTheme === 'dark' ? 'light' : 'dark');
 
-  const CACHE_SCHED_KEY = 'workouts_cache_v4';
-  const USER_STATE_KEY = 'workouts_user_state_v4';
-  const ADMIN_UNLOCK_KEY = 'workouts_admin_pin_v4';
+  function applyThemeAndPalette() {
+    const pal = PALETTES.find(p => p.id === currentPaletteId) || PALETTES[0];
+    document.documentElement.setAttribute('data-theme', currentTheme);
+    const root = document.documentElement.style;
+    root.setProperty('--cycling', pal.cycling);
+    root.setProperty('--cycling-bg', hexToRgba(pal.cycling, 0.16));
+    root.setProperty('--ofp', pal.ofp);
+    root.setProperty('--ofp-bg', hexToRgba(pal.ofp, 0.16));
+    root.setProperty('--success', pal.success);
+    root.setProperty('--success-bg', hexToRgba(pal.success, 0.16));
 
-  function loadUserState() {
-    try {
-      const s = JSON.parse(localStorage.getItem(USER_STATE_KEY) || '{}');
-      return { done: s.done || {}, checkedGear: s.checkedGear || {}, diary: s.diary || {} };
-    } catch (e) {
-      return { done: {}, checkedGear: {}, diary: {} };
+    if (currentTheme === 'dark') {
+      root.setProperty('--bg', pal.darkBg);
+      root.setProperty('--surface', pal.darkSurf);
+      root.setProperty('--nav-bg', hexToRgba(pal.darkBg, 0.94));
+      document.getElementById('metaThemeColor').content = pal.darkBg;
+    } else {
+      root.setProperty('--bg', pal.lightBg);
+      root.setProperty('--surface', '#ffffff');
+      root.setProperty('--nav-bg', 'rgba(255, 255, 255, 0.94)');
+      document.getElementById('metaThemeColor').content = pal.lightBg;
     }
-  }
-  let userState = loadUserState();
-  function saveUserState() { localStorage.setItem(USER_STATE_KEY, JSON.stringify(userState)); }
 
-  function loadCachedSchedule() {
-    try {
-      const s = JSON.parse(localStorage.getItem(CACHE_SCHED_KEY));
-      if (Array.isArray(s) && s.length === 7) return s;
-    } catch (e) {}
-    return JSON.parse(JSON.stringify(DEFAULT_SCHEDULE));
+    localStorage.setItem(THEME_KEY, currentTheme);
+    localStorage.setItem(PALETTE_KEY, currentPaletteId);
+    renderThemeModal();
   }
-  let schedule = loadCachedSchedule();
+
+  function renderThemeModal() {
+    document.getElementById('modeDarkBtn').classList.toggle('active', currentTheme === 'dark');
+    document.getElementById('modeLightBtn').classList.toggle('active', currentTheme === 'light');
+    const grid = document.getElementById('paletteGrid');
+    grid.innerHTML = '';
+    PALETTES.forEach(p => {
+      const card = document.createElement('div');
+      card.className = `palette-card ${p.id === currentPaletteId ? 'active' : ''}`;
+      card.innerHTML = `
+        <div class="palette-dots">
+          <span class="p-dot" style="background:${p.cycling}"></span>
+          <span class="p-dot" style="background:${p.ofp}"></span>
+        </div>
+        <span>${p.name}</span>
+      `;
+      card.onclick = () => {
+        currentPaletteId = p.id;
+        applyThemeAndPalette();
+      };
+      grid.appendChild(card);
+    });
+  }
+
+  // ХРАНИЛИЩА СОСТОЯНИЯ
+  const CACHE_SCHED_KEY = 'workouts_cache_v5';
+  const USER_STATE_KEY = 'workouts_user_state_v5';
+  const PROFILE_KEY = 'workouts_profile_v5';
+  const NOTIF_KEY = 'workouts_notif_v5';
+  const ADMIN_UNLOCK_KEY = 'workouts_admin_pin_v4';
+  const TRAINER_DATA_KEY = 'workouts_trainer_data_v5';
+  const TRAINER_CFG_KEY = 'workouts_trainer_cfg_v5';
+  const FEEDBACK_KEY = 'workouts_feedback_v5';
+
+  function formatIso(dt) {
+    const yyyy = dt.getFullYear();
+    const mm = String(dt.getMonth() + 1).padStart(2, '0');
+    const dd = String(dt.getDate()).padStart(2, '0');
+    return `${yyyy}-${mm}-${dd}`;
+  }
 
   function getWeekDates() {
     const now = new Date();
@@ -828,22 +1368,12 @@
     return Array.from({ length: 7 }, (_, i) => {
       const dt = new Date(mon);
       dt.setDate(mon.getDate() + i);
-      const yyyy = dt.getFullYear();
-      const mm = String(dt.getMonth() + 1).padStart(2, '0');
-      const dd = String(dt.getDate()).padStart(2, '0');
       return {
-        iso: `${yyyy}-${mm}-${dd}`,
+        iso: formatIso(dt),
         short: `${dt.getDate()} ${months[dt.getMonth()]}`,
         dayFullDate: `${dt.getDate()} ${months[dt.getMonth()]}`
       };
     });
-  }
-
-  function formatIso(dt) {
-    const yyyy = dt.getFullYear();
-    const mm = String(dt.getMonth() + 1).padStart(2, '0');
-    const dd = String(dt.getDate()).padStart(2, '0');
-    return `${yyyy}-${mm}-${dd}`;
   }
 
   const weekDates = getWeekDates();
@@ -853,8 +1383,119 @@
   const tomorrowJs = new Date(todayJs); tomorrowJs.setDate(todayJs.getDate() + 1);
   const tomorrowIso = formatIso(tomorrowJs);
 
+  function loadUserState() {
+    try {
+      const s = JSON.parse(localStorage.getItem(USER_STATE_KEY) || '{}');
+      return {
+        doneByDate: s.doneByDate || {},
+        checkedGear: s.checkedGear || {},
+        diaryByDate: s.diaryByDate || {}
+      };
+    } catch (e) {
+      return { doneByDate: {}, checkedGear: {}, diaryByDate: {} };
+    }
+  }
+  let userState = loadUserState();
+
+  try {
+    const oldV4 = JSON.parse(localStorage.getItem('workouts_user_state_v4') || 'null');
+    if (oldV4 && Object.keys(userState.diaryByDate).length === 0 && Object.keys(userState.doneByDate).length === 0) {
+      if (oldV4.checkedGear) userState.checkedGear = oldV4.checkedGear;
+      if (oldV4.done) {
+        Object.keys(oldV4.done).forEach(idx => {
+          if (oldV4.done[idx] && weekDates[idx]) userState.doneByDate[weekDates[idx].iso] = true;
+        });
+      }
+      if (oldV4.diary) {
+        Object.keys(oldV4.diary).forEach(idx => {
+          const entry = oldV4.diary[idx];
+          if (entry && (entry.stat1 || entry.stat2 || entry.note) && weekDates[idx]) {
+            userState.diaryByDate[weekDates[idx].iso] = entry;
+          }
+        });
+      }
+      localStorage.setItem(USER_STATE_KEY, JSON.stringify(userState));
+    }
+  } catch (e) {}
+
+  function saveUserState() { localStorage.setItem(USER_STATE_KEY, JSON.stringify(userState)); }
+
+  function loadProfile() {
+    try {
+      const p = JSON.parse(localStorage.getItem(PROFILE_KEY) || '{}');
+      return { name: p.name || '', group: p.group || 'none' };
+    } catch (e) {
+      return { name: '', group: 'none' };
+    }
+  }
+  let userProfile = loadProfile();
+  function saveProfile() { localStorage.setItem(PROFILE_KEY, JSON.stringify(userProfile)); }
+
+  function loadNotifSettings() {
+    try {
+      const n = JSON.parse(localStorage.getItem(NOTIF_KEY) || '{}');
+      return { enabled: Boolean(n.enabled), lastNotifiedDate: n.lastNotifiedDate || '' };
+    } catch (e) {
+      return { enabled: false, lastNotifiedDate: '' };
+    }
+  }
+  let notifSettings = loadNotifSettings();
+  function saveNotifSettings() { localStorage.setItem(NOTIF_KEY, JSON.stringify(notifSettings)); }
+
+  function loadCachedSchedule() {
+    try {
+      const s = JSON.parse(localStorage.getItem(CACHE_SCHED_KEY) || localStorage.getItem('workouts_cache_v4'));
+      if (Array.isArray(s) && s.length === 7) {
+        return s.map((item, idx) => ({
+          ...DEFAULT_SCHEDULE[idx],
+          ...item,
+          group: item.group || 'all',
+          startTime: item.startTime !== undefined ? item.startTime : (DEFAULT_SCHEDULE[idx].startTime || ''),
+          gear: Array.isArray(item.gear) ? item.gear : []
+        }));
+      }
+    } catch (e) {}
+    return JSON.parse(JSON.stringify(DEFAULT_SCHEDULE));
+  }
+  let schedule = loadCachedSchedule();
+
+  function loadTrainerConfig() {
+    try {
+      const c = JSON.parse(localStorage.getItem(TRAINER_CFG_KEY) || '{}');
+      return { email: c.email || 'mit.dmi58@gmail.com', vkUrl: c.vkUrl || 'https://vk.com/im' };
+    } catch (e) {
+      return { email: 'mit.dmi58@gmail.com', vkUrl: 'https://vk.com/im' };
+    }
+  }
+  let trainerConfig = loadTrainerConfig();
+
+  function loadTrainerData() {
+    try {
+      const d = JSON.parse(localStorage.getItem(TRAINER_DATA_KEY) || '{}');
+      return {
+        students: Array.isArray(d.students) ? d.students : [],
+        attendance: d.attendance || {},
+        reviews: d.reviews || {}
+      };
+    } catch (e) {
+      return { students: [], attendance: {}, reviews: {} };
+    }
+  }
+  let trainerData = loadTrainerData();
+  function saveTrainerDataLocal() { localStorage.setItem(TRAINER_DATA_KEY, JSON.stringify(trainerData)); }
+
+  function loadStudentFeedback() {
+    try {
+      return JSON.parse(localStorage.getItem(FEEDBACK_KEY) || '{}') || {};
+    } catch (e) {
+      return {};
+    }
+  }
+  let studentFeedback = loadStudentFeedback();
+
   let selectedDayIndex = todayIndex;
   let weatherFilter = 'auto';
+  let currentTab = 'day';
 
   const isFirebaseConfigured = Boolean(
     firebaseConfig.apiKey && !firebaseConfig.apiKey.includes('ВСТАВЬТЕ') && firebaseConfig.databaseURL
@@ -871,6 +1512,82 @@
     return isFirebaseConfigured ? Boolean(fbUser) : true;
   }
 
+  function showTrainerRulesError(err) {
+    const el = document.getElementById('trRulesStatus');
+    el.style.display = 'block';
+    el.textContent = `Ошибка Firebase (${err.code || err.message}). Обновите Rules в Firebase Realtime Database. Данные сохранены локально.`;
+  }
+
+  async function syncTrainerDataToCloud() {
+    saveTrainerDataLocal();
+    if (isFirebaseConfigured && db && fbUser) {
+      try {
+        await set(ref(db, 'trainerData'), trainerData);
+        document.getElementById('trRulesStatus').style.display = 'none';
+      } catch (err) {
+        showTrainerRulesError(err);
+      }
+    }
+  }
+
+  function calcMonthlyStats(studentId, monthStr) {
+    let present = 0;
+    let totalMarked = 0;
+    Object.keys(trainerData.attendance).forEach(dateIso => {
+      if (!dateIso.startsWith(monthStr)) return;
+      const stStatus = trainerData.attendance[dateIso]?.[studentId];
+      if (stStatus === 'present') { present++; totalMarked++; }
+      else if (stStatus === 'absent') { totalMarked++; }
+    });
+    const pct = totalMarked > 0 ? Math.round((present / totalMarked) * 100) : 0;
+    return { present, totalMarked, pct };
+  }
+
+  async function publishStudentFeedback(st) {
+    const monthsSet = new Set([
+      todayIso.slice(0, 7),
+      ...Object.keys(trainerData.reviews || {}),
+      ...Object.keys(trainerData.attendance || {}).map(d => d.slice(0, 7))
+    ]);
+    const monthsObj = {};
+    monthsSet.forEach(m => {
+      if (!m) return;
+      const stats = calcMonthlyStats(st.id, m);
+      const rev = trainerData.reviews?.[m]?.[st.id] || {};
+      if (rev.grade || rev.comment || stats.totalMarked > 0) {
+        monthsObj[m] = {
+          grade: rev.grade || '',
+          comment: rev.comment || '',
+          present: stats.present,
+          totalMarked: stats.totalMarked
+        };
+      }
+    });
+    const payload = {
+      id: st.id,
+      name: st.name,
+      group: st.group,
+      months: monthsObj
+    };
+    studentFeedback[st.id] = payload;
+    localStorage.setItem(FEEDBACK_KEY, JSON.stringify(studentFeedback));
+    if (isFirebaseConfigured && db && fbUser) {
+      try {
+        await set(ref(db, `studentFeedback/${st.id}`), payload);
+      } catch (err) {
+        showTrainerRulesError(err);
+      }
+    }
+  }
+
+  async function syncAllFeedbackIfNeeded() {
+    if (!isTrainerActive() || trainerData.students.length === 0) return;
+    for (const st of trainerData.students) {
+      await publishStudentFeedback(st);
+    }
+  }
+
+  let trainerDataSubscribed = false;
   if (isFirebaseConfigured) {
     try {
       const app = initializeApp(firebaseConfig);
@@ -879,19 +1596,39 @@
 
       onAuthStateChanged(auth, (user) => {
         fbUser = user;
+        if (user && !trainerDataSubscribed) {
+          trainerDataSubscribed = true;
+          onValue(ref(db, 'trainerData'), (snap) => {
+            const val = snap.val();
+            if (val && typeof val === 'object') {
+              trainerData = {
+                students: Array.isArray(val.students) ? val.students : (val.students ? Object.values(val.students) : []),
+                attendance: val.attendance || {},
+                reviews: val.reviews || {}
+              };
+              saveTrainerDataLocal();
+              if (document.getElementById('trainerModal').classList.contains('open')) {
+                renderTrainerMenu();
+              }
+            }
+          }, (err) => {
+            if (isTrainerActive()) showTrainerRulesError(err);
+          });
+        }
         render();
       });
 
-      const schedRef = ref(db, 'schedule');
-      onValue(schedRef, (snapshot) => {
+      onValue(ref(db, 'schedule'), (snapshot) => {
         const val = snapshot.val();
         document.getElementById('syncDot').classList.add('online');
-        document.getElementById('syncText').textContent = 'Онлайн • Пенза • v4';
+        document.getElementById('syncText').textContent = 'Онлайн • Пенза • v5';
         if (Array.isArray(val) && val.length === 7) {
           dbEmpty = false;
           schedule = val.map((item, idx) => ({
             ...DEFAULT_SCHEDULE[idx],
             ...item,
+            group: item.group || 'all',
+            startTime: item.startTime !== undefined ? item.startTime : (DEFAULT_SCHEDULE[idx].startTime || ''),
             gear: Array.isArray(item.gear) ? item.gear : []
           }));
           localStorage.setItem(CACHE_SCHED_KEY, JSON.stringify(schedule));
@@ -900,13 +1637,33 @@
           dbEmpty = true;
         }
       }, () => {
-        document.getElementById('syncText').textContent = 'Офлайн • v4';
+        document.getElementById('syncText').textContent = 'Офлайн • v5';
+      });
+
+      onValue(ref(db, 'trainerConfig'), (snap) => {
+        const val = snap.val();
+        if (val && typeof val === 'object') {
+          trainerConfig = {
+            email: val.email || 'mit.dmi58@gmail.com',
+            vkUrl: val.vkUrl || 'https://vk.com/im'
+          };
+          localStorage.setItem(TRAINER_CFG_KEY, JSON.stringify(trainerConfig));
+          if (currentTab === 'diary') renderDiaryView();
+        }
+      });
+
+      onValue(ref(db, 'studentFeedback'), (snap) => {
+        const val = snap.val();
+        studentFeedback = (val && typeof val === 'object') ? val : {};
+        localStorage.setItem(FEEDBACK_KEY, JSON.stringify(studentFeedback));
+        render();
       });
     } catch (e) {
       console.error('Firebase init error', e);
     }
   }
 
+  // ПОГОДА В ПЕНЗЕ
   let weatherData = null;
 
   function wmoInfo(code) {
@@ -980,13 +1737,9 @@
     const fullEl = document.getElementById('weatherFullContent');
     fullEl.innerHTML = `
       <div class="weather-hero">
-        <div class="weather-hero-top">
-          <div>
-            <div class="penza-label">Пенза • Сейчас</div>
-            <div class="weather-temp-big">${curInfo.icon} ${weatherData.current.temp > 0 ? '+' : ''}${weatherData.current.temp}°C</div>
-            <div class="penza-sub">${curInfo.text} • ощущается как ${weatherData.current.feels}°C • ветер ${weatherData.current.wind} км/ч</div>
-          </div>
-        </div>
+        <div class="penza-label">Пенза • Сейчас</div>
+        <div class="weather-temp-big">${curInfo.icon} ${weatherData.current.temp > 0 ? '+' : ''}${weatherData.current.temp}°C</div>
+        <div class="penza-sub">${curInfo.text} • ощущается как ${weatherData.current.feels}°C • ветер ${weatherData.current.wind} км/ч</div>
         <div class="weather-cards-2">
           ${wToday ? `
             <div class="w-subcard">
@@ -1004,7 +1757,6 @@
           ` : ''}
         </div>
       </div>
-      <div class="section-head" style="padding: 0 4px;"><span>Прогноз на неделю в Пензе</span></div>
       <div class="week-list">
         ${weatherData.list.map((item, idx) => {
           const dt = new Date(item.date + 'T12:00:00');
@@ -1029,94 +1781,55 @@
     `;
   }
 
-  document.getElementById('penzaMiniWidget').onclick = () => switchTab('weather');
+  document.getElementById('penzaMiniWidget').onclick = () => {
+    renderWeatherUI();
+    document.getElementById('weatherModal').classList.add('open');
+  };
+  document.getElementById('closeWeatherModalBtn').onclick = () => document.getElementById('weatherModal').classList.remove('open');
+  document.getElementById('weatherModal').onclick = (e) => { if (e.target === e.currentTarget) e.currentTarget.classList.remove('open'); };
 
-  let timerMode = 'countdown';
-  let timerRunning = false;
-  let timerSeconds = 45;
-  let timerInitial = 45;
-  let timerInterval = null;
-  let audioCtx = null;
-
-  function playBeep() {
-    try {
-      if (navigator.vibrate) navigator.vibrate([220, 100, 220, 100, 300]);
-      const Ctx = window.AudioContext || window.webkitAudioContext;
-      if (!Ctx) return;
-      if (!audioCtx) audioCtx = new Ctx();
-      if (audioCtx.state === 'suspended') audioCtx.resume();
-      [0, 0.22, 0.44].forEach((offset) => {
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.type = 'sine';
-        osc.frequency.value = 880;
-        gain.gain.value = 0.25;
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
-        osc.start(audioCtx.currentTime + offset);
-        osc.stop(audioCtx.currentTime + offset + 0.14);
-      });
-    } catch (e) {}
-  }
-
-  function formatTimer(sec) {
-    const m = String(Math.floor(sec / 60)).padStart(2, '0');
-    const s = String(sec % 60).padStart(2, '0');
-    return `${m}:${s}`;
-  }
-
-  function stopTimerInterval() {
-    if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
-    timerRunning = false;
-  }
-
-  function updateTimerDisplayOnly() {
-    const el = document.getElementById('timerDisplayEl');
-    if (el) el.textContent = formatTimer(timerSeconds);
-    const btn = document.getElementById('timerStartBtn');
-    if (btn) btn.textContent = timerRunning ? '⏸ Пауза' : '▶ Старт';
-  }
-
-  function toggleTimerRun() {
-    try {
-      const Ctx = window.AudioContext || window.webkitAudioContext;
-      if (Ctx && !audioCtx) audioCtx = new Ctx();
-      if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
-    } catch (e) {}
-
-    if (timerRunning) {
-      stopTimerInterval();
-      updateTimerDisplayOnly();
-      return;
-    }
-    if (timerMode === 'countdown' && timerSeconds <= 0) timerSeconds = timerInitial;
-    timerRunning = true;
-    updateTimerDisplayOnly();
-    timerInterval = setInterval(() => {
-      if (timerMode === 'countdown') {
-        timerSeconds--;
-        if (timerSeconds <= 0) {
-          timerSeconds = 0;
-          stopTimerInterval();
-          playBeep();
-        }
-      } else {
-        timerSeconds++;
-      }
-      updateTimerDisplayOnly();
-    }, 1000);
-  }
-
+  // ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ
   function escapeHtml(str) {
-    return String(str)
+    return String(str || '')
       .replace(/&/g, '&amp;').replace(/</g, '&lt;')
       .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  function normalizeNameWords(str) {
+    return String(str || '')
+      .toLowerCase()
+      .replace(/ё/g, 'е')
+      .trim()
+      .split(/\s+/)
+      .filter(Boolean)
+      .sort()
+      .join(' ');
+  }
+
+  function findMatchedStudentFeedback() {
+    if (!userProfile.name) return null;
+    const target = normalizeNameWords(userProfile.name);
+    if (!target) return null;
+    const all = Object.values(studentFeedback || {});
+    const matches = all.filter(s => s && normalizeNameWords(s.name) === target);
+    if (matches.length === 0) return null;
+    if (userProfile.group && userProfile.group !== 'none') {
+      const exactGroup = matches.find(m => m.group === userProfile.group);
+      if (exactGroup) return exactGroup;
+    }
+    return matches[0];
   }
 
   function getTypeMeta(type) {
     if (type === 'cycling') return { label: 'Велоспорт • Тренировка есть', short: 'Вело', dot: 'dot-cycling', badge: 'badge-cycling' };
     if (type === 'ofp') return { label: 'ОФП • Тренировка есть', short: 'ОФП', dot: 'dot-ofp', badge: 'badge-ofp' };
     return { label: 'Тренировки нет • Отдых', short: 'Отдых', dot: 'dot-rest', badge: 'badge-rest' };
+  }
+
+  function getGroupMeta(group) {
+    if (group === 'senior') return { label: '👥 Старшая группа', short: 'Ст', cls: 'grp-senior', badge: 'badge-senior' };
+    if (group === 'junior') return { label: '👥 Младшая группа', short: 'Мл', cls: 'grp-junior', badge: 'badge-junior' };
+    return { label: '👥 Обе группы', short: 'Все', cls: 'grp-all', badge: 'badge-all' };
   }
 
   function getRecommendedWeatherMode(dayWeather) {
@@ -1133,17 +1846,32 @@
     return '🧥 Прохладно: термобельё под джерси, ветровка или жилетка, длинные велорейтузы/наколенники, бафф и закрытые перчатки.';
   }
 
+  function renderHomeGradeBanner() {
+    const banner = document.getElementById('homeGradeBanner');
+    const matched = findMatchedStudentFeedback();
+    const curMonth = todayIso.slice(0, 7);
+    const rev = matched?.months?.[curMonth];
+    if (rev && (rev.grade || rev.comment)) {
+      const gradeTxt = rev.grade ? `Оценка: ${rev.grade}` : 'Новый комментарий тренера';
+      document.getElementById('homeGradeBannerText').textContent = `🏆 ${gradeTxt} за ${curMonth}`;
+      banner.classList.add('visible');
+    } else {
+      banner.classList.remove('visible');
+    }
+  }
+  document.getElementById('homeGradeBanner').onclick = () => switchTab('diary');
+
+  // ОБЩИЙ РЕНДЕР
   function render() {
     const trainerOn = isTrainerActive();
     document.getElementById('adminBar').classList.toggle('visible', trainerOn);
+    document.getElementById('notifBtn').classList.toggle('active-notif', notifSettings.enabled);
 
-    const total = schedule.filter(d => d.type !== 'rest').length;
-    const doneCount = schedule.filter((d, i) => d.type !== 'rest' && userState.done[i]).length;
-    document.getElementById('weekProgress').textContent = `${doneCount} / ${total} вып.`;
-
+    renderHomeGradeBanner();
     renderDaysGrid();
     renderWorkoutCard();
     renderWeekList();
+    if (currentTab === 'diary') renderDiaryView();
   }
 
   function renderDaysGrid() {
@@ -1151,7 +1879,9 @@
     grid.innerHTML = '';
     schedule.forEach((day, idx) => {
       const meta = getTypeMeta(day.type);
-      const isDone = Boolean(userState.done[idx]);
+      const grp = getGroupMeta(day.group);
+      const iso = weekDates[idx].iso;
+      const isDone = Boolean(userState.doneByDate[iso]);
       const btn = document.createElement('button');
       btn.className = `day-btn ${idx === selectedDayIndex ? 'active' : ''}`;
       btn.addEventListener('click', () => {
@@ -1166,6 +1896,7 @@
         <span class="day-date">${weekDates[idx].short}</span>
         <span class="day-dot ${meta.dot}"></span>
         <span class="day-short">${meta.short}</span>
+        ${day.type !== 'rest' ? `<span class="day-group-tag ${grp.cls}">${grp.short}</span>` : ''}
       `;
       grid.appendChild(btn);
     });
@@ -1175,20 +1906,28 @@
     const day = schedule[selectedDayIndex];
     const dateInfo = weekDates[selectedDayIndex];
     const meta = getTypeMeta(day.type);
+    const grp = getGroupMeta(day.group);
     const card = document.getElementById('workoutCard');
     const dayWeather = weatherData ? weatherData.byDate[dateInfo.iso] : null;
     const checkedArr = userState.checkedGear[selectedDayIndex] || [];
-    const isDone = Boolean(userState.done[selectedDayIndex]);
-    const diaryEntry = userState.diary[selectedDayIndex] || { stat1: '', stat2: '', note: '' };
+    const isDone = Boolean(userState.doneByDate[dateInfo.iso]);
 
     card.innerHTML = '';
 
     const badgeRow = document.createElement('div');
     badgeRow.className = 'badge-row';
+
     const badgeSpan = document.createElement('span');
     badgeSpan.className = `badge ${meta.badge}`;
     badgeSpan.textContent = meta.label;
     badgeRow.appendChild(badgeSpan);
+
+    if (day.type !== 'rest') {
+      const grpSpan = document.createElement('span');
+      grpSpan.className = `badge ${grp.badge}`;
+      grpSpan.textContent = grp.label;
+      badgeRow.appendChild(grpSpan);
+    }
 
     if (dayWeather) {
       const wChip = document.createElement('span');
@@ -1206,7 +1945,9 @@
 
     const metaEl = document.createElement('div');
     metaEl.className = 'card-meta';
-    metaEl.textContent = `⏱ Длительность: ${day.duration || 'Не указана'}`;
+    metaEl.innerHTML =
+      `<span>⏱ Длительность: ${escapeHtml(day.duration || 'Не указана')}</span>` +
+      (day.type !== 'rest' && day.startTime ? `<span>🕒 Начало: <b>${escapeHtml(day.startTime)}</b></span>` : '');
     card.appendChild(metaEl);
 
     if (day.desc) {
@@ -1277,91 +2018,26 @@
     }
 
     if (day.type !== 'rest') {
-      const timerBox = document.createElement('div');
-      timerBox.className = 'timer-box';
-      timerBox.innerHTML = `
-        <div class="timer-top">
-          <span style="font-size:0.86rem; font-weight:700;">⏱ Таймер для тренировки</span>
-          <div class="timer-mode-tabs">
-            <button type="button" class="tm-btn ${timerMode === 'countdown' ? 'active' : ''}" data-tmode="countdown">Таймер</button>
-            <button type="button" class="tm-btn ${timerMode === 'stopwatch' ? 'active' : ''}" data-tmode="stopwatch">Секундомер</button>
-          </div>
-        </div>
-        <div class="timer-display" id="timerDisplayEl">${formatTimer(timerSeconds)}</div>
-        ${timerMode === 'countdown' ? `
-          <div class="timer-presets">
-            <button type="button" class="preset-btn" data-sec="30">30с</button>
-            <button type="button" class="preset-btn" data-sec="45">45с</button>
-            <button type="button" class="preset-btn" data-sec="60">60с</button>
-            <button type="button" class="preset-btn" data-sec="90">90с</button>
-          </div>
-        ` : ''}
-        <div class="timer-controls">
-          <button type="button" class="t-start" id="timerStartBtn">${timerRunning ? '⏸ Пауза' : '▶ Старт'}</button>
-          <button type="button" class="t-reset" id="timerResetBtn">↺ Сброс</button>
-        </div>
-      `;
-      timerBox.querySelectorAll('.tm-btn').forEach(b => {
-        b.addEventListener('click', () => {
-          stopTimerInterval();
-          timerMode = b.dataset.tmode;
-          timerSeconds = timerMode === 'countdown' ? timerInitial : 0;
-          renderWorkoutCard();
-        });
-      });
-      timerBox.querySelectorAll('.preset-btn').forEach(b => {
-        b.addEventListener('click', () => {
-          stopTimerInterval();
-          timerInitial = Number(b.dataset.sec);
-          timerSeconds = timerInitial;
-          updateTimerDisplayOnly();
-        });
-      });
-      timerBox.querySelector('#timerStartBtn').addEventListener('click', toggleTimerRun);
-      timerBox.querySelector('#timerResetBtn').addEventListener('click', () => {
-        stopTimerInterval();
-        timerSeconds = timerMode === 'countdown' ? timerInitial : 0;
-        updateTimerDisplayOnly();
-      });
-      card.appendChild(timerBox);
-    }
-
-    const diaryBox = document.createElement('div');
-    diaryBox.className = 'diary-box';
-    diaryBox.innerHTML = `
-      <div class="section-head" style="margin-bottom:8px;">
-        <span>📝 Личный дневник (только на вашем телефоне)</span>
-      </div>
-      <div class="diary-grid">
-        <input type="text" class="diary-input" id="dStat1" placeholder="${day.type === 'cycling' ? 'Дистанция (км)' : 'Подходы / круги'}" value="${escapeHtml(diaryEntry.stat1)}" />
-        <input type="text" class="diary-input" id="dStat2" placeholder="Пульс / самочувствие" value="${escapeHtml(diaryEntry.stat2)}" />
-      </div>
-      <input type="text" class="diary-input" id="dNote" placeholder="Личная заметка о тренировке..." value="${escapeHtml(diaryEntry.note)}" />
-      <div class="diary-status" id="diaryStatus"></div>
-    `;
-    const saveDiaryHandler = () => {
-      userState.diary[selectedDayIndex] = {
-        stat1: diaryBox.querySelector('#dStat1').value,
-        stat2: diaryBox.querySelector('#dStat2').value,
-        note: diaryBox.querySelector('#dNote').value
-      };
-      saveUserState();
-      diaryBox.querySelector('#diaryStatus').textContent = '✓ Сохранено на вашем телефоне';
-    };
-    diaryBox.querySelectorAll('input').forEach(inp => inp.addEventListener('input', saveDiaryHandler));
-    card.appendChild(diaryBox);
-
-    if (day.type !== 'rest') {
       const doneBtn = document.createElement('button');
       doneBtn.type = 'button';
       doneBtn.className = `btn-primary ${isDone ? 'is-done' : ''}`;
       doneBtn.textContent = isDone ? '✓ Тренировка выполнена' : 'Отметить выполненной';
       doneBtn.addEventListener('click', () => {
-        userState.done[selectedDayIndex] = !userState.done[selectedDayIndex];
+        userState.doneByDate[dateInfo.iso] = !userState.doneByDate[dateInfo.iso];
         saveUserState();
         render();
       });
       card.appendChild(doneBtn);
+
+      const toDiaryBtn = document.createElement('button');
+      toDiaryBtn.type = 'button';
+      toDiaryBtn.className = 'btn-secondary';
+      toDiaryBtn.textContent = '📓 Записать в дневник / Отправить отчёт';
+      toDiaryBtn.addEventListener('click', () => {
+        diarySelectedIso = dateInfo.iso;
+        switchTab('diary');
+      });
+      card.appendChild(toDiaryBtn);
     }
 
     if (isTrainerActive()) {
@@ -1379,9 +2055,10 @@
     list.innerHTML = '';
     schedule.forEach((day, idx) => {
       const meta = getTypeMeta(day.type);
+      const grp = getGroupMeta(day.group);
       const dateInfo = weekDates[idx];
       const checkedCount = (userState.checkedGear[idx] || []).length;
-      const isDone = Boolean(userState.done[idx]);
+      const isDone = Boolean(userState.doneByDate[dateInfo.iso]);
       const row = document.createElement('div');
       row.className = `week-row ${idx === todayIndex ? 'is-today' : ''}`;
       row.addEventListener('click', () => {
@@ -1394,38 +2071,565 @@
         <div>
           <div class="week-row-day">${escapeHtml(day.dayFull)}, ${dateInfo.short} ${idx === todayIndex ? '• СЕГОДНЯ' : ''}</div>
           <div class="week-row-title">${escapeHtml(day.title)}</div>
-          <div class="week-row-meta">⏱ ${escapeHtml(day.duration || '—')}${day.gear.length ? ` • Форма: ${checkedCount}/${day.gear.length}` : ''}</div>
+          <div class="week-row-meta">
+            ⏱ ${escapeHtml(day.duration || '—')}
+            ${day.type !== 'rest' && day.startTime ? ` • 🕒 ${escapeHtml(day.startTime)}` : ''}
+            ${day.gear.length ? ` • Форма: ${checkedCount}/${day.gear.length}` : ''}
+          </div>
         </div>
-        <div style="text-align:right; flex-shrink:0;">
+        <div style="text-align:right; flex-shrink:0; display:flex; flex-direction:column; align-items:flex-end; gap:4px;">
           <span class="badge ${meta.badge}">${meta.short}</span>
-          ${isDone && day.type !== 'rest' ? '<div style="color:var(--success); font-size:0.78rem; margin-top:4px; font-weight:700;">✓ Вып.</div>' : ''}
+          ${day.type !== 'rest' ? `<span class="badge ${grp.badge}" style="font-size:0.68rem; padding:2px 8px;">${grp.label.replace('👥 ', '')}</span>` : ''}
+          ${isDone && day.type !== 'rest' ? '<div style="color:var(--success); font-size:0.75rem; font-weight:700;">✓ Вып.</div>' : ''}
         </div>
       `;
       list.appendChild(row);
     });
   }
 
+  // ДНЕВНИК, ОЦЕНКА ОТ ТРЕНЕРА И ЭКСПОРТ
+  let diarySelectedIso = todayIso;
+
+  function formatGroupLabel(g) {
+    if (g === 'senior') return 'Старшая группа';
+    if (g === 'junior') return 'Младшая группа';
+    return 'Группа не указана';
+  }
+
+  function formatRusDate(iso) {
+    const dt = new Date(iso + 'T12:00:00');
+    const months = ['янв', 'фев', 'мар', 'апр', 'мая', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек'];
+    const days = ['Вс', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб'];
+    return `${days[dt.getDay()]}, ${dt.getDate()} ${months[dt.getMonth()]}`;
+  }
+
+  function renderStudentGradeCard() {
+    const monthInput = document.getElementById('studentReviewMonth');
+    if (!monthInput.value) monthInput.value = todayIso.slice(0, 7);
+    const monthStr = monthInput.value;
+    const contentEl = document.getElementById('studentGradeContent');
+
+    const matched = findMatchedStudentFeedback();
+    if (!matched) {
+      contentEl.innerHTML = `
+        <div class="hint-text" style="margin-bottom:0;">
+          Оценка появится здесь, когда тренер добавит вас в свой список. Убедитесь, что ваше имя в профиле («<b>${escapeHtml(userProfile.name || 'не указано')}</b>») совпадает с именем у тренера.
+        </div>
+      `;
+      return;
+    }
+
+    const mData = matched.months?.[monthStr];
+    if (!mData || (!mData.grade && !mData.comment && !mData.totalMarked)) {
+      contentEl.innerHTML = `
+        <div class="hint-text" style="margin-bottom:0;">
+          За <b>${escapeHtml(monthStr)}</b> оценка и комментарий тренера пока не выставлены.
+        </div>
+      `;
+      return;
+    }
+
+    const pct = mData.totalMarked > 0 ? Math.round((mData.present / mData.totalMarked) * 100) : 0;
+    contentEl.innerHTML = `
+      <div class="grade-hero">
+        <div>
+          <div style="font-size:0.8rem; color:var(--text-muted);">Посещаемость за месяц</div>
+          <div style="font-size:0.96rem; font-weight:700;">
+            ${mData.totalMarked > 0 ? `Был на ${mData.present} из ${mData.totalMarked} (${pct}%)` : 'Нет отметок посещаемости'}
+          </div>
+        </div>
+        ${mData.grade ? `<div class="grade-badge-big">${escapeHtml(mData.grade)}</div>` : '<div class="badge badge-all">Без оценки</div>'}
+      </div>
+      ${mData.totalMarked > 0 ? `
+        <div class="progress-bar-bg" style="margin-top:0;">
+          <div class="progress-bar-fill" style="width:${pct}%;"></div>
+        </div>
+      ` : ''}
+      ${mData.comment ? `
+        <div class="trainer-comment-box">
+          <div style="font-size:0.74rem; color:var(--ofp); font-weight:700; margin-bottom:3px;">💬 Личный комментарий тренера:</div>
+          <div>${escapeHtml(mData.comment)}</div>
+        </div>
+      ` : '<div class="hint-text" style="margin-bottom:0;">Комментарий тренера пока не добавлен.</div>'}
+    `;
+  }
+
+  document.getElementById('studentReviewMonth').onchange = renderStudentGradeCard;
+
+  function buildExportReportText() {
+    const scope = document.getElementById('exportScopeSelect').value;
+    const studentName = userProfile.name || 'Имя не указано';
+    const studentGroup = formatGroupLabel(userProfile.group);
+
+    let targetDates = [];
+    let scopeTitle = '';
+    if (scope === 'day') {
+      targetDates = [diarySelectedIso];
+      scopeTitle = `За день (${formatRusDate(diarySelectedIso)})`;
+    } else if (scope === 'week') {
+      targetDates = weekDates.map(w => w.iso);
+      scopeTitle = `За неделю (${weekDates[0].short} – ${weekDates[6].short})`;
+    } else {
+      const monthPrefix = diarySelectedIso.slice(0, 7);
+      const allKeys = new Set([
+        ...Object.keys(userState.diaryByDate),
+        ...Object.keys(userState.doneByDate)
+      ]);
+      targetDates = Array.from(allKeys).filter(d => d.startsWith(monthPrefix)).sort();
+      scopeTitle = `За месяц (${monthPrefix})`;
+    }
+
+    const lines = [
+      `📋 ОТЧЁТ ПО ТРЕНИРОВКАМ`,
+      `👤 Ученик: ${studentName} (${studentGroup})`,
+      `📅 Период: ${scopeTitle}`,
+      `────────────────────`
+    ];
+
+    let countEntries = 0;
+    targetDates.forEach((iso) => {
+      const entry = userState.diaryByDate[iso] || {};
+      const isDone = Boolean(userState.doneByDate[iso]);
+      const hasContent = isDone || entry.stat1 || entry.stat2 || entry.note;
+      if (!hasContent && scope !== 'day') return;
+
+      countEntries++;
+      const dt = new Date(iso + 'T12:00:00');
+      const dayIdx = dt.getDay() === 0 ? 6 : dt.getDay() - 1;
+      const planTitle = schedule[dayIdx] ? schedule[dayIdx].title : '';
+      lines.push(`\n📌 ${formatRusDate(iso)} (${iso})${planTitle ? ` — ${planTitle}` : ''}`);
+      lines.push(`Статус: ${isDone ? '✅ Выполнено' : '⏳ Не отмечено'}`);
+      if (entry.stat1) lines.push(`• Дистанция / Подходы: ${entry.stat1}`);
+      if (entry.stat2) lines.push(`• Пульс / Самочувствие: ${entry.stat2}`);
+      if (entry.note) lines.push(`• Заметка: ${entry.note}`);
+    });
+
+    if (countEntries === 0) {
+      lines.push('\nЗа выбранный период записей пока нет.');
+    }
+
+    return lines.join('\n');
+  }
+
+  function renderDiaryView() {
+    document.getElementById('diaryProfileName').textContent = userProfile.name || 'Имя не указано';
+    document.getElementById('diaryProfileGroup').textContent = formatGroupLabel(userProfile.group);
+
+    renderStudentGradeCard();
+
+    const sel = document.getElementById('diaryDaySelect');
+    sel.innerHTML = '';
+    weekDates.forEach((wd, idx) => {
+      const opt = document.createElement('option');
+      opt.value = wd.iso;
+      opt.textContent = `${schedule[idx].dayFull} (${wd.short}) — ${schedule[idx].title}`;
+      sel.appendChild(opt);
+    });
+    if (!weekDates.some(w => w.iso === diarySelectedIso)) {
+      const opt = document.createElement('option');
+      opt.value = diarySelectedIso;
+      opt.textContent = `${formatRusDate(diarySelectedIso)} (${diarySelectedIso})`;
+      sel.appendChild(opt);
+    }
+    sel.value = diarySelectedIso;
+
+    const entry = userState.diaryByDate[diarySelectedIso] || { stat1: '', stat2: '', note: '' };
+    document.getElementById('diaryStat1').value = entry.stat1 || '';
+    document.getElementById('diaryStat2').value = entry.stat2 || '';
+    document.getElementById('diaryNote').value = entry.note || '';
+    document.getElementById('diaryDoneCheck').checked = Boolean(userState.doneByDate[diarySelectedIso]);
+    document.getElementById('diarySaveStatus').textContent = '';
+
+    document.getElementById('exportPreview').textContent = buildExportReportText();
+    renderDiaryHistory();
+  }
+
+  function saveCurrentDiaryFields() {
+    const stat1 = document.getElementById('diaryStat1').value;
+    const stat2 = document.getElementById('diaryStat2').value;
+    const note = document.getElementById('diaryNote').value;
+    const done = document.getElementById('diaryDoneCheck').checked;
+
+    if (stat1 || stat2 || note) {
+      userState.diaryByDate[diarySelectedIso] = { stat1, stat2, note };
+    } else {
+      delete userState.diaryByDate[diarySelectedIso];
+    }
+
+    if (done) {
+      userState.doneByDate[diarySelectedIso] = true;
+    } else {
+      delete userState.doneByDate[diarySelectedIso];
+    }
+
+    saveUserState();
+    document.getElementById('diarySaveStatus').textContent = '✓ Сохранено';
+    document.getElementById('exportPreview').textContent = buildExportReportText();
+    renderDiaryHistory();
+    renderDaysGrid();
+  }
+
+  function renderDiaryHistory() {
+    const filter = document.getElementById('diaryHistoryFilter').value;
+    const listEl = document.getElementById('diaryHistoryList');
+    const weekSet = new Set(weekDates.map(w => w.iso));
+    const curMonth = todayIso.slice(0, 7);
+
+    const allDates = Array.from(new Set([
+      ...Object.keys(userState.diaryByDate),
+      ...Object.keys(userState.doneByDate)
+    ])).filter(iso => {
+      const e = userState.diaryByDate[iso];
+      const hasAny = userState.doneByDate[iso] || (e && (e.stat1 || e.stat2 || e.note));
+      if (!hasAny) return false;
+      return filter === 'week' ? weekSet.has(iso) : iso.startsWith(curMonth);
+    }).sort().reverse();
+
+    if (allDates.length === 0) {
+      listEl.innerHTML = '<div class="rest-box" style="margin-bottom:0;">Пока нет записей за выбранный период.</div>';
+      return;
+    }
+
+    listEl.innerHTML = '';
+    allDates.forEach(iso => {
+      const e = userState.diaryByDate[iso] || {};
+      const done = Boolean(userState.doneByDate[iso]);
+      const parts = [];
+      if (e.stat1) parts.push(`Показатель: ${e.stat1}`);
+      if (e.stat2) parts.push(`Пульс/состояние: ${e.stat2}`);
+      if (e.note) parts.push(e.note);
+
+      const div = document.createElement('div');
+      div.className = 'history-item';
+      div.innerHTML = `
+        <div class="history-head">
+          <span>${formatRusDate(iso)} ${done ? '✅' : ''}</span>
+          <button type="button" class="small-btn" style="padding:3px 8px; font-size:0.72rem;">Открыть</button>
+        </div>
+        <div class="history-body">${escapeHtml(parts.join('\n') || 'Отмечено как выполненное')}</div>
+      `;
+      div.querySelector('button').onclick = () => {
+        diarySelectedIso = iso;
+        renderDiaryView();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      };
+      listEl.appendChild(div);
+    });
+  }
+
+  document.getElementById('diaryDaySelect').onchange = (e) => {
+    diarySelectedIso = e.target.value;
+    renderDiaryView();
+  };
+  document.getElementById('diaryStat1').addEventListener('input', saveCurrentDiaryFields);
+  document.getElementById('diaryStat2').addEventListener('input', saveCurrentDiaryFields);
+  document.getElementById('diaryNote').addEventListener('input', saveCurrentDiaryFields);
+  document.getElementById('diaryDoneCheck').addEventListener('change', saveCurrentDiaryFields);
+  document.getElementById('exportScopeSelect').onchange = () => {
+    document.getElementById('exportPreview').textContent = buildExportReportText();
+  };
+  document.getElementById('diaryHistoryFilter').onchange = renderDiaryHistory;
+
+  async function copyToClipboard(text) {
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch (e) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); } catch (err) {}
+      document.body.removeChild(ta);
+      return true;
+    }
+  }
+
+  document.getElementById('exportShareBtn').onclick = async () => {
+    const text = buildExportReportText();
+    if (navigator.share) {
+      try {
+        await navigator.share({
+          title: `Дневник тренировок — ${userProfile.name || 'Ученик'}`,
+          text
+        });
+        return;
+      } catch (e) {
+        if (e.name === 'AbortError') return;
+      }
+    }
+    await copyToClipboard(text);
+    alert('Отчёт скопирован в буфер обмена! Вставьте его в нужный чат.');
+  };
+
+  document.getElementById('exportVkBtn').onclick = async () => {
+    const text = buildExportReportText();
+    await copyToClipboard(text);
+    alert('Текст отчёта скопирован! Сейчас откроется ВК — просто вставьте его в сообщение тренеру.');
+    window.open(trainerConfig.vkUrl || 'https://vk.com/im', '_blank');
+  };
+
+  document.getElementById('exportMailBtn').onclick = () => {
+    const text = buildExportReportText();
+    const subject = encodeURIComponent(`Дневник тренировок: ${userProfile.name || 'Ученик'}`);
+    const body = encodeURIComponent(text);
+    const to = trainerConfig.email || 'mit.dmi58@gmail.com';
+    window.location.href = `mailto:${to}?subject=${subject}&body=${body}`;
+  };
+
+  // ПЕРЕКЛЮЧЕНИЕ ВКЛАДОК
   function switchTab(tab) {
+    currentTab = tab;
     document.getElementById('dayView').style.display = tab === 'day' ? 'block' : 'none';
     document.getElementById('weekView').style.display = tab === 'week' ? 'block' : 'none';
-    document.getElementById('weatherView').style.display = tab === 'weather' ? 'block' : 'none';
+    document.getElementById('diaryView').style.display = tab === 'diary' ? 'block' : 'none';
     document.getElementById('tabDay').classList.toggle('active', tab === 'day');
     document.getElementById('tabWeek').classList.toggle('active', tab === 'week');
-    document.getElementById('tabWeather').classList.toggle('active', tab === 'weather');
+    document.getElementById('tabDiary').classList.toggle('active', tab === 'diary');
+    if (tab === 'diary') renderDiaryView();
   }
   document.getElementById('tabDay').onclick = () => switchTab('day');
   document.getElementById('tabWeek').onclick = () => switchTab('week');
-  document.getElementById('tabWeather').onclick = () => switchTab('weather');
+  document.getElementById('tabDiary').onclick = () => switchTab('diary');
 
-  document.getElementById('resetWeekBtn').onclick = () => {
-    if (confirm('Сбросить ваши отметки выполнения и собранной формы на новую неделю?')) {
-      userState.done = {};
+  // ПРОФИЛЬ УЧЕНИКА (ОНБОРДИНГ)
+  const profileModal = document.getElementById('profileModal');
+  let profileGroupTemp = userProfile.group || 'none';
+  const profileGroupPills = document.querySelectorAll('#profileGroupSelector .type-pill');
+
+  function updateProfileGroupPills(val) {
+    profileGroupTemp = val;
+    profileGroupPills.forEach(p => p.classList.toggle('active', p.dataset.pgroup === val));
+  }
+  profileGroupPills.forEach(p => p.onclick = () => updateProfileGroupPills(p.dataset.pgroup));
+
+  function openProfileModal(forced = false) {
+    document.getElementById('profileModalTitle').textContent = forced ? 'Добро пожаловать!' : 'Профиль ученика';
+    document.getElementById('profileNameInput').value = userProfile.name || '';
+    updateProfileGroupPills(userProfile.group || 'none');
+    document.getElementById('cancelProfileBtn').style.display = forced ? 'none' : 'block';
+    document.getElementById('resetWeekInnerBtn').style.display = forced ? 'none' : 'block';
+    profileModal.classList.add('open');
+  }
+
+  document.getElementById('profileBtn').onclick = () => openProfileModal(false);
+  document.getElementById('editProfileBtn').onclick = () => openProfileModal(false);
+  document.getElementById('cancelProfileBtn').onclick = () => profileModal.classList.remove('open');
+  profileModal.onclick = (e) => {
+    if (e.target === profileModal && userProfile.name) profileModal.classList.remove('open');
+  };
+
+  document.getElementById('profileForm').onsubmit = (e) => {
+    e.preventDefault();
+    const name = document.getElementById('profileNameInput').value.trim();
+    if (!name) {
+      alert('Пожалуйста, введите имя и фамилию.');
+      return;
+    }
+    userProfile = { name, group: profileGroupTemp };
+    saveProfile();
+    profileModal.classList.remove('open');
+    render();
+  };
+
+  document.getElementById('resetWeekInnerBtn').onclick = () => {
+    if (confirm('Сбросить ваши отметки собранной формы и выполнения за текущую неделю?')) {
+      weekDates.forEach(w => delete userState.doneByDate[w.iso]);
       userState.checkedGear = {};
       saveUserState();
+      profileModal.classList.remove('open');
       render();
     }
   };
 
+  // МОДАЛКА: ЦВЕТА
+  const themeModal = document.getElementById('themeModal');
+  document.getElementById('themeModalBtn').onclick = () => {
+    renderThemeModal();
+    themeModal.classList.add('open');
+  };
+  document.getElementById('closeThemeModalBtn').onclick = () => themeModal.classList.remove('open');
+  themeModal.onclick = (e) => { if (e.target === themeModal) themeModal.classList.remove('open'); };
+  document.getElementById('modeDarkBtn').onclick = () => { currentTheme = 'dark'; applyThemeAndPalette(); };
+  document.getElementById('modeLightBtn').onclick = () => { currentTheme = 'light'; applyThemeAndPalette(); };
+
+  // УВЕДОМЛЕНИЯ ЗА 30 МИН + КАЛЕНДАРЬ .ICS
+  const notifModal = document.getElementById('notifModal');
+  let audioCtx = null;
+
+  function playAlertSound() {
+    try {
+      if (navigator.vibrate) navigator.vibrate([220, 100, 220, 100, 300]);
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return;
+      if (!audioCtx) audioCtx = new Ctx();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      [0, 0.25, 0.5].forEach(offset => {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.value = 880;
+        gain.gain.value = 0.22;
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(audioCtx.currentTime + offset);
+        osc.stop(audioCtx.currentTime + offset + 0.16);
+      });
+    } catch (e) {}
+  }
+
+  async function fireWorkoutNotification(title, body) {
+    playAlertSound();
+    if (!('Notification' in window) || Notification.permission !== 'granted') return;
+    try {
+      const reg = swReg || (await navigator.serviceWorker?.ready);
+      if (reg && reg.showNotification) {
+        await reg.showNotification(title, {
+          body,
+          icon: '/icon-192.png',
+          badge: '/icon-192.png',
+          tag: 'workout-30m-reminder',
+          renotify: true
+        });
+      } else {
+        new Notification(title, { body, icon: '/icon-192.png' });
+      }
+    } catch (e) {}
+  }
+
+  function updateNotifStatusText() {
+    const el = document.getElementById('notifStatusText');
+    const todayDay = schedule[todayIndex];
+    const timeInfo = (todayDay && todayDay.type !== 'rest' && todayDay.startTime)
+      ? `Сегодня тренировка в ${todayDay.startTime} (сигнал в ${minus30Min(todayDay.startTime)}).`
+      : 'Сегодня по расписанию день отдыха или время начала не указано.';
+    const perm = ('Notification' in window)
+      ? (Notification.permission === 'granted' ? 'Разрешение выдано ✅' : (Notification.permission === 'denied' ? 'Уведомления заблокированы в настройках браузера ❌' : 'Разрешение ещё не выдано'))
+      : 'Браузерные уведомления не поддерживаются на этом устройстве';
+    el.textContent = `${timeInfo} Статус браузера: ${perm}.`;
+  }
+
+  function minus30Min(hhmm) {
+    const [h, m] = hhmm.split(':').map(Number);
+    const total = h * 60 + m - 30;
+    const nh = String(Math.floor(((total + 1440) % 1440) / 60)).padStart(2, '0');
+    const nm = String((total + 1440) % 60).padStart(2, '0');
+    return `${nh}:${nm}`;
+  }
+
+  function checkWorkoutNotification() {
+    if (!notifSettings.enabled) return;
+    if (notifSettings.lastNotifiedDate === todayIso) return;
+    const todayDay = schedule[todayIndex];
+    if (!todayDay || todayDay.type === 'rest' || !todayDay.startTime) return;
+
+    if (userProfile.group !== 'none' && todayDay.group !== 'all' && todayDay.group !== userProfile.group) {
+      return;
+    }
+
+    const [h, m] = todayDay.startTime.split(':').map(Number);
+    if (isNaN(h) || isNaN(m)) return;
+
+    const now = new Date();
+    const startDt = new Date(now);
+    startDt.setHours(h, m, 0, 0);
+    const diffMinutes = (startDt.getTime() - now.getTime()) / 60000;
+
+    if (diffMinutes > 0 && diffMinutes <= 30) {
+      notifSettings.lastNotifiedDate = todayIso;
+      saveNotifSettings();
+      fireWorkoutNotification(
+        '🚲 Через 30 минут тренировка!',
+        `${todayDay.title} (начало в ${todayDay.startTime})`
+      );
+    }
+  }
+
+  document.getElementById('notifBtn').onclick = () => {
+    document.getElementById('notifToggle').checked = notifSettings.enabled;
+    updateNotifStatusText();
+    notifModal.classList.add('open');
+  };
+  document.getElementById('closeNotifModalBtn').onclick = () => notifModal.classList.remove('open');
+  notifModal.onclick = (e) => { if (e.target === notifModal) notifModal.classList.remove('open'); };
+
+  document.getElementById('notifToggle').onchange = async (e) => {
+    const wantOn = e.target.checked;
+    if (wantOn && 'Notification' in window && Notification.permission === 'default') {
+      try { await Notification.requestPermission(); } catch (err) {}
+    }
+    notifSettings.enabled = wantOn;
+    saveNotifSettings();
+    updateNotifStatusText();
+    render();
+    if (wantOn) checkWorkoutNotification();
+  };
+
+  document.getElementById('testNotifBtn').onclick = async () => {
+    if ('Notification' in window && Notification.permission === 'default') {
+      try { await Notification.requestPermission(); } catch (err) {}
+    }
+    updateNotifStatusText();
+    await fireWorkoutNotification('🔔 Тест напоминания', 'Так будет срабатывать сигнал за 30 минут до тренировки!');
+  };
+
+  document.getElementById('downloadIcsBtn').onclick = () => {
+    const events = [];
+    schedule.forEach((day, idx) => {
+      if (day.type === 'rest' || !day.startTime) return;
+      const iso = weekDates[idx].iso.replace(/-/g, '');
+      const [hh, mm] = day.startTime.split(':').map(Number);
+      const startStr = `${iso}T${String(hh).padStart(2, '0')}${String(mm).padStart(2, '0')}00`;
+      const endH = String((hh + 1) % 24).padStart(2, '0');
+      const endStr = `${iso}T${endH}${String(mm).padStart(2, '0')}00`;
+      const grpTxt = getGroupMeta(day.group).label;
+      events.push([
+        'BEGIN:VEVENT',
+        `UID:anashin-${idx}@workouts`,
+        `DTSTART;TZID=Europe/Moscow:${startStr}`,
+        `DTEND;TZID=Europe/Moscow:${endStr}`,
+        'RRULE:FREQ=WEEKLY',
+        `SUMMARY:Тренировка: ${day.title}`,
+        `DESCRIPTION:${grpTxt}. Длительность: ${day.duration || ''}`,
+        'BEGIN:VALARM',
+        'TRIGGER:-PT30M',
+        'ACTION:DISPLAY',
+        `DESCRIPTION:Через 30 минут: ${day.title}`,
+        'END:VALARM',
+        'END:VEVENT'
+      ].join('\r\n'));
+    });
+
+    if (events.length === 0) {
+      alert('Ни у одной тренировки пока не указано время начала.');
+      return;
+    }
+
+    const ics = [
+      'BEGIN:VCALENDAR',
+      'VERSION:2.0',
+      'PRODID:-//Trener Anashin.D//Workouts//RU',
+      ...events,
+      'END:VCALENDAR'
+    ].join('\r\n');
+
+    const blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'trenirovki-anashin.ics';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  };
+
+  setInterval(checkWorkoutNotification, 30000);
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) checkWorkoutNotification();
+  });
+
+  // ВХОД ТРЕНЕРА И РЕДАКТИРОВАНИЕ ДНЯ
   let tapCount = 0;
   let tapTimer = null;
   const pinModal = document.getElementById('pinModal');
@@ -1507,20 +2711,29 @@
   };
 
   const editModal = document.getElementById('editModal');
-  const typePills = document.querySelectorAll('.type-pill');
+  const typePills = document.querySelectorAll('#typeSelector .type-pill');
+  const groupPills = document.querySelectorAll('#groupSelector .type-pill');
   let editSelectedType = 'ofp';
+  let editSelectedGroup = 'all';
 
   function updateTypePills(val) {
     editSelectedType = val;
     typePills.forEach(p => p.classList.toggle('active', p.dataset.type === val));
   }
+  function updateGroupPills(val) {
+    editSelectedGroup = val;
+    groupPills.forEach(p => p.classList.toggle('active', p.dataset.group === val));
+  }
   typePills.forEach(p => p.addEventListener('click', () => updateTypePills(p.dataset.type)));
+  groupPills.forEach(p => p.addEventListener('click', () => updateGroupPills(p.dataset.group)));
 
   function openEditModal() {
     if (!isTrainerActive()) return;
     const day = schedule[selectedDayIndex];
     document.getElementById('modalTitle').textContent = `Редактировать: ${day.dayFull}`;
     updateTypePills(day.type);
+    updateGroupPills(day.group || 'all');
+    document.getElementById('fieldStartTime').value = day.startTime || '';
     document.getElementById('fieldTitle').value = day.title;
     document.getElementById('fieldDuration').value = day.duration;
     document.getElementById('fieldDesc').value = day.desc;
@@ -1540,6 +2753,8 @@
         dayShort: d.dayShort,
         dayFull: d.dayFull,
         type: editSelectedType,
+        group: editSelectedGroup,
+        startTime: editSelectedType === 'rest' ? '' : document.getElementById('fieldStartTime').value,
         title: document.getElementById('fieldTitle').value.trim() || 'Тренировка',
         duration: document.getElementById('fieldDuration').value.trim(),
         desc: document.getElementById('fieldDesc').value.trim(),
@@ -1562,8 +2777,240 @@
     render();
   };
 
+  // МЕНЮ ТРЕНЕРА (ПОСЕЩАЕМОСТЬ, УЧЕНИКИ, ОЦЕНКИ И КОНТАКТЫ)
+  const trainerModal = document.getElementById('trainerModal');
+  let activeTrainerTab = 'attendance';
+
+  function switchTrainerTab(tab) {
+    activeTrainerTab = tab;
+    document.getElementById('trTabAttendance').classList.toggle('active', tab === 'attendance');
+    document.getElementById('trTabStudents').classList.toggle('active', tab === 'students');
+    document.getElementById('trTabSettings').classList.toggle('active', tab === 'settings');
+    document.getElementById('trAttendancePane').style.display = tab === 'attendance' ? 'block' : 'none';
+    document.getElementById('trStudentsPane').style.display = tab === 'students' ? 'block' : 'none';
+    document.getElementById('trSettingsPane').style.display = tab === 'settings' ? 'block' : 'none';
+    renderTrainerMenu();
+  }
+
+  document.getElementById('trTabAttendance').onclick = () => switchTrainerTab('attendance');
+  document.getElementById('trTabStudents').onclick = () => switchTrainerTab('students');
+  document.getElementById('trTabSettings').onclick = () => switchTrainerTab('settings');
+
+  document.getElementById('openTrainerMenuBtn').onclick = () => {
+    if (!isTrainerActive()) return;
+    if (!document.getElementById('trDateInput').value) document.getElementById('trDateInput').value = todayIso;
+    if (!document.getElementById('trMonthInput').value) document.getElementById('trMonthInput').value = todayIso.slice(0, 7);
+    document.getElementById('trEmailInput').value = trainerConfig.email || '';
+    document.getElementById('trVkInput').value = trainerConfig.vkUrl || '';
+    renderTrainerMenu();
+    trainerModal.classList.add('open');
+    syncAllFeedbackIfNeeded();
+  };
+  document.getElementById('closeTrainerModalBtn').onclick = () => trainerModal.classList.remove('open');
+  trainerModal.onclick = (e) => { if (e.target === trainerModal) trainerModal.classList.remove('open'); };
+
+  function renderTrainerMenu() {
+    if (activeTrainerTab === 'attendance') renderTrainerAttendance();
+    else if (activeTrainerTab === 'students') renderTrainerStudents();
+  }
+
+  function renderTrainerAttendance() {
+    const dateVal = document.getElementById('trDateInput').value || todayIso;
+    const dt = new Date(dateVal + 'T12:00:00');
+    const dayIdx = dt.getDay() === 0 ? 6 : dt.getDay() - 1;
+    const planDay = schedule[dayIdx];
+    const grpMeta = getGroupMeta(planDay.group);
+
+    document.getElementById('trDayPlanInfo').innerHTML = planDay.type === 'rest'
+      ? `<b>${escapeHtml(planDay.dayFull)}</b>: по расписанию день отдыха.`
+      : `<b>${escapeHtml(planDay.dayFull)}</b>: ${escapeHtml(planDay.title)}<br>Должна быть: <b>${escapeHtml(grpMeta.label)}</b>${planDay.startTime ? ` • в ${escapeHtml(planDay.startTime)}` : ''}`;
+
+    const filterMode = document.getElementById('trGroupFilter').value;
+    const dayAtt = trainerData.attendance[dateVal] || {};
+
+    let list = trainerData.students.slice();
+    if (filterMode === 'day' && planDay.type !== 'rest' && planDay.group !== 'all') {
+      list = list.filter(s => s.group === planDay.group);
+    }
+
+    const presentCount = list.filter(s => dayAtt[s.id] === 'present').length;
+    document.getElementById('trAttendanceSummary').textContent = `Были: ${presentCount} из ${list.length}`;
+
+    const container = document.getElementById('trAttendanceList');
+    if (trainerData.students.length === 0) {
+      container.innerHTML = '<div class="rest-box">Список учеников пуст. Добавьте учеников на вкладке «👥 Ученики / Оценки».</div>';
+      return;
+    }
+    if (list.length === 0) {
+      container.innerHTML = '<div class="rest-box">В группе этого дня пока нет учеников. Переключите фильтр на «Все ученики» или добавьте учеников.</div>';
+      return;
+    }
+
+    container.innerHTML = '';
+    list.forEach(st => {
+      const status = dayAtt[st.id] || '';
+      const stGrp = getGroupMeta(st.group);
+      const row = document.createElement('div');
+      row.className = 'att-row';
+      row.innerHTML = `
+        <div>
+          <div style="font-size:0.9rem; font-weight:700;">${escapeHtml(st.name)}</div>
+          <span class="badge ${stGrp.badge}" style="font-size:0.68rem; padding:2px 7px; margin-top:2px;">${stGrp.label.replace('👥 ', '')}</span>
+        </div>
+        <div class="att-btns">
+          <button type="button" class="att-btn yes ${status === 'present' ? 'active' : ''}">✓ Был</button>
+          <button type="button" class="att-btn no ${status === 'absent' ? 'active' : ''}">✕ Не был</button>
+        </div>
+      `;
+      const setStatus = async (val) => {
+        if (!trainerData.attendance[dateVal]) trainerData.attendance[dateVal] = {};
+        if (trainerData.attendance[dateVal][st.id] === val) {
+          delete trainerData.attendance[dateVal][st.id];
+        } else {
+          trainerData.attendance[dateVal][st.id] = val;
+        }
+        renderTrainerAttendance();
+        await syncTrainerDataToCloud();
+        await publishStudentFeedback(st);
+      };
+      row.querySelector('.yes').onclick = () => setStatus('present');
+      row.querySelector('.no').onclick = () => setStatus('absent');
+      container.appendChild(row);
+    });
+  }
+
+  document.getElementById('trDateInput').onchange = renderTrainerAttendance;
+  document.getElementById('trGroupFilter').onchange = renderTrainerAttendance;
+
+  function renderTrainerStudents() {
+    const monthStr = document.getElementById('trMonthInput').value || todayIso.slice(0, 7);
+    const listEl = document.getElementById('trStudentsList');
+
+    if (trainerData.students.length === 0) {
+      listEl.innerHTML = '<div class="rest-box">Пока нет добавленных учеников. Добавьте первого ученика выше.</div>';
+      return;
+    }
+
+    listEl.innerHTML = '';
+    trainerData.students.forEach(st => {
+      const stGrp = getGroupMeta(st.group);
+      const stats = calcMonthlyStats(st.id, monthStr);
+      const review = trainerData.reviews?.[monthStr]?.[st.id] || { grade: '', comment: '' };
+
+      const card = document.createElement('div');
+      card.className = 'student-card';
+      card.innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
+          <div>
+            <div style="font-size:0.96rem; font-weight:800;">${escapeHtml(st.name)}</div>
+            <span class="badge ${stGrp.badge}" style="font-size:0.7rem; padding:2px 8px; margin-top:3px;">${stGrp.label.replace('👥 ', '')}</span>
+          </div>
+          <button type="button" class="small-btn del-st-btn" style="color:var(--danger);">🗑</button>
+        </div>
+        <div style="font-size:0.8rem; color:var(--text-muted); margin-top:8px;">
+          Прогресс за ${escapeHtml(monthStr)}: <b>${stats.present} из ${stats.totalMarked}</b> отмеченных (${stats.pct}%)
+        </div>
+        <div class="progress-bar-bg">
+          <div class="progress-bar-fill" style="width:${stats.pct}%;"></div>
+        </div>
+        <div style="font-size:0.76rem; color:var(--text-muted); margin-bottom:4px;">Оценка за месяц:</div>
+        <div class="grade-row">
+          ${['5', '4', '3', '2', 'Зачёт'].map(g => `<button type="button" class="grade-pill ${review.grade === g ? 'active' : ''}" data-grade="${g}">${g}</button>`).join('')}
+        </div>
+        <textarea class="diary-input st-comment" style="min-height:56px; font-size:0.82rem;" placeholder="Личный комментарий ученику за месяц...">${escapeHtml(review.comment)}</textarea>
+        <div style="display:flex; gap:8px; margin-top:8px;">
+          <button type="button" class="small-btn save-rev-btn" style="flex:1; background:var(--success-bg); color:var(--success); border-color:var(--success);">💾 Сохранить и отправить ученику</button>
+        </div>
+        <div class="diary-status rev-status"></div>
+      `;
+
+      let chosenGrade = review.grade || '';
+      const pills = card.querySelectorAll('.grade-pill');
+      pills.forEach(p => {
+        p.onclick = () => {
+          chosenGrade = (chosenGrade === p.dataset.grade) ? '' : p.dataset.grade;
+          pills.forEach(x => x.classList.toggle('active', x.dataset.grade === chosenGrade));
+        };
+      });
+
+      card.querySelector('.save-rev-btn').onclick = async () => {
+        if (!trainerData.reviews[monthStr]) trainerData.reviews[monthStr] = {};
+        trainerData.reviews[monthStr][st.id] = {
+          grade: chosenGrade,
+          comment: card.querySelector('.st-comment').value.trim()
+        };
+        card.querySelector('.rev-status').textContent = '✓ Сохранено и доступно ученику';
+        await syncTrainerDataToCloud();
+        await publishStudentFeedback(st);
+      };
+
+      card.querySelector('.del-st-btn').onclick = async () => {
+        if (!confirm(`Удалить ученика «${st.name}» из списка?`)) return;
+        trainerData.students = trainerData.students.filter(x => x.id !== st.id);
+        delete studentFeedback[st.id];
+        localStorage.setItem(FEEDBACK_KEY, JSON.stringify(studentFeedback));
+        if (isFirebaseConfigured && db && fbUser) {
+          try { await set(ref(db, `studentFeedback/${st.id}`), null); } catch (e) {}
+        }
+        renderTrainerStudents();
+        await syncTrainerDataToCloud();
+      };
+
+      listEl.appendChild(card);
+    });
+  }
+
+  document.getElementById('trMonthInput').onchange = renderTrainerStudents;
+
+  document.getElementById('trAddStudentBtn').onclick = async () => {
+    const nameEl = document.getElementById('trNewStudentName');
+    const groupEl = document.getElementById('trNewStudentGroup');
+    const name = nameEl.value.trim();
+    if (!name) {
+      alert('Введите имя и фамилию ученика');
+      return;
+    }
+    const newSt = {
+      id: 'st_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+      name,
+      group: groupEl.value
+    };
+    trainerData.students.push(newSt);
+    nameEl.value = '';
+    renderTrainerStudents();
+    await syncTrainerDataToCloud();
+    await publishStudentFeedback(newSt);
+  };
+
+  document.getElementById('trSaveSettingsBtn').onclick = async () => {
+    const email = document.getElementById('trEmailInput').value.trim();
+    const vkUrl = document.getElementById('trVkInput').value.trim();
+    trainerConfig = {
+      email: email || 'mit.dmi58@gmail.com',
+      vkUrl: vkUrl || 'https://vk.com/im'
+    };
+    localStorage.setItem(TRAINER_CFG_KEY, JSON.stringify(trainerConfig));
+    if (isFirebaseConfigured && db && fbUser) {
+      try {
+        await set(ref(db, 'trainerConfig'), trainerConfig);
+        alert('Контакты сохранены для всех учеников!');
+      } catch (err) {
+        showTrainerRulesError(err);
+      }
+    } else {
+      alert('Контакты сохранены локально.');
+    }
+  };
+
+  // СТАРТ
+  applyThemeAndPalette();
   render();
   loadPenzaWeather();
+  if (!userProfile.name) {
+    openProfileModal(true);
+  }
+  setTimeout(checkWorkoutNotification, 2000);
 </script>
 </body>
 </html>
+```
