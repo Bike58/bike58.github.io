@@ -6,8 +6,8 @@
   <meta name="theme-color" id="metaThemeColor" content="#0f172a" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="Тренировки Анашин.Д" />
-  <title>Тренировки Анашин.Д</title>
+  <meta name="apple-mobile-web-app-title" content="Тренировки с тренером Анашин.Д" />
+  <title>Тренировки с тренером Анашин.Д</title>
   <link rel="manifest" href="/manifest.json" />
   <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
   <link rel="icon" type="image/svg+xml" href="/icon.svg" />
@@ -78,7 +78,7 @@
     }
 
     .header-brand { user-select: none; cursor: pointer; min-width: 0; }
-    .header h1 { font-size: 1.12rem; line-height: 1.2; font-weight: 800; letter-spacing: -0.02em; }
+    .header h1 { font-size: 1.02rem; line-height: 1.2; font-weight: 800; letter-spacing: -0.02em; }
     .header-sub { font-size: 0.78rem; color: var(--text-muted); display: flex; align-items: center; gap: 6px; margin-top: 2px; }
     .sync-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--rest); display: inline-block; }
     .sync-dot.online { background: var(--success); box-shadow: 0 0 6px var(--success); }
@@ -551,6 +551,7 @@
       margin-bottom: 10px;
       gap: 8px;
     }
+    .chat-header-btns { display: flex; gap: 6px; align-items: center; flex-shrink: 0; }
     .chat-messages {
       flex: 1;
       overflow-y: auto;
@@ -658,6 +659,35 @@
       font-weight: 800;
       cursor: pointer;
       flex-shrink: 0;
+    }
+
+    /* Выбор звука чата */
+    .sound-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .sound-pill {
+      background: var(--bg);
+      border: 2px solid var(--border);
+      color: var(--text-muted);
+      border-radius: 11px;
+      padding: 9px 10px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      text-align: left;
+      cursor: pointer;
+    }
+    .sound-pill.active {
+      border-color: var(--cycling);
+      background: var(--cycling-bg);
+      color: var(--text);
+    }
+    .notif-divider {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 14px 0;
     }
 
     /* Палитра цветов */
@@ -897,7 +927,7 @@
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 12px;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
     }
   </style>
 </head>
@@ -906,14 +936,14 @@
 <div class="app-shell">
   <header class="header">
     <div class="header-brand" id="adminTrigger">
-      <h1>Тренировки Анашин.Д</h1>
+      <h1>Тренировки с тренером Анашин.Д</h1>
       <div class="header-sub">
         <span class="sync-dot" id="syncDot"></span>
-        <span id="syncText">ОФП и Велоспорт • v6</span>
+        <span id="syncText">ОФП и Велоспорт • v8</span>
       </div>
     </div>
     <div class="header-right">
-      <button class="icon-btn" id="notifBtn" title="Напоминания за 30 мин">🔔</button>
+      <button class="icon-btn" id="notifBtn" title="Напоминания и звук чата">🔔</button>
       <button class="icon-btn" id="themeModalBtn" title="Цвета и тема">🎨</button>
       <button class="icon-btn" id="profileBtn" title="Профиль ученика">👤</button>
     </div>
@@ -928,7 +958,7 @@
   </div>
 
   <div class="install-banner" id="installBanner">
-    <div class="install-text">Установить «Тренировки Анашин.Д»</div>
+    <div class="install-text">Установить «Тренировки с тренером Анашин.Д»</div>
     <button class="install-btn" id="installBtn">📲 Установить</button>
   </div>
 
@@ -1042,7 +1072,10 @@
           <div style="font-size:0.98rem; font-weight:800;">💬 Чат команды</div>
           <div style="font-size:0.74rem; color:var(--text-muted);" id="chatWhoLabel">Вы: ...</div>
         </div>
-        <button type="button" class="small-btn" id="chatClearBtn" style="display:none; color:var(--danger);">🗑 Очистить</button>
+        <div class="chat-header-btns">
+          <button type="button" class="small-btn" id="chatNotifQuickBtn">🔔 Звук</button>
+          <button type="button" class="small-btn" id="chatClearBtn" style="display:none; color:var(--danger);">🗑 Очистить</button>
+        </div>
       </div>
       <div class="chat-messages" id="chatMessages">
         <div class="rest-box" style="margin:auto 0;">Сообщений пока нет. Напишите первым!</div>
@@ -1154,7 +1187,7 @@
   </div>
 </div>
 
-<!-- МОДАЛКА: ПРОФИЛЬ УЧЕНИКА (ПРИ ПЕРВОМ ВХОДЕ И РЕДАКТИРОВАНИИ) -->
+<!-- МОДАЛКА: ПРОФИЛЬ УЧЕНИКА -->
 <div class="modal-backdrop" id="profileModal">
   <div class="modal">
     <h2 id="profileModalTitle">Добро пожаловать!</h2>
@@ -1202,27 +1235,58 @@
   </div>
 </div>
 
-<!-- МОДАЛКА: НАПОМИНАНИЯ ЗА 30 МИН -->
+<!-- МОДАЛКА: УВЕДОМЛЕНИЯ (ЧАТ + ТРЕНИРОВКИ) -->
 <div class="modal-backdrop" id="notifModal">
   <div class="modal">
     <div class="modal-head">
-      <h2>🔔 Напоминание о тренировке</h2>
-      <button type="button" class="small-btn" id="closeNotifModalBtn">Закрыть</button>
+      <h2>🔔 Уведомления и звуки</h2>
+      <button type="button" class="small-btn" id="closeNotifModalBtn">Готово</button>
+    </div>
+
+    <div style="font-size:0.86rem; font-weight:800; margin-bottom:8px;">💬 Уведомления из чата</div>
+    <div class="switch-row">
+      <div>
+        <div style="font-size:0.9rem; font-weight:700;">Звук новых сообщений</div>
+        <div style="font-size:0.75rem; color:var(--text-muted);">Сигнал при сообщении от тренера или команды</div>
+      </div>
+      <input type="checkbox" id="chatSoundToggle" style="width:22px; height:22px; accent-color:var(--success);" />
     </div>
     <div class="switch-row">
       <div>
+        <div style="font-size:0.9rem; font-weight:700;">Всплывающие уведомления чата</div>
+        <div style="font-size:0.75rem; color:var(--text-muted);">Показывать текст сообщения на другой вкладке</div>
+      </div>
+      <input type="checkbox" id="chatPushToggle" style="width:22px; height:22px; accent-color:var(--success);" />
+    </div>
+
+    <div class="form-group" style="margin-top:8px;">
+      <label>Выберите звук для сообщений в чате</label>
+      <div class="sound-grid" id="chatSoundChoices">
+        <button type="button" class="sound-pill" data-sound="ding">🔔 Мягкий дзынь</button>
+        <button type="button" class="sound-pill" data-sound="double">💬 Двойной пинг</button>
+        <button type="button" class="sound-pill" data-sound="sport">🏆 Бодрый аккорд</button>
+        <button type="button" class="sound-pill" data-sound="crystal">✨ Кристалл</button>
+      </div>
+      <button type="button" class="btn-secondary" id="testChatSoundBtn" style="margin-top:0;">🔊 Прослушать выбранный звук</button>
+    </div>
+
+    <hr class="notif-divider" />
+
+    <div style="font-size:0.86rem; font-weight:800; margin-bottom:8px;">🚲 Напоминание о тренировке</div>
+    <div class="switch-row">
+      <div>
         <div style="font-size:0.9rem; font-weight:700;">Сигнал за 30 минут</div>
-        <div style="font-size:0.76rem; color:var(--text-muted);">Уведомление и звук до старта тренировки</div>
+        <div style="font-size:0.75rem; color:var(--text-muted);">Уведомление и звук до старта тренировки</div>
       </div>
       <input type="checkbox" id="notifToggle" style="width:22px; height:22px; accent-color:var(--success);" />
     </div>
     <p class="hint-text" id="notifStatusText"></p>
     <div style="display:flex; flex-direction:column; gap:8px;">
-      <button type="button" class="btn-secondary" id="testNotifBtn" style="margin-top:0;">🔊 Проверить сигнал сейчас</button>
-      <button type="button" class="btn-primary" id="downloadIcsBtn">📅 Добавить в Календарь (гарант. сигнал на телефоне)</button>
+      <button type="button" class="btn-secondary" id="testNotifBtn" style="margin-top:0;">🔊 Проверить сигнал тренировки</button>
+      <button type="button" class="btn-primary" id="downloadIcsBtn">📅 Добавить тренировки в Календарь</button>
     </div>
     <p class="hint-text" style="margin-top:10px; margin-bottom:0;">
-      Совет для iPhone и Android: если приложение полностью закрыто, браузер может не показать уведомление сам. Нажмите «Добавить в Календарь» — и телефон сработает за 30 минут автоматически каждую неделю.
+      Совет для iPhone и Android: если приложение полностью закрыто, браузер не разбудит телефон сам. Нажмите «Добавить в Календарь» — и телефон сработает за 30 минут автоматически.
     </p>
   </div>
 </div>
@@ -1511,6 +1575,7 @@
   const USER_STATE_KEY = 'workouts_user_state_v5';
   const PROFILE_KEY = 'workouts_profile_v5';
   const NOTIF_KEY = 'workouts_notif_v5';
+  const CHAT_NOTIF_KEY = 'workouts_chat_notif_v7';
   const ADMIN_UNLOCK_KEY = 'workouts_admin_pin_v4';
   const TRAINER_DATA_KEY = 'workouts_trainer_data_v5';
   const TRAINER_CFG_KEY = 'workouts_trainer_cfg_v5';
@@ -1526,10 +1591,28 @@
   }
   let lastChatReadTs = Number(localStorage.getItem(CHAT_READ_KEY) || Date.now());
   let chatMessagesList = [];
+  let chatInitialized = false;
+  let lastNotifiedChatTs = 0;
+
   try {
     chatMessagesList = JSON.parse(localStorage.getItem(CHAT_CACHE_KEY) || '[]');
     if (!Array.isArray(chatMessagesList)) chatMessagesList = [];
   } catch (e) { chatMessagesList = []; }
+
+  function loadChatNotifSettings() {
+    try {
+      const s = JSON.parse(localStorage.getItem(CHAT_NOTIF_KEY) || '{}');
+      return {
+        soundEnabled: s.soundEnabled !== undefined ? Boolean(s.soundEnabled) : true,
+        pushEnabled: s.pushEnabled !== undefined ? Boolean(s.pushEnabled) : true,
+        soundType: s.soundType || 'ding'
+      };
+    } catch (e) {
+      return { soundEnabled: true, pushEnabled: true, soundType: 'ding' };
+    }
+  }
+  let chatNotifSettings = loadChatNotifSettings();
+  function saveChatNotifSettings() { localStorage.setItem(CHAT_NOTIF_KEY, JSON.stringify(chatNotifSettings)); }
 
   function formatIso(dt) {
     const yyyy = dt.getFullYear();
@@ -1768,6 +1851,119 @@
     }
   }
 
+  // ЗВУКИ И УВЕДОМЛЕНИЯ (ЧАТ + ТРЕНИРОВКИ)
+  let audioCtx = null;
+
+  function ensureAudioCtx() {
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) return null;
+    if (!audioCtx) audioCtx = new Ctx();
+    if (audioCtx.state === 'suspended') {
+      audioCtx.resume().catch(() => {});
+    }
+    return audioCtx;
+  }
+
+  document.addEventListener('pointerdown', ensureAudioCtx, { once: true, passive: true });
+  document.addEventListener('keydown', ensureAudioCtx, { once: true, passive: true });
+
+  function playTone(ctx, freq, startOffset, duration, type = 'sine', peak = 0.22) {
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, ctx.currentTime + startOffset);
+    gain.gain.setValueAtTime(0.001, ctx.currentTime + startOffset);
+    gain.gain.exponentialRampToValueAtTime(peak, ctx.currentTime + startOffset + 0.015);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + startOffset + duration);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(ctx.currentTime + startOffset);
+    osc.stop(ctx.currentTime + startOffset + duration + 0.02);
+  }
+
+  function playChatSound(soundType = chatNotifSettings.soundType) {
+    try {
+      if (navigator.vibrate) navigator.vibrate([90, 50, 90]);
+      const ctx = ensureAudioCtx();
+      if (!ctx) return;
+      if (soundType === 'double') {
+        playTone(ctx, 784, 0, 0.12, 'sine', 0.22);
+        playTone(ctx, 1046.5, 0.14, 0.18, 'sine', 0.24);
+      } else if (soundType === 'sport') {
+        playTone(ctx, 523.25, 0, 0.11, 'triangle', 0.22);
+        playTone(ctx, 659.25, 0.11, 0.11, 'triangle', 0.22);
+        playTone(ctx, 783.99, 0.22, 0.24, 'triangle', 0.25);
+      } else if (soundType === 'crystal') {
+        playTone(ctx, 659.25, 0, 0.16, 'sine', 0.18);
+        playTone(ctx, 880, 0.08, 0.18, 'sine', 0.18);
+        playTone(ctx, 1174.66, 0.16, 0.22, 'sine', 0.2);
+        playTone(ctx, 1318.51, 0.24, 0.28, 'sine', 0.18);
+      } else {
+        playTone(ctx, 880, 0, 0.16, 'sine', 0.22);
+        playTone(ctx, 1318.5, 0.09, 0.26, 'sine', 0.2);
+      }
+    } catch (e) {}
+  }
+
+  function playAlertSound() {
+    try {
+      if (navigator.vibrate) navigator.vibrate([220, 100, 220, 100, 300]);
+      const ctx = ensureAudioCtx();
+      if (!ctx) return;
+      [0, 0.25, 0.5].forEach(offset => playTone(ctx, 880, offset, 0.16, 'sine', 0.22));
+    } catch (e) {}
+  }
+
+  async function showSystemNotification(title, body, tag = 'workout-reminder') {
+    if (!('Notification' in window) || Notification.permission !== 'granted') return;
+    try {
+      const reg = swReg || (await navigator.serviceWorker?.ready);
+      if (reg && reg.showNotification) {
+        await reg.showNotification(title, {
+          body,
+          icon: '/icon-192.png',
+          badge: '/icon-192.png',
+          tag,
+          renotify: true
+        });
+      } else {
+        new Notification(title, { body, icon: '/icon-192.png' });
+      }
+    } catch (e) {}
+  }
+
+  async function handleIncomingChatMessages(arr) {
+    const latestTs = arr.reduce((mx, m) => Math.max(mx, m.ts || 0), 0);
+    if (!chatInitialized) {
+      chatInitialized = true;
+      lastNotifiedChatTs = latestTs;
+      return;
+    }
+
+    const trainerOn = isTrainerActive();
+    const fresh = arr.filter(m => {
+      if ((m.ts || 0) <= lastNotifiedChatTs) return false;
+      if (m.clientId === myClientId) return false;
+      if (trainerOn && m.role === 'trainer') return false;
+      return true;
+    });
+
+    if (latestTs > lastNotifiedChatTs) {
+      lastNotifiedChatTs = latestTs;
+    }
+    if (fresh.length === 0) return;
+
+    if (chatNotifSettings.soundEnabled) {
+      playChatSound(chatNotifSettings.soundType);
+    }
+
+    const lastMsg = fresh[fresh.length - 1];
+    if (chatNotifSettings.pushEnabled && (document.hidden || currentTab !== 'chat')) {
+      const senderLabel = lastMsg.role === 'trainer' ? '🏆 Тренер Анашин.Д' : (lastMsg.sender || 'Участник');
+      await showSystemNotification(`💬 ${senderLabel}`, lastMsg.text || 'Новое сообщение в чате', 'chat-msg');
+    }
+  }
+
   let trainerDataSubscribed = false;
   if (isFirebaseConfigured) {
     try {
@@ -1802,7 +1998,7 @@
       onValue(ref(db, 'schedule'), (snapshot) => {
         const val = snapshot.val();
         document.getElementById('syncDot').classList.add('online');
-        document.getElementById('syncText').textContent = 'Онлайн • Пенза • v6';
+        document.getElementById('syncText').textContent = 'Онлайн • Пенза • v8';
         if (Array.isArray(val) && val.length === 7) {
           dbEmpty = false;
           schedule = val.map((item, idx) => ({
@@ -1818,7 +2014,7 @@
           dbEmpty = true;
         }
       }, () => {
-        document.getElementById('syncText').textContent = 'Офлайн • v6';
+        document.getElementById('syncText').textContent = 'Офлайн • v8';
       });
 
       onValue(ref(db, 'trainerConfig'), (snap) => {
@@ -1847,6 +2043,8 @@
         arr.sort((a, b) => (a.ts || 0) - (b.ts || 0));
         chatMessagesList = arr;
         localStorage.setItem(CHAT_CACHE_KEY, JSON.stringify(arr));
+
+        handleIncomingChatMessages(arr);
 
         if (currentTab === 'chat') {
           lastChatReadTs = Date.now();
@@ -2065,7 +2263,8 @@
   function render() {
     const trainerOn = isTrainerActive();
     document.getElementById('adminBar').classList.toggle('visible', trainerOn);
-    document.getElementById('notifBtn').classList.toggle('active-notif', notifSettings.enabled);
+    document.getElementById('notifBtn').classList.toggle('active-notif', notifSettings.enabled || chatNotifSettings.soundEnabled);
+    document.getElementById('chatNotifQuickBtn').textContent = chatNotifSettings.soundEnabled ? '🔔 Звук' : '🔕 Без звука';
 
     renderHomeGradeBanner();
     renderDaysGrid();
@@ -2664,6 +2863,7 @@
   }
 
   async function sendChatMessage() {
+    ensureAudioCtx();
     const input = document.getElementById('chatInput');
     const text = input.value.trim();
     if (!text) return;
@@ -2809,49 +3009,8 @@
   document.getElementById('modeDarkBtn').onclick = () => { currentTheme = 'dark'; applyThemeAndPalette(); };
   document.getElementById('modeLightBtn').onclick = () => { currentTheme = 'light'; applyThemeAndPalette(); };
 
-  // УВЕДОМЛЕНИЯ ЗА 30 МИН + КАЛЕНДАРЬ .ICS
+  // УВЕДОМЛЕНИЯ (ЧАТ + НАПОМИНАНИЕ ЗА 30 МИН + КАЛЕНДАРЬ)
   const notifModal = document.getElementById('notifModal');
-  let audioCtx = null;
-
-  function playAlertSound() {
-    try {
-      if (navigator.vibrate) navigator.vibrate([220, 100, 220, 100, 300]);
-      const Ctx = window.AudioContext || window.webkitAudioContext;
-      if (!Ctx) return;
-      if (!audioCtx) audioCtx = new Ctx();
-      if (audioCtx.state === 'suspended') audioCtx.resume();
-      [0, 0.25, 0.5].forEach(offset => {
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.type = 'sine';
-        osc.frequency.value = 880;
-        gain.gain.value = 0.22;
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
-        osc.start(audioCtx.currentTime + offset);
-        osc.stop(audioCtx.currentTime + offset + 0.16);
-      });
-    } catch (e) {}
-  }
-
-  async function fireWorkoutNotification(title, body) {
-    playAlertSound();
-    if (!('Notification' in window) || Notification.permission !== 'granted') return;
-    try {
-      const reg = swReg || (await navigator.serviceWorker?.ready);
-      if (reg && reg.showNotification) {
-        await reg.showNotification(title, {
-          body,
-          icon: '/icon-192.png',
-          badge: '/icon-192.png',
-          tag: 'workout-30m-reminder',
-          renotify: true
-        });
-      } else {
-        new Notification(title, { body, icon: '/icon-192.png' });
-      }
-    } catch (e) {}
-  }
 
   function updateNotifStatusText() {
     const el = document.getElementById('notifStatusText');
@@ -2894,20 +3053,64 @@
     if (diffMinutes > 0 && diffMinutes <= 30) {
       notifSettings.lastNotifiedDate = todayIso;
       saveNotifSettings();
-      fireWorkoutNotification(
+      playAlertSound();
+      showSystemNotification(
         '🚲 Через 30 минут тренировка!',
-        `${todayDay.title} (начало в ${todayDay.startTime})`
+        `${todayDay.title} (начало в ${todayDay.startTime})`,
+        'workout-30m-reminder'
       );
     }
   }
 
-  document.getElementById('notifBtn').onclick = () => {
+  function renderSoundChoices() {
+    document.querySelectorAll('#chatSoundChoices .sound-pill').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.sound === chatNotifSettings.soundType);
+    });
+  }
+
+  function openNotifModal() {
     document.getElementById('notifToggle').checked = notifSettings.enabled;
+    document.getElementById('chatSoundToggle').checked = chatNotifSettings.soundEnabled;
+    document.getElementById('chatPushToggle').checked = chatNotifSettings.pushEnabled;
+    renderSoundChoices();
     updateNotifStatusText();
     notifModal.classList.add('open');
-  };
+  }
+
+  document.getElementById('notifBtn').onclick = openNotifModal;
+  document.getElementById('chatNotifQuickBtn').onclick = openNotifModal;
   document.getElementById('closeNotifModalBtn').onclick = () => notifModal.classList.remove('open');
   notifModal.onclick = (e) => { if (e.target === notifModal) notifModal.classList.remove('open'); };
+
+  document.getElementById('chatSoundToggle').onchange = (e) => {
+    chatNotifSettings.soundEnabled = e.target.checked;
+    saveChatNotifSettings();
+    if (chatNotifSettings.soundEnabled) playChatSound(chatNotifSettings.soundType);
+    render();
+  };
+
+  document.getElementById('chatPushToggle').onchange = async (e) => {
+    const wantOn = e.target.checked;
+    if (wantOn && 'Notification' in window && Notification.permission === 'default') {
+      try { await Notification.requestPermission(); } catch (err) {}
+    }
+    chatNotifSettings.pushEnabled = wantOn;
+    saveChatNotifSettings();
+    updateNotifStatusText();
+  };
+
+  document.querySelectorAll('#chatSoundChoices .sound-pill').forEach(btn => {
+    btn.onclick = () => {
+      chatNotifSettings.soundType = btn.dataset.sound;
+      saveChatNotifSettings();
+      renderSoundChoices();
+      playChatSound(chatNotifSettings.soundType);
+    };
+  });
+
+  document.getElementById('testChatSoundBtn').onclick = () => {
+    playChatSound(chatNotifSettings.soundType);
+  };
 
   document.getElementById('notifToggle').onchange = async (e) => {
     const wantOn = e.target.checked;
@@ -2926,7 +3129,8 @@
       try { await Notification.requestPermission(); } catch (err) {}
     }
     updateNotifStatusText();
-    await fireWorkoutNotification('🔔 Тест напоминания', 'Так будет срабатывать сигнал за 30 минут до тренировки!');
+    playAlertSound();
+    await showSystemNotification('🔔 Тест напоминания', 'Так будет срабатывать сигнал за 30 минут до тренировки!', 'workout-test');
   };
 
   document.getElementById('downloadIcsBtn').onclick = () => {
