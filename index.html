@@ -1,3 +1,4 @@
+```html
 <!DOCTYPE html>
 <html lang="ru">
 <head>
@@ -31,9 +32,9 @@
     html, body {
       background: var(--bg); color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
-      line-height: 1.45; min-height: 100%; touch-action: manipulation; transition: background 0.2s, color 0.2s;
+      line-height: 1.45; min-height: 100vh; min-height: 100dvh; touch-action: manipulation; transition: background 0.2s, color 0.2s;
     }
-    .app-shell { max-width: 580px; margin: 0 auto; padding: calc(14px + env(safe-area-inset-top)) 14px calc(88px + env(safe-area-inset-bottom)); }
+    .app-shell { max-width: 580px; min-height: 100vh; min-height: 100dvh; margin: 0 auto; padding: calc(14px + env(safe-area-inset-top)) 14px calc(88px + env(safe-area-inset-bottom)); }
     .header { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 12px; }
     .header-brand { user-select: none; cursor: pointer; min-width: 0; }
     .header h1 { font-size: 1.02rem; line-height: 1.2; font-weight: 800; letter-spacing: -0.02em; }
@@ -149,7 +150,6 @@
     .week-row-title { font-size: 0.94rem; font-weight: 700; }
     .week-row-meta { font-size: 0.76rem; color: var(--text-muted); margin-top: 3px; }
 
-    /* Старты */
     .event-card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 14px; margin-bottom: 10px; }
     .event-card.is-soon { border-color: var(--ofp); }
     .event-card.is-past { opacity: 0.68; }
@@ -185,7 +185,6 @@
     .history-head { display: flex; justify-content: space-between; align-items: center; font-size: 0.82rem; font-weight: 700; margin-bottom: 4px; }
     .history-body { font-size: 0.82rem; color: var(--text-muted); white-space: pre-line; }
 
-    /* ЧАТ */
     .chat-card { background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 14px; display: flex; flex-direction: column; height: calc(100dvh - 185px); min-height: 360px; }
     .chat-header { display: flex; justify-content: space-between; align-items: center; padding-bottom: 10px; border-bottom: 1px solid var(--border); margin-bottom: 10px; gap: 8px; }
     .chat-header-btns { display: flex; gap: 6px; align-items: center; flex-shrink: 0; }
@@ -218,7 +217,6 @@
     .weather-cards-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
     .w-subcard { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 9px; }
 
-    /* МЕНЮ ТРЕНЕРА + СВОДНАЯ ТАБЛИЦА */
     .trainer-tabs { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; margin-bottom: 14px; }
     .tr-tab { background: var(--bg); border: 1px solid var(--border); color: var(--text-muted); border-radius: 10px; padding: 9px 6px; font-size: 0.78rem; font-weight: 700; cursor: pointer; text-align: center; }
     .tr-tab.active { background: var(--ofp-bg); border-color: var(--ofp); color: var(--text); }
@@ -253,7 +251,7 @@
     .grade-pill { background: var(--surface); border: 1px solid var(--border); color: var(--text-muted); border-radius: 8px; padding: 5px 10px; font-size: 0.78rem; font-weight: 700; cursor: pointer; }
     .grade-pill.active { background: var(--cycling-bg); border-color: var(--cycling); color: var(--text); }
 
-    .bottom-nav { position: fixed; left: 0; right: 0; bottom: 0; background: var(--nav-bg); backdrop-filter: blur(12px); border-top: 1px solid var(--border); display: flex; justify-content: center; padding: 6px 4px calc(6px + env(safe-area-inset-bottom)); gap: 2px; z-index: 50; }
+    .bottom-nav { position: fixed; left: 0; right: 0; bottom: 0; -webkit-transform: translate3d(0,0,0); transform: translate3d(0,0,0); background: var(--nav-bg); backdrop-filter: blur(12px); border-top: 1px solid var(--border); display: flex; justify-content: center; padding: 6px 4px calc(6px + env(safe-area-inset-bottom)); gap: 2px; z-index: 50; }
     .nav-tab { flex: 1; max-width: 112px; background: transparent; border: none; color: var(--text-muted); display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 2px; border-radius: 12px; font-size: 0.68rem; font-weight: 600; cursor: pointer; position: relative; }
     .nav-tab.active { color: var(--text); background: var(--surface); }
     .nav-icon { font-size: 1.1rem; }
@@ -820,7 +818,6 @@
     { id: 'gold', name: 'Золото', cycling: '#eab308', ofp: '#fb923c', success: '#10b981', darkBg: '#141413', darkSurf: '#242320', lightBg: '#fefce8' }
   ];
 
-  // Генерация apple-touch-icon
   try {
     const c = document.createElement('canvas'); c.width = 180; c.height = 180;
     const ctx = c.getContext('2d'); ctx.fillStyle = '#0f172a'; ctx.fillRect(0, 0, 180, 180);
@@ -857,7 +854,6 @@
   };
   window.addEventListener('appinstalled', () => $('installBanner').classList.remove('visible'));
 
-  // Закрытие всех модалок единообразно
   document.querySelectorAll('[data-close-modal]').forEach(btn => {
     btn.onclick = () => $(btn.dataset.closeModal).classList.remove('open');
   });
@@ -869,7 +865,11 @@
     };
   });
 
-  // ТЕМА И ПАЛИТРА
+  // Сброс сдвинутой нижней панели на iPhone после закрытия клавиатуры
+  document.addEventListener('focusout', () => setTimeout(() => {
+    if (document.documentElement.scrollHeight <= window.innerHeight + 40) window.scrollTo(0, 0);
+  }, 100));
+
   const THEME_KEY = 'workouts_theme_v5', PALETTE_KEY = 'workouts_palette_v5';
   let currentTheme = localStorage.getItem(THEME_KEY) || 'dark';
   let currentPaletteId = localStorage.getItem(PALETTE_KEY) || 'classic';
@@ -904,7 +904,6 @@
     });
   }
 
-  // СОСТОЯНИЕ И КЭШ
   const KEYS = {
     sched: 'workouts_cache_v5', user: 'workouts_user_state_v5', profile: 'workouts_profile_v5',
     notif: 'workouts_notif_v5', chatNotif: 'workouts_chat_notif_v7', adminPin: 'workouts_admin_pin_v4',
@@ -1012,7 +1011,6 @@
     for (const st of trainerData.students) await publishStudentFeedback(st);
   }
 
-  // ПРИСУТСТВИЕ
   const getDeviceLabel = () => /iPhone|iPad|iPod/i.test(navigator.userAgent) ? 'iPhone' : (/Android/i.test(navigator.userAgent) ? 'Android' : 'ПК');
   let isRtdbConnected = false;
 
@@ -1047,7 +1045,6 @@
   const isPresenceOnline = (u) => u && u.online && (!u.lastSeen || (Date.now() - u.lastSeen) < 180000);
   const getOnlineStudentsCount = () => Object.values(presenceMap).filter(u => u && u.role !== 'trainer' && isPresenceOnline(u)).length;
 
-  // ЗВУКИ И УВЕДОМЛЕНИЯ
   let audioCtx = null;
   function ensureAudioCtx() {
     const Ctx = window.AudioContext || window.webkitAudioContext;
@@ -1111,7 +1108,6 @@
     }
   }
 
-  // FIREBASE ПОДКЛЮЧЕНИЕ
   let trSubs = false;
   if (isFirebaseConfigured) {
     try {
@@ -1214,7 +1210,6 @@
     } catch (e) { console.error(e); }
   }
 
-  // ПОГОДА В ПЕНЗЕ
   let weatherData = null;
   function wmoInfo(code) {
     if (code === 0) return { icon: '☀️', text: 'Ясно', rain: false };
@@ -1275,7 +1270,6 @@
   }
   $('penzaMiniWidget').onclick = () => { renderWeatherUI(); $('weatherModal').classList.add('open'); };
 
-  // МЕТА-ДАННЫЕ И ОБЩИЕ ХЕЛПЕРЫ
   function findMatchedStudentFeedback() {
     if (!userProfile.name) return null;
     const target = normName(userProfile.name);
@@ -1353,7 +1347,6 @@
   }
   $('homeGradeBanner').onclick = () => switchTab('diary');
 
-  // ГЛАВНЫЙ РЕНДЕР
   function render() {
     const tr = isTrainerActive();
     $('adminBar').classList.toggle('visible', tr);
@@ -1472,7 +1465,6 @@
       card.appendChild(wg);
     }
 
-    // Предварительная отметка «Приду / Не смогу»
     if (day.type !== 'rest') {
       const dayRsvps = Object.values(rsvpMap[dateInfo.iso] || {});
       const yesCnt = dayRsvps.filter(r => r.status === 'yes').length;
@@ -1583,7 +1575,6 @@
     if (!cnt) list.innerHTML = '<div class="rest-box">Для выбранной группы тренировочных дней пока нет.</div>';
   }
 
-  // КАЛЕНДАРЬ СТАРТОВ
   let editingEventId = null, evGroupTemp = 'all';
   const evGroupPills = document.querySelectorAll('#evGroupSelector .type-pill');
   const setEvGroup = (v) => { evGroupTemp = v; evGroupPills.forEach(p => p.classList.toggle('active', p.dataset.evgroup === v)); };
@@ -1701,7 +1692,6 @@
     });
   }
 
-  // ДНЕВНИК, ОЦЕНКИ, НОРМАТИВЫ И ЭКСПОРТ
   const formatGroupLabel = (g) => g === 'senior' ? 'Старшая группа' : (g === 'junior' ? 'Младшая группа' : 'Группа не указана');
 
   function renderStudentGradeCard() {
@@ -1836,7 +1826,6 @@
   $('exportVkBtn').onclick = async () => { await copyText(buildExportReportText()); alert('Скопировано! Вставьте в сообщение тренеру в ВК.'); window.open(trainerConfig.vkUrl || 'https://vk.com/im', '_blank'); };
   $('exportMailBtn').onclick = () => { location.href = `mailto:${trainerConfig.email || 'mit.dmi58@gmail.com'}?subject=${encodeURIComponent(`Дневник: ${userProfile.name || 'Ученик'}`)}&body=${encodeURIComponent(buildExportReportText())}`; };
 
-  // ОНЛАЙН ЧАТ
   function renderChatView() {
     $('chatWhoLabel').textContent = isTrainerActive() ? 'Вы пишете как: 🏆 Тренер (Анашин.Д)' : `Вы: ${userProfile.name || 'Имя не указано'}${userProfile.group === 'senior' ? ' (Старшая)' : (userProfile.group === 'junior' ? ' (Младшая)' : '')}`;
     $('chatClearBtn').style.display = isTrainerActive() ? 'inline-block' : 'none';
@@ -1888,9 +1877,9 @@
   $('chatInput').onkeydown = (e) => { if (e.key === 'Enter' && !e.shiftKey && window.innerWidth > 640) { e.preventDefault(); sendChatMessage(); } };
   $('chatClearBtn').onclick = () => { if (isTrainerActive() && confirm('Очистить весь чат?') && db) set(ref(db, 'chat'), null).catch(() => {}); };
 
-  // ВКЛАДКИ НАВИГАЦИИ
   const TABS = { day: ['dayView', 'tabDay'], week: ['weekView', 'tabWeek'], events: ['eventsView', 'tabEvents'], diary: ['diaryView', 'tabDiary'], chat: ['chatView', 'tabChat'] };
   function switchTab(tab) {
+    window.scrollTo(0, 0);
     currentTab = tab;
     Object.entries(TABS).forEach(([k, [vId, tId]]) => {
       $(vId).style.display = k === tab ? 'block' : 'none';
@@ -1906,7 +1895,6 @@
   }
   Object.entries(TABS).forEach(([k, [, tId]]) => { $(tId).onclick = () => switchTab(k); });
 
-  // ПРОФИЛЬ УЧЕНИКА
   let profileGroupTemp = userProfile.group || 'none';
   const pGroupPills = document.querySelectorAll('#profileGroupSelector .type-pill');
   const setPGroup = (v) => { profileGroupTemp = v; pGroupPills.forEach(p => p.classList.toggle('active', p.dataset.pgroup === v)); };
@@ -1943,12 +1931,10 @@
     }
   };
 
-  // ТЕМА
   $('themeModalBtn').onclick = () => { renderThemeModal(); $('themeModal').classList.add('open'); };
   $('modeDarkBtn').onclick = () => { currentTheme = 'dark'; applyThemeAndPalette(); };
   $('modeLightBtn').onclick = () => { currentTheme = 'light'; applyThemeAndPalette(); };
 
-  // УВЕДОМЛЕНИЯ И КАЛЕНДАРЬ (.ics)
   function updateNotifStatusText() {
     const td = schedule[todayIndex];
     let minus30 = '';
@@ -2016,7 +2002,6 @@
   setInterval(checkWorkoutNotification, 30000);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) checkWorkoutNotification(); });
 
-  // ВХОД ТРЕНЕРА И РЕДАКТОР ДНЯ
   let tapCount = 0, tapTimer = null;
   $('adminTrigger').onclick = () => {
     if (isTrainerActive()) return;
@@ -2088,7 +2073,6 @@
     $('editModal').classList.remove('open'); render();
   };
 
-  // МЕНЮ ТРЕНЕРА
   let activeTrainerTab = 'attendance';
   const TR_TABS = {
     attendance: ['trTabAttendance', 'trAttendancePane'], students: ['trTabStudents', 'trStudentsPane'],
@@ -2129,7 +2113,6 @@
     else if (activeTrainerTab === 'online') renderTrainerOnline();
   }
 
-  // СВОДНАЯ ТАБЛИЦА ПОСЕЩАЕМОСТИ + CSV
   function renderMonthlyMatrix() {
     const mStr = $('trAttMonthInput').value || todayIso.slice(0, 7);
     const wrap = $('trMonthlyMatrixWrap');
@@ -2191,7 +2174,6 @@
       ? `<b>${esc(planDay.dayFull)}</b>: по расписанию день отдыха.`
       : `<b>${esc(planDay.dayFull)}</b>: ${esc(planDay.title)}<br>Группа: <b>${esc(grpMeta.label)}</b>${planDay.startTime ? ` • ${esc(planDay.startTime)}` : ''}`;
 
-    // Предварительные отметки учеников (RSVP)
     const dayRsvps = Object.values(rsvpMap[dateVal] || {});
     const yesRsvps = dayRsvps.filter(r => r.status === 'yes');
     const noRsvps = dayRsvps.filter(r => r.status === 'no');
@@ -2252,7 +2234,6 @@
   $('trDateInput').onchange = renderTrainerAttendance;
   $('trGroupFilter').onchange = renderTrainerAttendance;
 
-  // УЧЕНИКИ И ОЦЕНКИ
   function renderTrainerStudents() {
     const mStr = $('trMonthInput').value || todayIso.slice(0, 7), listEl = $('trStudentsList');
     if (!trainerData.students.length) { listEl.innerHTML = '<div class="rest-box">Пока нет учеников.</div>'; return; }
@@ -2316,7 +2297,6 @@
     renderTrainerStudents(); await syncTrainerDataToCloud(); await publishStudentFeedback(st);
   };
 
-  // НОРМАТИВЫ
   function renderTrainerTests() {
     const sel = $('trTestStudentSelect'), prev = sel.value; sel.innerHTML = '';
     if (!trainerData.students.length) {
@@ -2356,7 +2336,6 @@
     const stObj = trainerData.students.find(s => s.id === stId); if (stObj) await publishStudentFeedback(stObj);
   };
 
-  // ОТЧЁТЫ
   function renderTrainerReports() {
     const listEl = $('trReportsList');
     if (!diaryReportsList.length) { listEl.innerHTML = '<div class="rest-box">Отчётов из дневников пока нет.</div>'; return; }
@@ -2385,7 +2364,6 @@
     if (confirm(`Удалить прочитанные (${readOnes.length} шт.)?`) && db) for (const r of readOnes) await remove(ref(db, `diaryReports/${r.id}`)).catch(() => {});
   };
 
-  // ОНЛАЙН
   function renderTrainerOnline() {
     const students = Object.values(presenceMap || {}).filter(u => u && u.role !== 'trainer');
     $('trStatOnlineCount').textContent = String(students.filter(isPresenceOnline).length);
@@ -2417,7 +2395,6 @@
   }
   $('trOnlineFilter').onchange = renderTrainerOnline;
 
-  // ОБЪЯВЛЕНИЕ, КОНТАКТЫ И БЭКАП JSON
   $('trPublishAnnBtn').onclick = async () => {
     const text = $('trAnnouncementInput').value.trim(); if (!text) return alert('Введите текст объявления.');
     announcementData = { text, updatedAt: Date.now() }; writeLS(KEYS.ann, announcementData);
@@ -2471,7 +2448,6 @@
     } catch (err) { alert('Ошибка чтения файла резервной копии.'); }
   };
 
-  // СТАРТ
   applyThemeAndPalette();
   render();
   loadPenzaWeather();
@@ -2480,3 +2456,4 @@
 </script>
 </body>
 </html>
+```
