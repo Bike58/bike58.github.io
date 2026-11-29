@@ -176,9 +176,6 @@
     .export-preview { background: var(--surface-soft); border: 1px solid var(--border); border-radius: 12px; padding: 11px; font-size: 0.8rem; color: var(--text-muted); white-space: pre-wrap; max-height: 180px; overflow-y: auto; margin: 10px 0; }
     .export-btns { display: flex; flex-direction: column; gap: 8px; }
     .btn-app-send { background: linear-gradient(135deg, var(--ofp), #fb923c); color: #1f1402; border: none; border-radius: 12px; padding: 13px; font-size: 0.92rem; font-weight: 800; cursor: pointer; }
-    .btn-vk { background: #0077ff; color: #fff; border: none; border-radius: 12px; padding: 12px; font-size: 0.9rem; font-weight: 700; cursor: pointer; }
-    .btn-mail { background: var(--cycling); color: #06252c; border: none; border-radius: 12px; padding: 12px; font-size: 0.9rem; font-weight: 700; cursor: pointer; }
-    .btn-share { background: var(--success); color: #06281e; border: none; border-radius: 12px; padding: 12px; font-size: 0.9rem; font-weight: 700; cursor: pointer; }
 
     .history-item { background: var(--surface-soft); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; margin-bottom: 8px; }
     .history-head { display: flex; justify-content: space-between; align-items: center; font-size: 0.82rem; font-weight: 700; margin-bottom: 4px; }
@@ -327,7 +324,6 @@
     <button type="button" class="gf-pill" data-gfilter="junior">Младшая</button>
   </div>
 
-  <!-- ВКЛАДКА 1: ПЛАН -->
   <div id="dayView">
     <div class="home-grade-banner" id="homeGradeBanner">
       <div style="font-size:0.84rem; font-weight:700;" id="homeGradeBannerText"></div>
@@ -351,12 +347,10 @@
     <main class="card" id="workoutCard"></main>
   </div>
 
-  <!-- ВКЛАДКА 2: НЕДЕЛЯ -->
   <div id="weekView" style="display:none;">
     <div class="week-list" id="weekList"></div>
   </div>
 
-  <!-- ВКЛАДКА 3: КАЛЕНДАРЬ СТАРТОВ -->
   <div id="eventsView" style="display:none;">
     <div class="section-head" style="margin-bottom:12px;">
       <span>🏆 Календарь стартов и сборов</span>
@@ -365,7 +359,6 @@
     <div id="eventsList"></div>
   </div>
 
-  <!-- ВКЛАДКА 4: ДНЕВНИК -->
   <div id="diaryView" style="display:none;">
     <div class="profile-banner">
       <div>
@@ -421,9 +414,6 @@
       <div class="export-preview" id="exportPreview"></div>
       <div class="export-btns">
         <button type="button" class="btn-app-send" id="exportAppBtn">📥 Отправить тренеру прямо в приложение</button>
-        <button type="button" class="btn-share" id="exportShareBtn">📤 Отправить (ВК / Мессенджеры / Поделиться)</button>
-        <button type="button" class="btn-vk" id="exportVkBtn">💬 Скопировать отчёт и открыть ВК</button>
-        <button type="button" class="btn-mail" id="exportMailBtn">✉️ Отправить на почту тренеру</button>
       </div>
       <div class="diary-status" id="exportSendStatus"></div>
     </div>
@@ -440,7 +430,6 @@
     </div>
   </div>
 
-  <!-- ВКЛАДКА 5: ЧАТ -->
   <div id="chatView" style="display:none;">
     <div class="chat-card">
       <div class="chat-header">
@@ -472,7 +461,6 @@
   <button class="nav-tab" id="tabChat"><span class="nav-unread-dot" id="chatUnreadDot"></span><span class="nav-icon">💬</span><span>Чат</span></button>
 </nav>
 
-<!-- МОДАЛКА: РЕДАКТИРОВАНИЕ ДНЯ -->
 <div class="modal-backdrop" id="editModal">
   <div class="modal">
     <h2 id="modalTitle">Редактировать день</h2>
@@ -506,7 +494,6 @@
   </div>
 </div>
 
-<!-- МОДАЛКА: ДОБАВИТЬ/РЕДАКТИРОВАТЬ СТАРТ -->
 <div class="modal-backdrop" id="eventModal">
   <div class="modal">
     <h2 id="eventModalTitle">Добавить старт</h2>
@@ -532,7 +519,6 @@
   </div>
 </div>
 
-<!-- МОДАЛКА: ВХОД ТРЕНЕРА -->
 <div class="modal-backdrop" id="pinModal">
   <div class="modal">
     <h2>Вход для тренера</h2>
@@ -551,7 +537,6 @@
   </div>
 </div>
 
-<!-- МОДАЛКА: ПРОФИЛЬ УЧЕНИКА -->
 <div class="modal-backdrop" id="profileModal">
   <div class="modal">
     <h2 id="profileModalTitle">Добро пожаловать!</h2>
@@ -575,7 +560,6 @@
   </div>
 </div>
 
-<!-- МОДАЛКА: ЦВЕТА И ТЕМА -->
 <div class="modal-backdrop" id="themeModal">
   <div class="modal">
     <div class="modal-head"><h2>🎨 Цвета приложения</h2><button type="button" class="small-btn" data-close-modal="themeModal">Готово</button></div>
@@ -584,7 +568,6 @@
   </div>
 </div>
 
-<!-- МОДАЛКА: УВЕДОМЛЕНИЯ -->
 <div class="modal-backdrop" id="notifModal">
   <div class="modal">
     <div class="modal-head"><h2>🔔 Уведомления и звуки</h2><button type="button" class="small-btn" data-close-modal="notifModal">Готово</button></div>
@@ -621,7 +604,6 @@
   </div>
 </div>
 
-<!-- МОДАЛКА: ПОГОДА -->
 <div class="modal-backdrop" id="weatherModal">
   <div class="modal">
     <div class="modal-head"><h2>🌤 Погода в Пензе</h2><button type="button" class="small-btn" data-close-modal="weatherModal">Закрыть</button></div>
@@ -629,7 +611,6 @@
   </div>
 </div>
 
-<!-- МОДАЛКА: МЕНЮ ТРЕНЕРА -->
 <div class="modal-backdrop" id="trainerModal">
   <div class="modal" style="max-height:94vh;">
     <div class="modal-head"><h2>📋 Меню тренера</h2><button type="button" class="small-btn" data-close-modal="trainerModal">Закрыть</button></div>
@@ -645,7 +626,6 @@
 
     <div id="trRulesStatus" class="hint-text" style="display:none; color:var(--danger); background:var(--danger-bg); padding:9px; border-radius:10px;"></div>
 
-    <!-- 1: ПОСЕЩАЕМОСТЬ + СВОДКА + CSV -->
     <div id="trAttendancePane">
       <div class="form-group"><label for="trDateInput">Дата тренировки</label><input type="date" id="trDateInput" /></div>
       <div class="desc-box" id="trDayPlanInfo" style="margin-bottom:10px; padding:10px 12px; font-size:0.84rem;"></div>
@@ -668,7 +648,6 @@
       <div id="trMonthlyMatrixWrap"></div>
     </div>
 
-    <!-- 2: УЧЕНИКИ И ОЦЕНКИ -->
     <div id="trStudentsPane" style="display:none;">
       <div class="card" style="padding:12px; background:var(--bg); margin-bottom:12px;">
         <div style="font-size:0.84rem; font-weight:700; margin-bottom:8px;">➕ Добавить ученика</div>
@@ -682,7 +661,6 @@
       <div id="trStudentsList"></div>
     </div>
 
-    <!-- 3: НОРМАТИВЫ -->
     <div id="trTestsPane" style="display:none;">
       <div class="form-group"><label for="trTestStudentSelect">Выберите ученика</label><select id="trTestStudentSelect" class="select-input"></select></div>
       <div class="card" style="padding:12px; background:var(--bg); margin-bottom:12px;">
@@ -707,7 +685,6 @@
       <div id="trTestsList"></div>
     </div>
 
-    <!-- 4: ОТЧЁТЫ -->
     <div id="trReportsPane" style="display:none;">
       <div class="section-head" style="margin-bottom:8px;">
         <span style="font-size:0.84rem;">Отчёты из дневников</span>
@@ -716,7 +693,6 @@
       <div id="trReportsList"></div>
     </div>
 
-    <!-- 5: ОНЛАЙН -->
     <div id="trOnlinePane" style="display:none;">
       <div class="trainer-self-card"><span>🏆 Вы (Тренер Анашин.Д)</span><span style="color:var(--success);">🟢 В сети</span></div>
       <div class="online-stats-grid">
@@ -732,7 +708,6 @@
       <div id="trOnlineList"></div>
     </div>
 
-    <!-- 6: ОБЪЯВЛЕНИЕ, КОНТАКТЫ И БЭКАП -->
     <div id="trSettingsPane" style="display:none;">
       <div class="card" style="padding:12px; background:var(--bg); margin-bottom:12px;">
         <div style="font-size:0.88rem; font-weight:800; margin-bottom:6px; color:var(--ofp);">📣 Закреплённое объявление</div>
@@ -743,19 +718,12 @@
         </div>
       </div>
 
-      <div class="card" style="padding:12px; background:var(--bg); margin-bottom:12px;">
+      <div class="card" style="padding:12px; background:var(--bg); margin-bottom:0;">
         <div style="font-size:0.88rem; font-weight:800; margin-bottom:6px;">💾 Резервная копия данных</div>
         <p class="hint-text" style="margin-bottom:8px;">Сохраняет учеников, посещаемость, оценки, нормативы, расписание и календарь стартов в один файл.</p>
         <button type="button" class="btn-primary" id="trBackupJsonBtn" style="padding:11px;">💾 Скачать резервную копию (.json)</button>
         <input type="file" id="trRestoreJsonInput" accept=".json" style="display:none;" />
         <button type="button" class="btn-secondary" id="trRestoreJsonBtn">📂 Восстановить из файла (.json)</button>
-      </div>
-
-      <div class="card" style="padding:12px; background:var(--bg); margin-bottom:0;">
-        <div style="font-size:0.88rem; font-weight:800; margin-bottom:8px;">✉️ Контакты для дневников</div>
-        <div class="form-group"><label for="trEmailInput">Email тренера</label><input type="email" id="trEmailInput" placeholder="mit.dmi58@gmail.com" /></div>
-        <div class="form-group"><label for="trVkInput">Ссылка на ВК</label><input type="url" id="trVkInput" placeholder="https://vk.com/im" /></div>
-        <button type="button" class="btn-primary" id="trSaveSettingsBtn" style="padding:11px;">Сохранить контакты</button>
       </div>
     </div>
   </div>
@@ -864,7 +832,6 @@
     };
   });
 
-  // Сброс сдвинутой нижней панели на iPhone после закрытия клавиатуры
   document.addEventListener('focusout', () => setTimeout(() => {
     if (document.documentElement.scrollHeight <= window.innerHeight + 40) window.scrollTo(0, 0);
   }, 100));
@@ -906,7 +873,7 @@
   const KEYS = {
     sched: 'workouts_cache_v5', user: 'workouts_user_state_v5', profile: 'workouts_profile_v5',
     notif: 'workouts_notif_v5', chatNotif: 'workouts_chat_notif_v7', adminPin: 'workouts_admin_pin_v4',
-    trainerData: 'workouts_trainer_data_v5', trainerCfg: 'workouts_trainer_cfg_v5', feedback: 'workouts_feedback_v5',
+    trainerData: 'workouts_trainer_data_v5', feedback: 'workouts_feedback_v5',
     clientId: 'workouts_client_id_v6', chatRead: 'workouts_chat_read_ts_v6', chatCache: 'workouts_chat_cache_v6',
     gFilter: 'workouts_group_filter_v11', ann: 'workouts_ann_cache_v11', annDis: 'workouts_ann_dismissed_v11',
     rsvp: 'workouts_rsvp_v12', events: 'workouts_events_v12', eventRsvp: 'workouts_event_rsvp_v12'
@@ -938,7 +905,6 @@
   let scheduleGroupFilter = localStorage.getItem(KEYS.gFilter) || (['senior', 'junior'].includes(userProfile.group) ? userProfile.group : 'all');
   let notifSettings = { enabled: false, lastNotifiedDate: '', ...readLS(KEYS.notif, {}) };
   let chatNotifSettings = { soundEnabled: true, pushEnabled: true, soundType: 'ding', ...readLS(KEYS.chatNotif, {}) };
-  let trainerConfig = { email: 'mit.dmi58@gmail.com', vkUrl: 'https://vk.com/im', ...readLS(KEYS.trainerCfg, {}) };
   let trainerData = { students: [], attendance: {}, reviews: {}, tests: {}, ...readLS(KEYS.trainerData, {}) };
   let studentFeedback = readLS(KEYS.feedback, {});
   let announcementData = readLS(KEYS.ann, { text: '', updatedAt: 0 });
@@ -1160,15 +1126,6 @@
         const v = snap.val();
         announcementData = (v && typeof v === 'object') ? { text: v.text || '', updatedAt: v.updatedAt || 0 } : { text: '', updatedAt: 0 };
         writeLS(KEYS.ann, announcementData); renderAnnouncementBanner();
-      });
-
-      onValue(ref(db, 'trainerConfig'), (snap) => {
-        const v = snap.val();
-        if (v && typeof v === 'object') {
-          trainerConfig = { email: v.email || 'mit.dmi58@gmail.com', vkUrl: v.vkUrl || 'https://vk.com/im' };
-          writeLS(KEYS.trainerCfg, trainerConfig);
-          if (currentTab === 'diary') renderDiaryView();
-        }
       });
 
       onValue(ref(db, 'studentFeedback'), (snap) => {
@@ -1802,11 +1759,6 @@
   $('exportScopeSelect').onchange = () => { $('exportPreview').textContent = buildExportReportText(); };
   $('diaryHistoryFilter').onchange = renderDiaryHistory;
 
-  async function copyText(t) {
-    try { await navigator.clipboard.writeText(t); }
-    catch (e) { const ta = document.createElement('textarea'); ta.value = t; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); } catch (err) {} document.body.removeChild(ta); }
-  }
-
   $('exportAppBtn').onclick = async () => {
     if (!userProfile.name) { alert('Сначала введите ваше имя и фамилию.'); openProfileModal(true); return; }
     if (!isFirebaseConfigured || !db) { alert('Нет подключения к Firebase.'); return; }
@@ -1817,13 +1769,6 @@
     } catch (err) { alert('Ошибка отправки (' + (err.code || 'проверьте Rules для diaryReports') + ').'); }
     finally { btn.disabled = false; btn.textContent = '📥 Отправить тренеру прямо в приложение'; }
   };
-  $('exportShareBtn').onclick = async () => {
-    const text = buildExportReportText();
-    if (navigator.share) { try { await navigator.share({ title: `Дневник — ${userProfile.name || 'Ученик'}`, text }); return; } catch (e) { if (e.name === 'AbortError') return; } }
-    await copyText(text); alert('Отчёт скопирован!');
-  };
-  $('exportVkBtn').onclick = async () => { await copyText(buildExportReportText()); alert('Скопировано! Вставьте в сообщение тренеру в ВК.'); window.open(trainerConfig.vkUrl || 'https://vk.com/im', '_blank'); };
-  $('exportMailBtn').onclick = () => { location.href = `mailto:${trainerConfig.email || 'mit.dmi58@gmail.com'}?subject=${encodeURIComponent(`Дневник: ${userProfile.name || 'Ученик'}`)}&body=${encodeURIComponent(buildExportReportText())}`; };
 
   function renderChatView() {
     $('chatWhoLabel').textContent = isTrainerActive() ? 'Вы пишете как: 🏆 Тренер (Анашин.Д)' : `Вы: ${userProfile.name || 'Имя не указано'}${userProfile.group === 'senior' ? ' (Старшая)' : (userProfile.group === 'junior' ? ' (Младшая)' : '')}`;
@@ -2095,7 +2040,6 @@
     if (!$('trMonthInput').value) $('trMonthInput').value = todayIso.slice(0, 7);
     if (!$('trTestDateInput').value) $('trTestDateInput').value = todayIso;
     $('trAnnouncementInput').value = announcementData?.text || '';
-    $('trEmailInput').value = trainerConfig.email || ''; $('trVkInput').value = trainerConfig.vkUrl || '';
     if (initTab) switchTrainerTab(initTab); else renderTrainerMenu();
     $('trainerModal').classList.add('open');
     syncAllFeedbackIfNeeded();
@@ -2407,15 +2351,9 @@
     if (isFirebaseConfigured && db && fbUser) { try { await set(ref(db, 'announcement'), null); renderAnnouncementBanner(); alert('Снято.'); } catch (err) { showTrainerRulesError(err); } }
     else renderAnnouncementBanner();
   };
-  $('trSaveSettingsBtn').onclick = async () => {
-    trainerConfig = { email: $('trEmailInput').value.trim() || 'mit.dmi58@gmail.com', vkUrl: $('trVkInput').value.trim() || 'https://vk.com/im' };
-    writeLS(KEYS.trainerCfg, trainerConfig);
-    if (isFirebaseConfigured && db && fbUser) { try { await set(ref(db, 'trainerConfig'), trainerConfig); alert('Контакты сохранены!'); } catch (err) { showTrainerRulesError(err); } }
-    else alert('Сохранено локально.');
-  };
 
   $('trBackupJsonBtn').onclick = () => {
-    const backup = { version: 12, exportedAt: new Date().toISOString(), schedule, trainerData, events: eventsMap, trainerConfig, announcement: announcementData };
+    const backup = { version: 12, exportedAt: new Date().toISOString(), schedule, trainerData, events: eventsMap, announcement: announcementData };
     downloadBlob(JSON.stringify(backup, null, 2), 'application/json;charset=utf-8', `anashin-backup-${todayIso}.json`);
   };
   $('trRestoreJsonBtn').onclick = () => $('trRestoreJsonInput').click();
@@ -2438,10 +2376,6 @@
         eventsMap = data.events; writeLS(KEYS.events, eventsMap);
         if (isFirebaseConfigured && db && fbUser) await set(ref(db, 'events'), eventsMap);
       }
-      if (data.trainerConfig) {
-        trainerConfig = data.trainerConfig; writeLS(KEYS.trainerCfg, trainerConfig);
-        if (isFirebaseConfigured && db && fbUser) await set(ref(db, 'trainerConfig'), trainerConfig);
-      }
       render(); renderTrainerMenu();
       alert('Данные успешно восстановлены!');
     } catch (err) { alert('Ошибка чтения файла резервной копии.'); }
@@ -2455,4 +2389,3 @@
 </script>
 </body>
 </html>
-
