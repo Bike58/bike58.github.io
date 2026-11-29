@@ -532,6 +532,135 @@
     }
     .history-body { font-size: 0.82rem; color: var(--text-muted); white-space: pre-line; }
 
+    /* ОНЛАЙН ЧАТ */
+    .chat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      height: calc(100dvh - 185px);
+      min-height: 360px;
+    }
+    .chat-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 10px;
+      gap: 8px;
+    }
+    .chat-messages {
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding-right: 4px;
+      margin-bottom: 10px;
+    }
+    .chat-date-sep {
+      align-self: center;
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 2px 10px;
+      margin: 4px 0;
+    }
+    .chat-msg {
+      max-width: 85%;
+      background: var(--surface-light);
+      border: 1px solid var(--border);
+      border-radius: 14px 14px 14px 4px;
+      padding: 8px 11px;
+      align-self: flex-start;
+      position: relative;
+    }
+    .chat-msg.mine {
+      align-self: flex-end;
+      background: var(--cycling-bg);
+      border-color: var(--cycling);
+      border-radius: 14px 14px 4px 14px;
+    }
+    .chat-msg.is-trainer {
+      background: var(--ofp-bg);
+      border-color: var(--ofp);
+    }
+    .chat-msg-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 3px;
+    }
+    .chat-sender {
+      font-size: 0.74rem;
+      font-weight: 800;
+      color: var(--cycling);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+    .chat-msg.is-trainer .chat-sender { color: var(--ofp); }
+    .chat-del-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-size: 0.72rem;
+      cursor: pointer;
+      padding: 0 2px;
+    }
+    .chat-text {
+      font-size: 0.9rem;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .chat-time {
+      font-size: 0.66rem;
+      color: var(--text-muted);
+      text-align: right;
+      margin-top: 3px;
+    }
+    .chat-input-bar {
+      display: flex;
+      gap: 8px;
+      align-items: flex-end;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+    }
+    .chat-textarea {
+      flex: 1;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-family: inherit;
+      font-size: 0.9rem;
+      resize: none;
+      max-height: 96px;
+      min-height: 42px;
+      line-height: 1.35;
+    }
+    .chat-send-btn {
+      background: var(--cycling);
+      color: #06252c;
+      border: none;
+      border-radius: 12px;
+      padding: 10px 15px;
+      height: 42px;
+      font-size: 1rem;
+      font-weight: 800;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
     /* Палитра цветов */
     .palette-grid {
       display: grid;
@@ -672,13 +801,13 @@
       border-top: 1px solid var(--border);
       display: flex;
       justify-content: center;
-      padding: 7px 12px calc(7px + env(safe-area-inset-bottom));
-      gap: 8px;
+      padding: 7px 8px calc(7px + env(safe-area-inset-bottom));
+      gap: 6px;
       z-index: 50;
     }
     .nav-tab {
       flex: 1;
-      max-width: 170px;
+      max-width: 135px;
       background: transparent;
       border: none;
       color: var(--text-muted);
@@ -686,14 +815,27 @@
       flex-direction: column;
       align-items: center;
       gap: 2px;
-      padding: 6px 8px;
+      padding: 6px 4px;
       border-radius: 12px;
-      font-size: 0.74rem;
+      font-size: 0.72rem;
       font-weight: 600;
       cursor: pointer;
+      position: relative;
     }
     .nav-tab.active { color: var(--text); background: var(--surface); }
     .nav-icon { font-size: 1.15rem; }
+    .nav-unread-dot {
+      display: none;
+      position: absolute;
+      top: 5px;
+      right: calc(50% - 16px);
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--danger);
+      box-shadow: 0 0 6px var(--danger);
+    }
+    .nav-unread-dot.visible { display: block; }
 
     .modal-backdrop {
       position: fixed; inset: 0;
@@ -768,7 +910,7 @@
       <h1>Тренировки Анашин.Д</h1>
       <div class="header-sub">
         <span class="sync-dot" id="syncDot"></span>
-        <span id="syncText">ОФП и Велоспорт • v5</span>
+        <span id="syncText">ОФП и Велоспорт • v6</span>
       </div>
     </div>
     <div class="header-right">
@@ -892,6 +1034,26 @@
       <div id="diaryHistoryList"></div>
     </div>
   </div>
+
+  <!-- ВКЛАДКА 4: ОНЛАЙН ЧАТ -->
+  <div id="chatView" style="display:none;">
+    <div class="chat-card">
+      <div class="chat-header">
+        <div>
+          <div style="font-size:0.98rem; font-weight:800;">💬 Чат команды</div>
+          <div style="font-size:0.74rem; color:var(--text-muted);" id="chatWhoLabel">Вы: ...</div>
+        </div>
+        <button type="button" class="small-btn" id="chatClearBtn" style="display:none; color:var(--danger);">🗑 Очистить</button>
+      </div>
+      <div class="chat-messages" id="chatMessages">
+        <div class="rest-box" style="margin:auto 0;">Сообщений пока нет. Напишите первым!</div>
+      </div>
+      <div class="chat-input-bar">
+        <textarea id="chatInput" class="chat-textarea" rows="1" placeholder="Написать сообщение..." maxlength="500"></textarea>
+        <button type="button" class="chat-send-btn" id="chatSendBtn">➤</button>
+      </div>
+    </div>
+  </div>
 </div>
 
 <nav class="bottom-nav">
@@ -906,6 +1068,11 @@
   <button class="nav-tab" id="tabDiary">
     <span class="nav-icon">📓</span>
     <span>Дневник</span>
+  </button>
+  <button class="nav-tab" id="tabChat">
+    <span class="nav-unread-dot" id="chatUnreadDot"></span>
+    <span class="nav-icon">💬</span>
+    <span>Чат</span>
   </button>
 </nav>
 
@@ -992,7 +1159,7 @@
 <div class="modal-backdrop" id="profileModal">
   <div class="modal">
     <h2 id="profileModalTitle">Добро пожаловать!</h2>
-    <p class="hint-text">Введите ваше имя и выберите группу, чтобы тренер знал, от кого приходит отчёт, и чтобы видеть свою оценку.</p>
+    <p class="hint-text">Введите ваше имя и выберите группу, чтобы тренер знал, от кого приходит отчёт, кто пишет в чате, и чтобы видеть свою оценку.</p>
     <form id="profileForm">
       <div class="form-group">
         <label for="profileNameInput">Имя и Фамилия ученика *</label>
@@ -1147,7 +1314,7 @@
 <script type="module">
   import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js';
   import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js';
-  import { getDatabase, ref, onValue, set } from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-database.js';
+  import { getDatabase, ref, onValue, set, push, query, limitToLast, remove } from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-database.js';
 
   const firebaseConfig = {
     apiKey: "AIzaSyCzCkUJoBm_fJOQ0dTMRGQYHGVIV06hGY4",
@@ -1349,6 +1516,21 @@
   const TRAINER_DATA_KEY = 'workouts_trainer_data_v5';
   const TRAINER_CFG_KEY = 'workouts_trainer_cfg_v5';
   const FEEDBACK_KEY = 'workouts_feedback_v5';
+  const CLIENT_ID_KEY = 'workouts_client_id_v6';
+  const CHAT_READ_KEY = 'workouts_chat_read_ts_v6';
+  const CHAT_CACHE_KEY = 'workouts_chat_cache_v6';
+
+  let myClientId = localStorage.getItem(CLIENT_ID_KEY);
+  if (!myClientId) {
+    myClientId = 'u_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8);
+    localStorage.setItem(CLIENT_ID_KEY, myClientId);
+  }
+  let lastChatReadTs = Number(localStorage.getItem(CHAT_READ_KEY) || Date.now());
+  let chatMessagesList = [];
+  try {
+    chatMessagesList = JSON.parse(localStorage.getItem(CHAT_CACHE_KEY) || '[]');
+    if (!Array.isArray(chatMessagesList)) chatMessagesList = [];
+  } catch (e) { chatMessagesList = []; }
 
   function formatIso(dt) {
     const yyyy = dt.getFullYear();
@@ -1621,7 +1803,7 @@
       onValue(ref(db, 'schedule'), (snapshot) => {
         const val = snapshot.val();
         document.getElementById('syncDot').classList.add('online');
-        document.getElementById('syncText').textContent = 'Онлайн • Пенза • v5';
+        document.getElementById('syncText').textContent = 'Онлайн • Пенза • v6';
         if (Array.isArray(val) && val.length === 7) {
           dbEmpty = false;
           schedule = val.map((item, idx) => ({
@@ -1637,7 +1819,7 @@
           dbEmpty = true;
         }
       }, () => {
-        document.getElementById('syncText').textContent = 'Офлайн • v5';
+        document.getElementById('syncText').textContent = 'Офлайн • v6';
       });
 
       onValue(ref(db, 'trainerConfig'), (snap) => {
@@ -1657,6 +1839,25 @@
         studentFeedback = (val && typeof val === 'object') ? val : {};
         localStorage.setItem(FEEDBACK_KEY, JSON.stringify(studentFeedback));
         render();
+      });
+
+      const chatQuery = query(ref(db, 'chat'), limitToLast(80));
+      onValue(chatQuery, (snap) => {
+        const val = snap.val() || {};
+        const arr = Object.entries(val).map(([id, msg]) => ({ id, ...msg }));
+        arr.sort((a, b) => (a.ts || 0) - (b.ts || 0));
+        chatMessagesList = arr;
+        localStorage.setItem(CHAT_CACHE_KEY, JSON.stringify(arr));
+
+        if (currentTab === 'chat') {
+          lastChatReadTs = Date.now();
+          localStorage.setItem(CHAT_READ_KEY, String(lastChatReadTs));
+          document.getElementById('chatUnreadDot').classList.remove('visible');
+          renderChatMessages(true);
+        } else {
+          const hasUnread = arr.some(m => (m.ts || 0) > lastChatReadTs && m.clientId !== myClientId);
+          document.getElementById('chatUnreadDot').classList.toggle('visible', hasUnread);
+        }
       });
     } catch (e) {
       console.error('Firebase init error', e);
@@ -1872,6 +2073,7 @@
     renderWorkoutCard();
     renderWeekList();
     if (currentTab === 'diary') renderDiaryView();
+    if (currentTab === 'chat') renderChatView();
   }
 
   function renderDaysGrid() {
@@ -2377,20 +2579,175 @@
     window.location.href = `mailto:${to}?subject=${subject}&body=${body}`;
   };
 
+  // ОНЛАЙН ЧАТ КОМАНДЫ
+  function renderChatView() {
+    const whoEl = document.getElementById('chatWhoLabel');
+    if (isTrainerActive()) {
+      whoEl.textContent = 'Вы пишете как: 🏆 Тренер (Анашин.Д)';
+    } else {
+      const grpTxt = userProfile.group === 'senior' ? 'Старшая' : (userProfile.group === 'junior' ? 'Младшая' : '');
+      whoEl.textContent = `Вы: ${userProfile.name || 'Имя не указано'}${grpTxt ? ` (${grpTxt})` : ''}`;
+    }
+    document.getElementById('chatClearBtn').style.display = isTrainerActive() ? 'inline-block' : 'none';
+    renderChatMessages(true);
+  }
+
+  function formatChatTime(ts) {
+    if (!ts) return '';
+    const d = new Date(ts);
+    return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+  }
+
+  function renderChatMessages(scrollBottom = false) {
+    const box = document.getElementById('chatMessages');
+    if (!box) return;
+    if (chatMessagesList.length === 0) {
+      box.innerHTML = '<div class="rest-box" style="margin:auto 0;">Сообщений пока нет. Напишите первым!</div>';
+      return;
+    }
+
+    const wasNearBottom = (box.scrollHeight - box.scrollTop - box.clientHeight) < 80;
+    box.innerHTML = '';
+    let lastDateStr = '';
+    const trainerOn = isTrainerActive();
+
+    chatMessagesList.forEach(msg => {
+      const dStr = msg.ts ? formatIso(new Date(msg.ts)) : '';
+      if (dStr && dStr !== lastDateStr) {
+        lastDateStr = dStr;
+        const sep = document.createElement('div');
+        sep.className = 'chat-date-sep';
+        sep.textContent = dStr === todayIso ? 'Сегодня' : formatRusDate(dStr);
+        box.appendChild(sep);
+      }
+
+      const isMine = msg.clientId === myClientId || (trainerOn && msg.role === 'trainer');
+      const isTrMsg = msg.role === 'trainer';
+      const div = document.createElement('div');
+      div.className = `chat-msg ${isMine ? 'mine' : ''} ${isTrMsg ? 'is-trainer' : ''}`;
+
+      let groupBadgeHtml = '';
+      if (isTrMsg) {
+        groupBadgeHtml = '<span class="badge badge-ofp" style="font-size:0.62rem; padding:1px 6px;">Тренер</span>';
+      } else if (msg.group === 'senior') {
+        groupBadgeHtml = '<span class="badge badge-senior" style="font-size:0.62rem; padding:1px 6px;">Старшая</span>';
+      } else if (msg.group === 'junior') {
+        groupBadgeHtml = '<span class="badge badge-junior" style="font-size:0.62rem; padding:1px 6px;">Младшая</span>';
+      }
+
+      const canDelete = trainerOn || (msg.clientId === myClientId);
+      div.innerHTML = `
+        <div class="chat-msg-head">
+          <div class="chat-sender">${escapeHtml(msg.sender || 'Участник')} ${groupBadgeHtml}</div>
+          ${canDelete ? '<button type="button" class="chat-del-btn" title="Удалить">✕</button>' : ''}
+        </div>
+        <div class="chat-text">${escapeHtml(msg.text)}</div>
+        <div class="chat-time">${formatChatTime(msg.ts)}</div>
+      `;
+
+      if (canDelete) {
+        div.querySelector('.chat-del-btn').onclick = async () => {
+          if (!confirm('Удалить это сообщение?')) return;
+          if (isFirebaseConfigured && db) {
+            try { await remove(ref(db, `chat/${msg.id}`)); } catch (e) {
+              alert('Не удалось удалить. Проверьте Rules для chat в Firebase.');
+            }
+          }
+        };
+      }
+
+      box.appendChild(div);
+    });
+
+    if (scrollBottom || wasNearBottom) {
+      box.scrollTop = box.scrollHeight;
+    }
+  }
+
+  async function sendChatMessage() {
+    const input = document.getElementById('chatInput');
+    const text = input.value.trim();
+    if (!text) return;
+
+    const trainerOn = isTrainerActive();
+    if (!trainerOn && !userProfile.name) {
+      alert('Сначала введите ваше имя и фамилию, чтобы участники чата знали, кто пишет.');
+      openProfileModal(true);
+      return;
+    }
+
+    if (!isFirebaseConfigured || !db) {
+      alert('Firebase не подключён.');
+      return;
+    }
+
+    const msgObj = {
+      sender: trainerOn ? 'Анашин.Д' : userProfile.name,
+      group: trainerOn ? 'trainer' : (userProfile.group || 'none'),
+      role: trainerOn ? 'trainer' : 'student',
+      clientId: myClientId,
+      text,
+      ts: Date.now()
+    };
+
+    input.value = '';
+    input.style.height = 'auto';
+    try {
+      await push(ref(db, 'chat'), msgObj);
+      lastChatReadTs = Date.now();
+      localStorage.setItem(CHAT_READ_KEY, String(lastChatReadTs));
+    } catch (err) {
+      input.value = text;
+      alert('Не удалось отправить сообщение (' + (err.code || 'проверьте интернет или Rules для chat в Firebase') + ').');
+    }
+  }
+
+  document.getElementById('chatSendBtn').onclick = sendChatMessage;
+  const chatInputEl = document.getElementById('chatInput');
+  chatInputEl.addEventListener('input', () => {
+    chatInputEl.style.height = 'auto';
+    chatInputEl.style.height = Math.min(chatInputEl.scrollHeight, 96) + 'px';
+  });
+  chatInputEl.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && !e.shiftKey && window.innerWidth > 640) {
+      e.preventDefault();
+      sendChatMessage();
+    }
+  });
+
+  document.getElementById('chatClearBtn').onclick = async () => {
+    if (!isTrainerActive()) return;
+    if (!confirm('Очистить весь чат команды?')) return;
+    try {
+      await set(ref(db, 'chat'), null);
+    } catch (e) {
+      alert('Не удалось очистить чат (' + (e.code || 'проверьте Rules') + ').');
+    }
+  };
+
   // ПЕРЕКЛЮЧЕНИЕ ВКЛАДОК
   function switchTab(tab) {
     currentTab = tab;
     document.getElementById('dayView').style.display = tab === 'day' ? 'block' : 'none';
     document.getElementById('weekView').style.display = tab === 'week' ? 'block' : 'none';
     document.getElementById('diaryView').style.display = tab === 'diary' ? 'block' : 'none';
+    document.getElementById('chatView').style.display = tab === 'chat' ? 'block' : 'none';
     document.getElementById('tabDay').classList.toggle('active', tab === 'day');
     document.getElementById('tabWeek').classList.toggle('active', tab === 'week');
     document.getElementById('tabDiary').classList.toggle('active', tab === 'diary');
+    document.getElementById('tabChat').classList.toggle('active', tab === 'chat');
     if (tab === 'diary') renderDiaryView();
+    if (tab === 'chat') {
+      lastChatReadTs = Date.now();
+      localStorage.setItem(CHAT_READ_KEY, String(lastChatReadTs));
+      document.getElementById('chatUnreadDot').classList.remove('visible');
+      renderChatView();
+    }
   }
   document.getElementById('tabDay').onclick = () => switchTab('day');
   document.getElementById('tabWeek').onclick = () => switchTab('week');
   document.getElementById('tabDiary').onclick = () => switchTab('diary');
+  document.getElementById('tabChat').onclick = () => switchTab('chat');
 
   // ПРОФИЛЬ УЧЕНИКА (ОНБОРДИНГ)
   const profileModal = document.getElementById('profileModal');
