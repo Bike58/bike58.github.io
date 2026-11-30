@@ -50,7 +50,8 @@
     .admin-label { font-size: 0.82rem; font-weight: 700; color: var(--ofp); display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
     .admin-online-pill { background: var(--success-bg); color: var(--success); border: 1px solid var(--success); border-radius: 999px; padding: 2px 8px; font-size: 0.73rem; font-weight: 800; cursor: pointer; }
     .admin-reports-pill { background: var(--danger-bg); color: var(--danger); border: 1px solid var(--danger); border-radius: 999px; padding: 2px 8px; font-size: 0.73rem; font-weight: 800; cursor: pointer; display: none; }
-    .admin-reports-pill.visible { display: inline-block; }
+    .admin-req-pill { background: var(--ofp); color: #1f1402; border-radius: 999px; padding: 2px 8px; font-size: 0.73rem; font-weight: 800; cursor: pointer; display: none; }
+    .admin-reports-pill.visible, .admin-req-pill.visible { display: inline-block; }
     .admin-actions { display: flex; gap: 6px; align-items: center; }
     .btn-trainer-menu { background: var(--ofp); color: #1f1402; border: none; border-radius: 9px; padding: 6px 11px; font-size: 0.78rem; font-weight: 700; cursor: pointer; }
     .btn-logout { background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: 9px; padding: 6px 10px; font-size: 0.78rem; font-weight: 600; cursor: pointer; }
@@ -225,6 +226,7 @@
     .trainer-self-card { background: var(--ofp-bg); border: 1px solid var(--ofp); border-radius: 12px; padding: 10px 12px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; font-size: 0.84rem; font-weight: 700; }
     .presence-row, .att-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
     .presence-row.is-live { border-color: var(--success); }
+    .presence-row.is-pending { border-color: var(--ofp); background: var(--ofp-bg); }
     .att-btns { display: flex; gap: 6px; flex-shrink: 0; }
     .att-btn { border: 1px solid var(--border); background: var(--surface); color: var(--text-muted); border-radius: 8px; padding: 6px 10px; font-size: 0.78rem; font-weight: 700; cursor: pointer; }
     .att-btn.yes.active { background: var(--success); color: #06281e; border-color: var(--success); }
@@ -254,6 +256,10 @@
     .nav-unread-dot { display: none; position: absolute; top: 5px; right: calc(50% - 14px); width: 8px; height: 8px; border-radius: 50%; background: var(--danger); box-shadow: 0 0 6px var(--danger); }
     .nav-unread-dot.visible { display: block; }
 
+    .auth-gate { position: fixed; inset: 0; z-index: 90; background: var(--bg); display: none; align-items: center; justify-content: center; padding: 20px; overflow-y: auto; }
+    .auth-gate.open { display: flex; }
+    .auth-gate-card { width: 100%; max-width: 420px; background: var(--surface); border: 1px solid var(--border); border-radius: 22px; padding: 22px 18px; }
+
     .modal-backdrop { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.76); display: none; align-items: flex-end; justify-content: center; z-index: 100; }
     .modal-backdrop.open { display: flex; }
     .modal { background: var(--surface); border-top: 1px solid var(--border); border-radius: 20px 20px 0 0; width: 100%; max-width: 580px; padding: 20px 18px calc(24px + env(safe-area-inset-bottom)); max-height: 92vh; overflow-y: auto; }
@@ -282,7 +288,7 @@
       <h1>Тренировки с тренером Анашин.Д</h1>
       <div class="header-sub">
         <span class="sync-dot" id="syncDot"></span>
-        <span id="syncText">ОФП и Велоспорт • v12</span>
+        <span id="syncText">ОФП и Велоспорт • v13</span>
       </div>
     </div>
     <div class="header-right">
@@ -296,6 +302,7 @@
     <div class="admin-label">
       <span>🔓 Тренер</span>
       <span class="admin-online-pill" id="adminOnlineBadge">🟢 Онлайн: 0</span>
+      <span class="admin-req-pill" id="adminReqBadge">🔐 Заявки: 0</span>
       <span class="admin-reports-pill" id="adminReportsBadge">📥 0</span>
     </div>
     <div class="admin-actions">
@@ -461,6 +468,37 @@
   <button class="nav-tab" id="tabChat"><span class="nav-unread-dot" id="chatUnreadDot"></span><span class="nav-icon">💬</span><span>Чат</span></button>
 </nav>
 
+<!-- ЭКРАН БЛОКИРОВКИ / ОБЯЗАТЕЛЬНОГО ВХОДА И ПОДТВЕРЖДЕНИЯ -->
+<div class="auth-gate" id="authGate">
+  <div class="auth-gate-card">
+    <div id="gateAdminTrigger" style="user-select:none; cursor:pointer; margin-bottom:14px;">
+      <div style="font-size:1.06rem; font-weight:800;">🚴 Тренировки с тренером Анашин.Д</div>
+      <div style="font-size:0.76rem; color:var(--text-muted); margin-top:2px;">Доступ для учеников</div>
+    </div>
+    <div id="gateFormStep">
+      <p class="hint-text" id="gateFormHint">Укажите ваши Имя и Фамилию (обязательно) и выберите группу:</p>
+      <form id="gateForm">
+        <div class="form-group"><label for="gateNameInput">Имя и Фамилия ученика *</label><input type="text" id="gateNameInput" placeholder="Например: Иван Петров" required /></div>
+        <div class="form-group">
+          <label>Ваша группа</label>
+          <div class="type-row" id="gateGroupSelector">
+            <div class="type-pill" data-ggroup="senior">Старшая</div>
+            <div class="type-pill" data-ggroup="junior">Младшая</div>
+            <div class="type-pill" data-ggroup="none">Не выбрана</div>
+          </div>
+        </div>
+        <button type="submit" class="btn-primary" id="gateSubmitBtn">Продолжить</button>
+      </form>
+    </div>
+    <div id="gateWaitStep" style="display:none; text-align:center;">
+      <div id="gateWaitIcon" style="font-size:2.4rem; margin-bottom:8px;">⏳</div>
+      <div id="gateWaitTitle" style="font-size:1.05rem; font-weight:800; margin-bottom:6px;">Ожидание подтверждения тренера</div>
+      <p class="hint-text" id="gateWaitDesc" style="margin-bottom:14px;"></p>
+      <button type="button" class="btn-secondary" id="gateEditNameBtn">✏️ Изменить имя или группу</button>
+    </div>
+  </div>
+</div>
+
 <div class="modal-backdrop" id="editModal">
   <div class="modal">
     <h2 id="modalTitle">Редактировать день</h2>
@@ -539,7 +577,7 @@
 
 <div class="modal-backdrop" id="profileModal">
   <div class="modal">
-    <h2 id="profileModalTitle">Добро пожаловать!</h2>
+    <h2 id="profileModalTitle">Профиль ученика</h2>
     <p class="hint-text">Введите ваше имя и выберите группу, чтобы тренер видел ваши отметки, отчёты и оценки.</p>
     <form id="profileForm">
       <div class="form-group"><label for="profileNameInput">Имя и Фамилия ученика *</label><input type="text" id="profileNameInput" placeholder="Например: Иван Петров" required /></div>
@@ -620,7 +658,7 @@
       <button type="button" class="tr-tab" id="trTabStudents">👥 Ученики / Оценки</button>
       <button type="button" class="tr-tab" id="trTabTests">🏋️ Нормативы</button>
       <button type="button" class="tr-tab" id="trTabReports">📥 Отчёты</button>
-      <button type="button" class="tr-tab" id="trTabOnline">🟢 Онлайн</button>
+      <button type="button" class="tr-tab" id="trTabOnline">🟢 Доступ / Онлайн</button>
       <button type="button" class="tr-tab" id="trTabSettings">⚙️ Ещё / Бэкап</button>
     </div>
 
@@ -694,13 +732,23 @@
     </div>
 
     <div id="trOnlinePane" style="display:none;">
+      <div class="switch-row" style="margin-bottom:12px;">
+        <div>
+          <div style="font-size:0.88rem; font-weight:700;">🔐 Подтверждать вход новых</div>
+          <div style="font-size:0.73rem; color:var(--text-muted);">Новые ученики ждут вашего одобрения здесь</div>
+        </div>
+        <input type="checkbox" id="trRequireApprovalToggle" style="width:22px; height:22px; accent-color:var(--success);" />
+      </div>
+
+      <div id="trAccessRequestsBox" style="margin-bottom:14px;"></div>
+
       <div class="trainer-self-card"><span>🏆 Вы (Тренер Анашин.Д)</span><span style="color:var(--success);">🟢 В сети</span></div>
       <div class="online-stats-grid">
         <div class="online-stat-box"><div class="online-stat-num" id="trStatOnlineCount" style="color:var(--success);">0</div><div class="online-stat-lbl">Сейчас онлайн</div></div>
         <div class="online-stat-box"><div class="online-stat-num" id="trStatAuthCount">0</div><div class="online-stat-lbl">Авторизовались</div></div>
       </div>
       <div class="section-head" style="margin-bottom:8px;">
-        <span style="font-size:0.84rem;">Пользователи</span>
+        <span style="font-size:0.84rem;">Подключения</span>
         <select id="trOnlineFilter" class="select-input" style="width:auto; padding:5px 8px; font-size:0.76rem;">
           <option value="all">Все</option><option value="online">Только онлайн</option><option value="senior">Старшая</option><option value="junior">Младшая</option>
         </select>
@@ -876,7 +924,8 @@
     trainerData: 'workouts_trainer_data_v5', feedback: 'workouts_feedback_v5',
     clientId: 'workouts_client_id_v6', chatRead: 'workouts_chat_read_ts_v6', chatCache: 'workouts_chat_cache_v6',
     gFilter: 'workouts_group_filter_v11', ann: 'workouts_ann_cache_v11', annDis: 'workouts_ann_dismissed_v11',
-    rsvp: 'workouts_rsvp_v12', events: 'workouts_events_v12', eventRsvp: 'workouts_event_rsvp_v12'
+    rsvp: 'workouts_rsvp_v12', events: 'workouts_events_v12', eventRsvp: 'workouts_event_rsvp_v12',
+    appSettings: 'workouts_app_settings_v13', myAccess: 'workouts_my_access_v13'
   };
 
   let myClientId = localStorage.getItem(KEYS.clientId);
@@ -915,6 +964,9 @@
   let rsvpMap = readLS(KEYS.rsvp, {});
   let eventsMap = readLS(KEYS.events, {});
   let eventRsvpMap = readLS(KEYS.eventRsvp, {});
+  let appSettings = { requireApproval: true, ...readLS(KEYS.appSettings, {}) };
+  let myAccess = readLS(KEYS.myAccess, null);
+  let myAccessLoaded = false, accessRequestsMap = {}, gateEditingName = false;
 
   const normalizeSchedule = (raw) => Array.isArray(raw) && raw.length === 7
     ? raw.map((it, idx) => ({ ...DEFAULT_SCHEDULE[idx], ...it, group: it.group || 'all', startTime: it.startTime ?? DEFAULT_SCHEDULE[idx].startTime, gear: Array.isArray(it.gear) ? it.gear : [] }))
@@ -1010,6 +1062,91 @@
   const isPresenceOnline = (u) => u && u.online && (!u.lastSeen || (Date.now() - u.lastSeen) < 180000);
   const getOnlineStudentsCount = () => Object.values(presenceMap).filter(u => u && u.role !== 'trainer' && isPresenceOnline(u)).length;
 
+  // ЭКРАН ВХОДА И ПОДТВЕРЖДЕНИЯ
+  let gateGroupTemp = userProfile.group || 'none';
+  const gGroupPills = document.querySelectorAll('#gateGroupSelector .type-pill');
+  const setGGroup = (v) => { gateGroupTemp = v; gGroupPills.forEach(p => p.classList.toggle('active', p.dataset.ggroup === v)); };
+  gGroupPills.forEach(p => { p.onclick = () => setGGroup(p.dataset.ggroup); });
+
+  function ensureAccessRequestIfNeeded() {
+    if (!isFirebaseConfigured || !db || !myAccessLoaded || isTrainerActive()) return;
+    if (appSettings.requireApproval && userProfile.name && !myAccess) {
+      const req = { clientId: myClientId, name: userProfile.name, group: userProfile.group || 'none', device: getDeviceLabel(), status: 'pending', ts: Date.now() };
+      myAccess = req; writeLS(KEYS.myAccess, myAccess);
+      set(ref(db, `accessRequests/${myClientId}`), req).catch(() => {});
+    }
+  }
+
+  function renderGate() {
+    const gate = $('authGate');
+    if (isTrainerActive()) { gate.classList.remove('open'); return; }
+
+    if (!userProfile.name || gateEditingName) {
+      $('gateFormStep').style.display = 'block';
+      $('gateWaitStep').style.display = 'none';
+      $('gateNameInput').value = userProfile.name || '';
+      setGGroup(userProfile.group || 'none');
+      $('gateFormHint').textContent = appSettings.requireApproval
+        ? 'Укажите Имя и Фамилию (обязательно). После отправки тренер подтвердит ваш вход.'
+        : 'Укажите ваши Имя и Фамилию (обязательно) и выберите группу:';
+      $('gateSubmitBtn').textContent = appSettings.requireApproval ? 'Отправить заявку на вход' : 'Войти в приложение';
+      gate.classList.add('open');
+      return;
+    }
+
+    if (appSettings.requireApproval) {
+      if (myAccess?.status === 'approved') {
+        gate.classList.remove('open');
+        return;
+      }
+      $('gateFormStep').style.display = 'none';
+      $('gateWaitStep').style.display = 'block';
+      const grpTxt = userProfile.group === 'senior' ? 'Старшая группа' : (userProfile.group === 'junior' ? 'Младшая группа' : 'без группы');
+      if (myAccess?.status === 'rejected') {
+        $('gateWaitIcon').textContent = '🚫';
+        $('gateWaitTitle').textContent = 'Доступ не подтверждён';
+        $('gateWaitDesc').textContent = `Тренер отклонил заявку для «${userProfile.name}» (${grpTxt}). Проверьте имя и отправьте заявку повторно.`;
+      } else {
+        $('gateWaitIcon').textContent = '⏳';
+        $('gateWaitTitle').textContent = 'Ожидание подтверждения тренера';
+        $('gateWaitDesc').textContent = `Вы указали: ${userProfile.name} (${grpTxt}). Как только тренер нажмёт «Подтвердить» в своём меню, приложение откроется автоматически.`;
+      }
+      gate.classList.add('open');
+      return;
+    }
+
+    gate.classList.remove('open');
+  }
+
+  $('gateEditNameBtn').onclick = () => { gateEditingName = true; renderGate(); };
+
+  $('gateForm').onsubmit = (e) => {
+    e.preventDefault();
+    const name = $('gateNameInput').value.trim();
+    if (!name) return alert('Введите Имя и Фамилию.');
+    const prevGrp = userProfile.group;
+    userProfile = { name, group: gateGroupTemp }; writeLS(KEYS.profile, userProfile);
+    if (['senior', 'junior'].includes(gateGroupTemp) && (!localStorage.getItem(KEYS.gFilter) || prevGrp !== gateGroupTemp)) {
+      scheduleGroupFilter = gateGroupTemp; localStorage.setItem(KEYS.gFilter, scheduleGroupFilter);
+    }
+    gateEditingName = false;
+    updateMyPresence(!document.hidden);
+
+    if (appSettings.requireApproval && myAccess?.status !== 'approved') {
+      const req = { clientId: myClientId, name, group: gateGroupTemp, device: getDeviceLabel(), status: 'pending', ts: Date.now() };
+      myAccess = req; writeLS(KEYS.myAccess, myAccess);
+      if (isFirebaseConfigured && db) {
+        set(ref(db, `accessRequests/${myClientId}`), req).catch((err) => {
+          alert('Не удалось отправить заявку (' + (err.code || 'проверьте Rules для accessRequests') + ').');
+        });
+      }
+    } else if (myAccess && isFirebaseConfigured && db) {
+      update(ref(db, `accessRequests/${myClientId}`), { name, group: gateGroupTemp }).catch(() => {});
+    }
+    renderGate(); render();
+  };
+
+  // ЗВУКИ И УВЕДОМЛЕНИЯ
   let audioCtx = null;
   function ensureAudioCtx() {
     const Ctx = window.AudioContext || window.webkitAudioContext;
@@ -1102,25 +1239,51 @@
             if ($('trainerModal').classList.contains('open') && activeTrainerTab === 'online') renderTrainerOnline();
           }, (err) => { if (isTrainerActive()) showTrainerRulesError(err); });
 
+          onValue(ref(db, 'accessRequests'), (snap) => {
+            accessRequestsMap = snap.val() || {};
+            renderAdminBadges();
+            if ($('trainerModal').classList.contains('open') && activeTrainerTab === 'online') renderTrainerOnline();
+          }, (err) => { if (isTrainerActive()) showTrainerRulesError(err); });
+
           onValue(query(ref(db, 'diaryReports'), limitToLast(100)), (snap) => {
             diaryReportsList = Object.entries(snap.val() || {}).map(([id, r]) => ({ id, ...r })).sort((a, b) => (b.ts || 0) - (a.ts || 0));
             renderAdminBadges();
             if ($('trainerModal').classList.contains('open') && activeTrainerTab === 'reports') renderTrainerReports();
           }, (err) => { if (isTrainerActive()) showTrainerRulesError(err); });
         } else if (!user) {
-          presenceMap = {}; diaryReportsList = [];
+          presenceMap = {}; diaryReportsList = []; accessRequestsMap = {};
         }
         updateMyPresence(!document.hidden);
+        renderGate();
         render();
+      });
+
+      onValue(ref(db, 'appSettings'), (snap) => {
+        const v = snap.val();
+        if (v && typeof v === 'object') {
+          appSettings = { requireApproval: v.requireApproval !== undefined ? Boolean(v.requireApproval) : true };
+          writeLS(KEYS.appSettings, appSettings);
+        }
+        ensureAccessRequestIfNeeded();
+        renderGate();
+        if ($('trainerModal').classList.contains('open') && activeTrainerTab === 'online') renderTrainerOnline();
+      });
+
+      onValue(ref(db, `accessRequests/${myClientId}`), (snap) => {
+        myAccessLoaded = true;
+        myAccess = snap.val();
+        writeLS(KEYS.myAccess, myAccess);
+        ensureAccessRequestIfNeeded();
+        renderGate();
       });
 
       onValue(ref(db, 'schedule'), (snap) => {
         const val = snap.val();
-        $('syncDot').classList.add('online'); $('syncText').textContent = 'Онлайн • Пенза • v12';
+        $('syncDot').classList.add('online'); $('syncText').textContent = 'Онлайн • Пенза • v13';
         if (Array.isArray(val) && val.length === 7) {
           dbEmpty = false; schedule = normalizeSchedule(val); writeLS(KEYS.sched, schedule); render();
         } else { dbEmpty = true; }
-      }, () => { $('syncText').textContent = 'Офлайн • v12'; });
+      }, () => { $('syncText').textContent = 'Офлайн • v13'; });
 
       onValue(ref(db, 'announcement'), (snap) => {
         const v = snap.val();
@@ -1286,9 +1449,14 @@
   });
 
   function renderAdminBadges() {
-    const onlineCnt = getOnlineStudentsCount(), unreadCnt = diaryReportsList.filter(r => !r.read).length;
+    const onlineCnt = getOnlineStudentsCount();
+    const unreadCnt = diaryReportsList.filter(r => !r.read).length;
+    const pendingCnt = Object.values(accessRequestsMap || {}).filter(r => r && r.status === 'pending').length;
+
     $('adminOnlineBadge').textContent = `🟢 Онлайн: ${onlineCnt}`;
-    $('trTabOnline').textContent = `🟢 Онлайн (${onlineCnt})`;
+    $('adminReqBadge').textContent = `🔐 Заявки: ${pendingCnt}`;
+    $('adminReqBadge').classList.toggle('visible', pendingCnt > 0);
+    $('trTabOnline').textContent = pendingCnt > 0 ? `🔐 Заявки (${pendingCnt})` : `🟢 Доступ (${onlineCnt})`;
     $('adminReportsBadge').textContent = `📥 ${unreadCnt}`;
     $('adminReportsBadge').classList.toggle('visible', unreadCnt > 0);
     $('trTabReports').textContent = unreadCnt > 0 ? `📥 Отчёты (${unreadCnt})` : '📥 Отчёты';
@@ -1339,9 +1507,7 @@
 
   async function submitWorkoutRsvp(iso, status, reason = '') {
     if (!isTrainerActive() && !userProfile.name) {
-      alert('Сначала укажите ваше имя и фамилию, чтобы тренер видел вашу отметку.');
-      openProfileModal(true);
-      return;
+      alert('Сначала укажите ваше имя и фамилию.'); renderGate(); return;
     }
     const existing = rsvpMap[iso]?.[myClientId];
     const toggleOff = existing && existing.status === status && status === 'yes';
@@ -1570,7 +1736,7 @@
 
   async function toggleEventRsvp(evId, status) {
     if (!isTrainerActive() && !userProfile.name) {
-      alert('Сначала введите ваше имя и фамилию.'); openProfileModal(true); return;
+      alert('Сначала введите ваше имя и фамилию.'); renderGate(); return;
     }
     if (!eventRsvpMap[evId]) eventRsvpMap[evId] = {};
     const cur = eventRsvpMap[evId][myClientId];
@@ -1760,7 +1926,7 @@
   $('diaryHistoryFilter').onchange = renderDiaryHistory;
 
   $('exportAppBtn').onclick = async () => {
-    if (!userProfile.name) { alert('Сначала введите ваше имя и фамилию.'); openProfileModal(true); return; }
+    if (!userProfile.name) { alert('Сначала введите ваше имя и фамилию.'); renderGate(); return; }
     if (!isFirebaseConfigured || !db) { alert('Нет подключения к Firebase.'); return; }
     const btn = $('exportAppBtn'); btn.disabled = true; btn.textContent = 'Отправляем...';
     try {
@@ -1808,7 +1974,7 @@
     ensureAudioCtx();
     const inp = $('chatInput'), text = inp.value.trim(); if (!text) return;
     const tr = isTrainerActive();
-    if (!tr && !userProfile.name) { alert('Сначала введите ваше имя.'); openProfileModal(true); return; }
+    if (!tr && !userProfile.name) { alert('Сначала введите ваше имя.'); renderGate(); return; }
     if (!isFirebaseConfigured || !db) return;
     inp.value = ''; inp.style.height = 'auto';
     try {
@@ -1844,16 +2010,13 @@
   const setPGroup = (v) => { profileGroupTemp = v; pGroupPills.forEach(p => p.classList.toggle('active', p.dataset.pgroup === v)); };
   pGroupPills.forEach(p => { p.onclick = () => setPGroup(p.dataset.pgroup); });
 
-  function openProfileModal(forced = false) {
-    $('profileModalTitle').textContent = forced ? 'Добро пожаловать!' : 'Профиль ученика';
+  function openProfileModal() {
     $('profileNameInput').value = userProfile.name || '';
     setPGroup(userProfile.group || 'none');
-    $('cancelProfileBtn').style.display = forced ? 'none' : 'block';
-    $('resetWeekInnerBtn').style.display = forced ? 'none' : 'block';
     $('profileModal').classList.add('open');
   }
-  $('profileBtn').onclick = () => openProfileModal(false);
-  $('editProfileBtn').onclick = () => openProfileModal(false);
+  $('profileBtn').onclick = openProfileModal;
+  $('editProfileBtn').onclick = openProfileModal;
 
   $('profileForm').onsubmit = (e) => {
     e.preventDefault();
@@ -1864,7 +2027,11 @@
     if (['senior', 'junior'].includes(profileGroupTemp) && (!localStorage.getItem(KEYS.gFilter) || prevGrp !== profileGroupTemp)) {
       scheduleGroupFilter = profileGroupTemp; localStorage.setItem(KEYS.gFilter, scheduleGroupFilter);
     }
-    updateMyPresence(!document.hidden); $('profileModal').classList.remove('open'); render();
+    updateMyPresence(!document.hidden);
+    if (myAccess && isFirebaseConfigured && db) {
+      update(ref(db, `accessRequests/${myClientId}`), { name, group: profileGroupTemp }).catch(() => {});
+    }
+    $('profileModal').classList.remove('open'); render();
   };
 
   $('resetWeekInnerBtn').onclick = () => {
@@ -1947,7 +2114,7 @@
   document.addEventListener('visibilitychange', () => { if (!document.hidden) checkWorkoutNotification(); });
 
   let tapCount = 0, tapTimer = null;
-  $('adminTrigger').onclick = () => {
+  function handleAdminTap() {
     if (isTrainerActive()) return;
     clearTimeout(tapTimer);
     if (++tapCount >= 5) {
@@ -1957,7 +2124,9 @@
       $('firebaseAuthStep').style.display = needFb ? 'block' : 'none';
       $('pinModal').classList.add('open');
     } else tapTimer = setTimeout(() => { tapCount = 0; }, 2000);
-  };
+  }
+  $('adminTrigger').onclick = handleAdminTap;
+  $('gateAdminTrigger').onclick = handleAdminTap;
 
   $('pinForm').onsubmit = async (e) => {
     e.preventDefault();
@@ -1965,13 +2134,13 @@
       if ($('pinInput').value.trim() !== ADMIN_PIN) return alert('Неверный код');
       pinVerified = true; localStorage.setItem(KEYS.adminPin, '1');
       if (isFirebaseConfigured && !fbUser) { $('pinStep').style.display = 'none'; $('firebaseAuthStep').style.display = 'block'; return; }
-      $('pinModal').classList.remove('open'); updateMyPresence(!document.hidden); render();
+      $('pinModal').classList.remove('open'); updateMyPresence(!document.hidden); renderGate(); render();
     } else if (isFirebaseConfigured && auth) {
       $('pinSubmitBtn').textContent = 'Входим...';
       try {
         await signInWithEmailAndPassword(auth, $('fbEmail').value.trim(), $('fbPass').value);
         if (dbEmpty && db) { await set(ref(db, 'schedule'), schedule); dbEmpty = false; }
-        $('pinModal').classList.remove('open'); updateMyPresence(!document.hidden); render();
+        $('pinModal').classList.remove('open'); updateMyPresence(!document.hidden); renderGate(); render();
       } catch (err) { alert('Ошибка входа Firebase (' + (err.code || 'проверьте данные') + ')'); }
       finally { $('pinSubmitBtn').textContent = 'Войти'; }
     }
@@ -1980,7 +2149,7 @@
   $('logoutAdminBtn').onclick = async () => {
     pinVerified = false; localStorage.removeItem(KEYS.adminPin);
     if (auth && fbUser) try { await signOut(auth); } catch (e) {}
-    updateMyPresence(!document.hidden); render();
+    updateMyPresence(!document.hidden); renderGate(); render();
   };
 
   let editSelectedType = 'ofp', editSelectedGroup = 'all';
@@ -2046,6 +2215,7 @@
   }
   $('openTrainerMenuBtn').onclick = () => openTrainerModal(null);
   $('adminOnlineBadge').onclick = () => openTrainerModal('online');
+  $('adminReqBadge').onclick = () => openTrainerModal('online');
   $('adminReportsBadge').onclick = () => openTrainerModal('reports');
 
   function renderTrainerMenu() {
@@ -2307,7 +2477,82 @@
     if (confirm(`Удалить прочитанные (${readOnes.length} шт.)?`) && db) for (const r of readOnes) await remove(ref(db, `diaryReports/${r.id}`)).catch(() => {});
   };
 
+  $('trRequireApprovalToggle').onchange = async (e) => {
+    const val = e.target.checked;
+    appSettings.requireApproval = val;
+    writeLS(KEYS.appSettings, appSettings);
+    if (isFirebaseConfigured && db && fbUser) {
+      try { await set(ref(db, 'appSettings'), { requireApproval: val }); $('trRulesStatus').style.display = 'none'; }
+      catch (err) { showTrainerRulesError(err); }
+    }
+  };
+
   function renderTrainerOnline() {
+    $('trRequireApprovalToggle').checked = Boolean(appSettings.requireApproval);
+
+    const allReqs = Object.values(accessRequestsMap || {}).filter(Boolean);
+    const pendingReqs = allReqs.filter(r => r.status === 'pending').sort((a, b) => (b.ts || 0) - (a.ts || 0));
+    const approvedReqs = allReqs.filter(r => r.status === 'approved').sort((a, b) => (b.ts || 0) - (a.ts || 0));
+    const rejectedReqs = allReqs.filter(r => r.status === 'rejected').sort((a, b) => (b.ts || 0) - (a.ts || 0));
+
+    const reqBox = $('trAccessRequestsBox');
+    reqBox.innerHTML = '';
+    if (pendingReqs.length) {
+      reqBox.insertAdjacentHTML('beforeend', `<div style="font-size:0.84rem; font-weight:800; color:var(--ofp); margin-bottom:8px;">🔐 Новые заявки на вход (${pendingReqs.length})</div>`);
+      pendingReqs.forEach(r => {
+        const grp = r.group === 'senior' ? '<span class="badge badge-senior" style="font-size:0.66rem; padding:2px 6px;">Старшая</span>' : (r.group === 'junior' ? '<span class="badge badge-junior" style="font-size:0.66rem; padding:2px 6px;">Младшая</span>' : '');
+        const row = document.createElement('div'); row.className = 'presence-row is-pending';
+        row.innerHTML = `
+          <div style="min-width:0;">
+            <div style="font-size:0.9rem; font-weight:800;">${esc(r.name)}</div>
+            <div style="display:flex; gap:5px; flex-wrap:wrap; margin-top:3px;">${grp}<span style="font-size:0.72rem; color:var(--text-muted);">📱 ${esc(r.device || '')} • ${formatLastSeen(r.ts)}</span></div>
+          </div>
+          <div class="att-btns">
+            <button type="button" class="att-btn yes active approve-btn">✓ Подтвердить</button>
+            <button type="button" class="att-btn no reject-btn">✕</button>
+          </div>`;
+        row.querySelector('.approve-btn').onclick = async () => {
+          if (isFirebaseConfigured && db) {
+            try { await update(ref(db, `accessRequests/${r.clientId}`), { status: 'approved', approvedAt: Date.now() }); }
+            catch (err) { return showTrainerRulesError(err); }
+          }
+          if (r.name && !trainerData.students.some(s => normName(s.name) === normName(r.name))) {
+            const newSt = { id: 'st_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6), name: r.name.trim(), group: r.group === 'junior' ? 'junior' : 'senior' };
+            trainerData.students.push(newSt);
+            await syncTrainerDataToCloud();
+            await publishStudentFeedback(newSt);
+          }
+        };
+        row.querySelector('.reject-btn').onclick = async () => {
+          if (isFirebaseConfigured && db) await update(ref(db, `accessRequests/${r.clientId}`), { status: 'rejected' }).catch((err) => showTrainerRulesError(err));
+        };
+        reqBox.appendChild(row);
+      });
+    } else if (appSettings.requireApproval) {
+      reqBox.innerHTML = '<div class="hint-text" style="margin-bottom:6px;">Новых заявок на вход сейчас нет.</div>';
+    }
+
+    if (approvedReqs.length || rejectedReqs.length) {
+      const det = document.createElement('details');
+      det.style.marginTop = '6px';
+      det.innerHTML = `<summary style="font-size:0.78rem; color:var(--text-muted); cursor:pointer; font-weight:700;">✅ Одобренные и отклонённые (${approvedReqs.length + rejectedReqs.length})</summary><div class="req-archive" style="margin-top:8px;"></div>`;
+      const arch = det.querySelector('.req-archive');
+      [...approvedReqs, ...rejectedReqs].forEach(r => {
+        const isApp = r.status === 'approved';
+        const row = document.createElement('div'); row.className = 'presence-row';
+        row.innerHTML = `
+          <div style="min-width:0;"><div style="font-size:0.86rem; font-weight:700;">${isApp ? '✅' : '🚫'} ${esc(r.name)}</div><div style="font-size:0.7rem; color:var(--text-muted);">📱 ${esc(r.device || '')}</div></div>
+          <div style="display:flex; gap:5px;">
+            <button type="button" class="small-btn toggle-acc-btn" style="font-size:0.72rem; padding:4px 8px;">${isApp ? '🔒 Отозвать' : '✓ Вернуть'}</button>
+            <button type="button" class="small-btn del-acc-btn" style="font-size:0.72rem; padding:4px 8px; color:var(--danger);">🗑</button>
+          </div>`;
+        row.querySelector('.toggle-acc-btn').onclick = () => db && update(ref(db, `accessRequests/${r.clientId}`), { status: isApp ? 'rejected' : 'approved' }).catch(() => {});
+        row.querySelector('.del-acc-btn').onclick = () => db && remove(ref(db, `accessRequests/${r.clientId}`)).catch(() => {});
+        arch.appendChild(row);
+      });
+      reqBox.appendChild(det);
+    }
+
     const students = Object.values(presenceMap || {}).filter(u => u && u.role !== 'trainer');
     $('trStatOnlineCount').textContent = String(students.filter(isPresenceOnline).length);
     $('trStatAuthCount').textContent = String(students.filter(u => (u.name || '').trim()).length);
@@ -2353,7 +2598,7 @@
   };
 
   $('trBackupJsonBtn').onclick = () => {
-    const backup = { version: 12, exportedAt: new Date().toISOString(), schedule, trainerData, events: eventsMap, announcement: announcementData };
+    const backup = { version: 13, exportedAt: new Date().toISOString(), schedule, trainerData, events: eventsMap, announcement: announcementData, appSettings };
     downloadBlob(JSON.stringify(backup, null, 2), 'application/json;charset=utf-8', `anashin-backup-${todayIso}.json`);
   };
   $('trRestoreJsonBtn').onclick = () => $('trRestoreJsonInput').click();
@@ -2382,9 +2627,9 @@
   };
 
   applyThemeAndPalette();
+  renderGate();
   render();
   loadPenzaWeather();
-  if (!userProfile.name) openProfileModal(true);
   setTimeout(checkWorkoutNotification, 2000);
 </script>
 </body>
