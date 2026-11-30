@@ -183,7 +183,7 @@
     .test-preset-btn.active { border-color: var(--cycling); background: var(--cycling-bg); }
 
     .diary-input, .select-input, .diary-grid input { width: 100%; max-width: 100%; min-width: 0; background: var(--surface-soft); border: 1px solid var(--border); color: var(--text); border-radius: 10px; padding: 9px 11px; font-family: inherit; font-size: 0.88rem; }
-    .diary-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; } #trTestsPane .diary-grid { grid-template-columns: 1fr; } #trTestsPane .diary-grid { grid-template-columns: 1fr; }
+    .diary-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; } #trTestsPane .diary-grid { grid-template-columns: 1fr; }
     .diary-status { font-size: 0.76rem; color: var(--success); margin-top: 6px; min-height: 16px; font-weight: 600; }
 
     .export-preview { background: var(--surface-soft); border: 1px solid var(--border); border-radius: 12px; padding: 11px; font-size: 0.8rem; color: var(--text-muted); white-space: pre-wrap; word-break: break-word; max-height: 180px; overflow-y: auto; margin: 10px 0; }
@@ -643,9 +643,10 @@
       <input type="checkbox" id="chatSoundToggle" style="width:22px; height:22px; accent-color:var(--success);" />
     </div>
     <div class="switch-row">
-      <div><div style="font-size:0.9rem; font-weight:700;">Всплывающие уведомления чата</div><div style="font-size:0.75rem; color:var(--text-muted);">Показывать текст сообщения на другой вкладке</div></div>
+      <div><div style="font-size:0.9rem; font-weight:700;">Фоновые уведомления чата</div><div style="font-size:0.75rem; color:var(--text-muted);">Присылать сообщения, даже когда приложение закрыто</div></div>
       <input type="checkbox" id="chatPushToggle" style="width:22px; height:22px; accent-color:var(--success);" />
     </div>
+    <p class="hint-text" id="chatPushStatus" style="margin-top:-4px; margin-bottom:10px;"></p>
     <div class="form-group" style="margin-top:8px;">
       <label>Звук сообщений</label>
       <div class="sound-grid" id="chatSoundChoices">
@@ -785,6 +786,14 @@
     </div>
 
     <div id="trSettingsPane" style="display:none;">
+      <div class="switch-row" style="margin-bottom:12px;">
+        <div>
+          <div style="font-size:0.88rem; font-weight:700;">🔔 Фоновые Push-уведомления чата</div>
+          <div style="font-size:0.73rem; color:var(--text-muted);">Отправка уведомлений на закрытые телефоны (для всех)</div>
+        </div>
+        <input type="checkbox" id="trPushEnabledToggle" style="width:22px; height:22px; accent-color:var(--success);" />
+      </div>
+
       <div class="card" style="padding:12px; background:var(--bg); margin-bottom:12px;">
         <div style="font-size:0.88rem; font-weight:800; margin-bottom:6px; color:var(--ofp);">📣 Закреплённое объявление</div>
         <div class="form-group" style="margin-bottom:8px;"><textarea id="trAnnouncementInput" placeholder="Например: Сегодня тренировка переносится в зал на 17:30!"></textarea></div>
@@ -822,6 +831,11 @@
   };
 
   const ADMIN_PIN = '1439';
+  const PUSH_WORKER_URL = 'https://ana-push.mit-dmi58.workers.dev';
+  const VAPID_PUBLIC_KEY = 'BLObC9xnOgejGoVYtq2FMO3O6-X5sxDuhiwRWatwvhFNX44Mwanm9EpoYp73aKSnbiZkbMgnU_o-p4c8S_-u8Yk';
+  const isPushConfigured = () =>
+    Boolean(PUSH_WORKER_URL && VAPID_PUBLIC_KEY && !VAPID_PUBLIC_KEY.includes('ВСТАВЬТЕ'));
+
   const $ = (id) => document.getElementById(id);
   const readLS = (k, def) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : def; } catch (e) { return def; } };
   const writeLS = (k, v) => localStorage.setItem(k, JSON.stringify(v));
@@ -1007,7 +1021,7 @@
   let rsvpMap = readLS(KEYS.rsvp, {});
   let eventsMap = readLS(KEYS.events, {});
   let eventRsvpMap = readLS(KEYS.eventRsvp, {});
-  let appSettings = { requireApproval: true, ...readLS(KEYS.appSettings, {}) };
+  let appSettings = { requireApproval: true, pushEnabled: true, ...readLS(KEYS.appSettings, {}) };
   let myAccess = readLS(KEYS.myAccess, null);
   let myAccessLoaded = false, accessRequestsMap = {}, gateEditingName = false;
 
@@ -1245,6 +1259,81 @@
     } catch (e) {}
   }
 
+  function urlBase64ToUint8Array(base64String) {
+    const pad = '='.repeat((4 - (base64String.length % 4)) % 4);
+    const base64 = (base64String + pad).replace(/-/g, '+').replace(/_/g, '/');
+    const raw = atob(base64);
+    return Uint8Array.from([...raw].map((c) => c.charCodeAt(0)));
+  }
+
+  async function subscribeToWebPush() {
+    if (!isPushConfigured() || !('serviceWorker' in navigator) || !('PushManager' in window)) return false;
+    const reg = swReg || (await navigator.serviceWorker.ready);
+    let sub = await reg.pushManager.getSubscription();
+    if (!sub) {
+      sub = await reg.pushManager.subscribe({
+        userVisibleOnly: true,
+        applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY)
+      });
+    }
+    if (isFirebaseConfigured && db) {
+      const json = sub.toJSON();
+      await set(ref(db, `pushSubs/${myClientId}`), {
+        endpoint: json.endpoint,
+        keys: json.keys,
+        role: isTrainerActive() ? 'trainer' : 'student',
+        name: userProfile.name || '',
+        updatedAt: Date.now()
+      });
+    }
+    return true;
+  }
+
+  async function unsubscribeFromWebPush() {
+    if ('serviceWorker' in navigator) {
+      try {
+        const reg = swReg || (await navigator.serviceWorker.ready);
+        const sub = await reg.pushManager.getSubscription();
+        if (sub) await sub.unsubscribe();
+      } catch (e) {}
+    }
+    if (isFirebaseConfigured && db) {
+      remove(ref(db, `pushSubs/${myClientId}`)).catch(() => {});
+    }
+  }
+
+  async function updateChatPushStatusText() {
+    const el = $('chatPushStatus');
+    if (!el) return;
+    if (appSettings.pushEnabled === false) {
+      el.textContent = '⏸ Тренер временно отключил фоновую рассылку пушей.';
+      return;
+    }
+    const isIos = /iPhone|iPad|iPod/i.test(navigator.userAgent);
+    const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone;
+    if (isIos && !isStandalone) {
+      el.textContent = '📱 На iPhone установите сайт на экран «Домой» (Поделиться → На экран «Домой»), чтобы работали фоновые уведомления.';
+      return;
+    }
+    if (!('PushManager' in window)) {
+      el.textContent = 'Браузер не поддерживает фоновые Push-уведомления.';
+      return;
+    }
+    if (Notification.permission === 'denied') {
+      el.textContent = '❌ Уведомления запрещены в настройках браузера/телефона.';
+      return;
+    }
+    try {
+      const reg = swReg || (await navigator.serviceWorker.ready);
+      const sub = await reg.pushManager.getSubscription();
+      const active = Boolean(sub && chatNotifSettings.pushEnabled && Notification.permission === 'granted');
+      $('chatPushToggle').checked = active;
+      el.textContent = active
+        ? '✅ Фоновые уведомления подключены (работают при закрытом приложении).'
+        : 'Отключено — включите тумблер выше, чтобы получать сообщения при закрытом приложении.';
+    } catch (e) { el.textContent = ''; }
+  }
+
   async function handleIncomingChatMessages(arr) {
     const latestTs = arr.reduce((mx, m) => Math.max(mx, m.ts || 0), 0);
     if (!chatInitialized) { chatInitialized = true; lastNotifiedChatTs = latestTs; return; }
@@ -1307,12 +1396,19 @@
       onValue(ref(db, 'appSettings'), (snap) => {
         const v = snap.val();
         if (v && typeof v === 'object') {
-          appSettings = { requireApproval: v.requireApproval !== undefined ? Boolean(v.requireApproval) : true };
+          appSettings = {
+            requireApproval: v.requireApproval !== undefined ? Boolean(v.requireApproval) : true,
+            pushEnabled: v.pushEnabled !== undefined ? Boolean(v.pushEnabled) : true
+          };
           writeLS(KEYS.appSettings, appSettings);
         }
         ensureAccessRequestIfNeeded();
         renderGate();
-        if ($('trainerModal').classList.contains('open') && activeTrainerTab === 'online') renderTrainerOnline();
+        if ($('notifModal').classList.contains('open')) updateChatPushStatusText();
+        if ($('trainerModal').classList.contains('open')) {
+          $('trPushEnabledToggle').checked = Boolean(appSettings.pushEnabled);
+          if (activeTrainerTab === 'online') renderTrainerOnline();
+        }
       });
 
       onValue(ref(db, `accessRequests/${myClientId}`), (snap) => {
@@ -1876,7 +1972,7 @@
       el.innerHTML = `<div class="hint-text" style="margin-bottom:0;">За <b>${esc(mStr)}</b> оценка и комментарий пока не выставлены.</div>`;
       return;
     }
-const pct = m.totalMarked > 0 ? Math.round((m.present / m.totalMarked) * 100) : 0;
+    const pct = m.totalMarked > 0 ? Math.round((m.present / m.totalMarked) * 100) : 0;
     el.innerHTML = `
       <div class="grade-hero">
         <div><div style="font-size:0.8rem; color:var(--text-muted);">Посещаемость за месяц</div><div style="font-size:0.96rem; font-weight:700;">${m.totalMarked > 0 ? `Был на ${m.present} из ${m.totalMarked} (${pct}%)` : 'Нет отметок'}</div></div>
@@ -2025,8 +2121,15 @@ const pct = m.totalMarked > 0 ? Math.round((m.present / m.totalMarked) * 100) : 
     if (!isFirebaseConfigured || !db) return;
     inp.value = ''; inp.style.height = 'auto';
     try {
-      await push(ref(db, 'chat'), { sender: tr ? 'Анашин.Д' : userProfile.name, group: tr ? 'trainer' : (userProfile.group || 'none'), role: tr ? 'trainer' : 'student', clientId: myClientId, text, ts: Date.now() });
+      const msgRef = await push(ref(db, 'chat'), { sender: tr ? 'Анашин.Д' : userProfile.name, group: tr ? 'trainer' : (userProfile.group || 'none'), role: tr ? 'trainer' : 'student', clientId: myClientId, text, ts: Date.now() });
       lastChatReadTs = Date.now(); localStorage.setItem(KEYS.chatRead, String(lastChatReadTs));
+      if (isPushConfigured() && appSettings.pushEnabled !== false && msgRef?.key) {
+        fetch(PUSH_WORKER_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ msgId: msgRef.key })
+        }).catch(() => {});
+      }
     } catch (err) { inp.value = text; alert('Ошибка отправки (' + (err.code || 'проверьте Rules для chat') + ').'); }
   }
   $('chatSendBtn').onclick = sendChatMessage;
@@ -2124,14 +2227,33 @@ const pct = m.totalMarked > 0 ? Math.round((m.present / m.totalMarked) * 100) : 
     $('notifToggle').checked = notifSettings.enabled;
     $('chatSoundToggle').checked = chatNotifSettings.soundEnabled;
     $('chatPushToggle').checked = chatNotifSettings.pushEnabled;
-    renderSoundChoices(); updateNotifStatusText(); $('notifModal').classList.add('open');
+    renderSoundChoices(); updateNotifStatusText(); updateChatPushStatusText();
+    $('notifModal').classList.add('open');
   }
   $('notifBtn').onclick = openNotifModal;
   $('chatNotifQuickBtn').onclick = openNotifModal;
   $('chatSoundToggle').onchange = (e) => { chatNotifSettings.soundEnabled = e.target.checked; writeLS(KEYS.chatNotif, chatNotifSettings); if (e.target.checked) playChatSound(); render(); };
   $('chatPushToggle').onchange = async (e) => {
-    if (e.target.checked && 'Notification' in window && Notification.permission === 'default') try { await Notification.requestPermission(); } catch (err) {}
-    chatNotifSettings.pushEnabled = e.target.checked; writeLS(KEYS.chatNotif, chatNotifSettings); updateNotifStatusText();
+    const on = e.target.checked;
+    if (on) {
+      if ('Notification' in window && Notification.permission === 'default') try { await Notification.requestPermission(); } catch (err) {}
+      if ('Notification' in window && Notification.permission === 'denied') {
+        e.target.checked = false;
+        chatNotifSettings.pushEnabled = false;
+        writeLS(KEYS.chatNotif, chatNotifSettings);
+        updateChatPushStatusText();
+        return alert('Разрешите уведомления в настройках телефона/браузера.');
+      }
+      chatNotifSettings.pushEnabled = true;
+      writeLS(KEYS.chatNotif, chatNotifSettings);
+      try { await subscribeToWebPush(); } catch (err) { console.error(err); }
+    } else {
+      chatNotifSettings.pushEnabled = false;
+      writeLS(KEYS.chatNotif, chatNotifSettings);
+      await unsubscribeFromWebPush();
+    }
+    updateNotifStatusText();
+    updateChatPushStatusText();
   };
   document.querySelectorAll('#chatSoundChoices .sound-pill').forEach(b => {
     b.onclick = () => { chatNotifSettings.soundType = b.dataset.sound; writeLS(KEYS.chatNotif, chatNotifSettings); renderSoundChoices(); playChatSound(); };
@@ -2256,6 +2378,7 @@ const pct = m.totalMarked > 0 ? Math.round((m.present / m.totalMarked) * 100) : 
     if (!$('trMonthInput').value) $('trMonthInput').value = todayIso.slice(0, 7);
     if (!$('trTestDateInput').value) $('trTestDateInput').value = todayIso;
     $('trAnnouncementInput').value = announcementData?.text || '';
+    $('trPushEnabledToggle').checked = Boolean(appSettings.pushEnabled);
     if (initTab) switchTrainerTab(initTab); else renderTrainerMenu();
     $('trainerModal').classList.add('open');
     $('trainerModal .modal')?.scrollTo?.(0, 0);
@@ -2533,11 +2656,19 @@ const pct = m.totalMarked > 0 ? Math.round((m.present / m.totalMarked) * 100) : 
   };
 
   $('trRequireApprovalToggle').onchange = async (e) => {
-    const val = e.target.checked;
-    appSettings.requireApproval = val;
+    appSettings.requireApproval = e.target.checked;
     writeLS(KEYS.appSettings, appSettings);
     if (isFirebaseConfigured && db && fbUser) {
-      try { await set(ref(db, 'appSettings'), { requireApproval: val }); $('trRulesStatus').style.display = 'none'; }
+      try { await set(ref(db, 'appSettings'), appSettings); $('trRulesStatus').style.display = 'none'; }
+      catch (err) { showTrainerRulesError(err); }
+    }
+  };
+
+  $('trPushEnabledToggle').onchange = async (e) => {
+    appSettings.pushEnabled = e.target.checked;
+    writeLS(KEYS.appSettings, appSettings);
+    if (isFirebaseConfigured && db && fbUser) {
+      try { await set(ref(db, 'appSettings'), appSettings); $('trRulesStatus').style.display = 'none'; }
       catch (err) { showTrainerRulesError(err); }
     }
   };
@@ -2682,7 +2813,10 @@ const pct = m.totalMarked > 0 ? Math.round((m.present / m.totalMarked) * 100) : 
         if (isFirebaseConfigured && db && fbUser) await set(ref(db, 'announcement'), announcementData.text ? announcementData : null);
       }
       if (data.appSettings && typeof data.appSettings === 'object') {
-        appSettings = { requireApproval: data.appSettings.requireApproval !== undefined ? Boolean(data.appSettings.requireApproval) : true };
+        appSettings = {
+          requireApproval: data.appSettings.requireApproval !== undefined ? Boolean(data.appSettings.requireApproval) : true,
+          pushEnabled: data.appSettings.pushEnabled !== undefined ? Boolean(data.appSettings.pushEnabled) : true
+        };
         writeLS(KEYS.appSettings, appSettings);
         if (isFirebaseConfigured && db && fbUser) await set(ref(db, 'appSettings'), appSettings);
       }
@@ -2696,6 +2830,20 @@ const pct = m.totalMarked > 0 ? Math.round((m.present / m.totalMarked) * 100) : 
   render();
   loadPenzaWeather();
   setTimeout(checkWorkoutNotification, 2000);
+
+  if (new URLSearchParams(location.search).get('tab') === 'chat') {
+    switchTab('chat');
+  }
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.addEventListener('message', (e) => {
+      if (e.data?.type === 'OPEN_CHAT') switchTab('chat');
+    });
+    navigator.serviceWorker.ready.then(() => {
+      if (chatNotifSettings.pushEnabled && Notification.permission === 'granted' && isPushConfigured()) {
+        subscribeToWebPush().catch(() => {});
+      }
+    });
+  }
 </script>
 </body>
 </html>

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'workouts-pwa-v21';
+const CACHE_NAME = 'workouts-pwa-v22';
 const ASSETS = [
   '/',
   '/index.html',
@@ -41,14 +41,42 @@ self.addEventListener('fetch', (event) => {
   );
 });
 
+self.addEventListener('push', (event) => {
+  let data = {};
+  try {
+    data = event.data ? event.data.json() : {};
+  } catch (e) {
+    data = { body: event.data ? event.data.text() : 'Новое сообщение в чате' };
+  }
+
+  event.waitUntil(
+    clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clientList) => {
+      if (clientList.some((c) => c.visibilityState === 'visible')) return;
+
+      return self.registration.showNotification(data.title || '💬 Чат команды', {
+        body: data.body || 'Новое сообщение',
+        icon: '/icon-192.png',
+        badge: '/icon-192.png',
+        tag: data.tag || 'chat-msg',
+        renotify: true,
+        data: { url: data.url || '/?tab=chat' }
+      });
+    })
+  );
+});
+
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
+  const targetUrl = event.notification?.data?.url || '/?tab=chat';
   event.waitUntil(
     clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clientList) => {
       for (const client of clientList) {
-        if ('focus' in client) return client.focus();
+        if ('focus' in client) {
+          client.postMessage({ type: 'OPEN_CHAT' });
+          return client.focus();
+        }
       }
-      if (clients.openWindow) return clients.openWindow('/');
+      if (clients.openWindow) return clients.openWindow(targetUrl);
     })
   );
 });
