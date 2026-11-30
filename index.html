@@ -183,7 +183,7 @@
     .test-preset-btn.active { border-color: var(--cycling); background: var(--cycling-bg); }
 
     .diary-input, .select-input, .diary-grid input { width: 100%; max-width: 100%; min-width: 0; background: var(--surface-soft); border: 1px solid var(--border); color: var(--text); border-radius: 10px; padding: 9px 11px; font-family: inherit; font-size: 0.88rem; }
-    .diary-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
+    .diary-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; } #trTestsPane .diary-grid { grid-template-columns: 1fr; } #trTestsPane .diary-grid { grid-template-columns: 1fr; }
     .diary-status { font-size: 0.76rem; color: var(--success); margin-top: 6px; min-height: 16px; font-weight: 600; }
 
     .export-preview { background: var(--surface-soft); border: 1px solid var(--border); border-radius: 12px; padding: 11px; font-size: 0.8rem; color: var(--text-muted); white-space: pre-wrap; word-break: break-word; max-height: 180px; overflow-y: auto; margin: 10px 0; }
@@ -678,7 +678,7 @@
 </div>
 
 <div class="modal-backdrop" id="trainerModal">
-  <div class="modal" style="max-height:94vh; max-height:94dvh;">
+  <div class="modal" style="height:94vh; height:94dvh; max-height:94vh; max-height:94dvh;">
     <div class="modal-head"><h2>📋 Меню тренера</h2><button type="button" class="small-btn" data-close-modal="trainerModal">Закрыть</button></div>
 
     <div class="trainer-tabs">
