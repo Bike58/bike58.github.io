@@ -194,10 +194,18 @@
     .history-head { display: flex; justify-content: space-between; align-items: center; font-size: 0.82rem; font-weight: 700; margin-bottom: 4px; gap: 8px; }
     .history-body { font-size: 0.82rem; color: var(--text-muted); white-space: pre-line; word-break: break-word; }
 
-     html.in-chat, body.in-chat { height: 100%; overflow: hidden; overscroll-behavior: none; }
-    .app-shell.is-chat { height: 100vh; height: 100dvh; max-height: 100dvh; display: flex; flex-direction: column; overflow: hidden; padding-bottom: calc(76px + env(safe-area-inset-bottom)); }
+    html.in-chat, body.in-chat {
+      position: fixed; inset: 0; width: 100%; height: 100%; min-height: 0 !important;
+      overflow: hidden; overscroll-behavior: none;
+    }
+    .app-shell.is-chat {
+      position: fixed; top: 0; left: 0; right: 0; width: 100%; max-width: 580px; margin: 0 auto;
+      height: 100%; min-height: 0 !important; max-height: 100%;
+      display: flex; flex-direction: column; overflow: hidden;
+      padding-bottom: calc(76px + env(safe-area-inset-bottom));
+    }
     .app-shell.is-chat.kb-open { padding-bottom: 8px; }
-    body.in-chat.kb-open .bottom-nav { display: none; }
+    body.in-chat.kb-open .bottom-nav { opacity: 0; visibility: hidden; pointer-events: none; }
     .app-shell.is-chat > *:not(#chatView) { flex-shrink: 0; }
     .app-shell.is-chat #chatView { flex: 1 1 0; min-height: 0; display: flex !important; flex-direction: column; }
     .chat-card { background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 14px; display: flex; flex-direction: column; flex: 1 1 0; min-height: 0; }
@@ -930,10 +938,13 @@
     };
   });
 
+  let fullChatViewportHeight = window.innerHeight;
+
   function syncChatViewport() {
     const shell = document.querySelector('.app-shell');
     if (currentTab !== 'chat') {
       if (shell) {
+        shell.style.top = '';
         shell.style.height = '';
         shell.style.maxHeight = '';
         shell.classList.remove('kb-open');
@@ -943,16 +954,39 @@
     }
 
     const vv = window.visualViewport;
-    const kbOpen = Boolean(vv && (window.innerHeight - vv.height) > 120);
+    const vvHeight = vv ? vv.height : window.innerHeight;
+    const vvOffsetTop = vv ? Math.max(0, vv.offsetTop) : 0;
+    const activeIsChatInput = document.activeElement === $('chatInput');
+
+    if (!activeIsChatInput && vvHeight >= window.innerHeight - 20) {
+      fullChatViewportHeight = Math.max(fullChatViewportHeight, window.innerHeight, vvHeight);
+    }
+
+    const kbOpen = Boolean(
+      vv && (
+        (fullChatViewportHeight - vvHeight) > 120 ||
+        (window.innerHeight - vvHeight) > 120
+      )
+    );
+
     document.body.classList.toggle('kb-open', kbOpen);
     if (shell) {
       shell.classList.toggle('kb-open', kbOpen);
-      if (vv) {
-        shell.style.height = vv.height + 'px';
-        shell.style.maxHeight = vv.height + 'px';
+      if (kbOpen && vv) {
+        shell.style.top = vvOffsetTop + 'px';
+        shell.style.height = vvHeight + 'px';
+        shell.style.maxHeight = vvHeight + 'px';
+      } else {
+        shell.style.top = '';
+        shell.style.height = '';
+        shell.style.maxHeight = '';
       }
     }
+
     window.scrollTo(0, 0);
+    document.documentElement.scrollTop = 0;
+    document.body.scrollTop = 0;
+
     if (kbOpen) {
       const box = $('chatMessages');
       if (box) box.scrollTop = box.scrollHeight;
@@ -966,8 +1000,15 @@
     });
   }
 
+  window.addEventListener('orientationchange', () => {
+    setTimeout(() => {
+      fullChatViewportHeight = window.innerHeight;
+      syncChatViewport();
+    }, 250);
+  });
+
   document.addEventListener('focusout', () => {
-    [50, 200, 400].forEach((ms) => setTimeout(() => {
+    [50, 150, 300, 500].forEach((ms) => setTimeout(() => {
       if (currentTab === 'chat') syncChatViewport();
       else if (document.documentElement.scrollHeight <= window.innerHeight + 40) window.scrollTo(0, 0);
     }, ms));
@@ -2188,12 +2229,18 @@
 
   const TABS = { day: ['dayView', 'tabDay'], week: ['weekView', 'tabWeek'], events: ['eventsView', 'tabEvents'], diary: ['diaryView', 'tabDiary'], chat: ['chatView', 'tabChat'] };
   function switchTab(tab) {
-    window.scrollTo(0, 0);
     currentTab = tab;
     const inChat = tab === 'chat';
+    if (inChat) {
+      window.scrollTo(0, 0);
+      document.documentElement.scrollTop = 0;
+      document.body.scrollTop = 0;
+      fullChatViewportHeight = Math.max(window.innerHeight, window.visualViewport ? window.visualViewport.height : window.innerHeight);
+    }
     document.documentElement.classList.toggle('in-chat', inChat);
     document.body.classList.toggle('in-chat', inChat);
     document.querySelector('.app-shell')?.classList.toggle('is-chat', inChat);
+    if (!inChat) window.scrollTo(0, 0);
     syncChatViewport();
     Object.entries(TABS).forEach(([k, [vId, tId]]) => {
       $(vId).style.display = k === tab ? 'block' : 'none';
