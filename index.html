@@ -293,7 +293,7 @@
     .type-pill { background: var(--bg); border: 1px solid var(--border); color: var(--text-muted); padding: 9px 4px; border-radius: 10px; font-size: 0.8rem; font-weight: 600; text-align: center; cursor: pointer; }
     .type-pill.active { border-color: var(--cycling); background: var(--cycling-bg); color: var(--text); }
     .form-group input, .form-group textarea, .form-group select { width: 100%; max-width: 100%; min-width: 0; background: var(--bg); border: 1px solid var(--border); color: var(--text); border-radius: 10px; padding: 10px 12px; font-family: inherit; font-size: 0.9rem; }
-    .form-group input[type="date"], .form-group input[type="month"], .form-group input[type="time"] { display: block; width: 100%; min-width: 0; max-width: 100%; }
+    input[type="date"], input[type="month"], input[type="time"] { -webkit-appearance: none; appearance: none; min-width: 0; max-width: 100%; overflow: hidden; text-align: left; } .form-group input[type="date"], .form-group input[type="month"], .form-group input[type="time"], #trTestsPane input { display: block; width: 100%; min-height: 42px; }
     .form-group textarea { min-height: 70px; resize: vertical; }
     .modal-actions { display: flex; gap: 10px; margin-top: 14px; }
     .modal-actions button { flex: 1; padding: 12px; border-radius: 12px; font-weight: 700; cursor: pointer; }
