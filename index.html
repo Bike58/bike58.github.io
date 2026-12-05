@@ -16,6 +16,7 @@
       --bg: #0f172a; --surface: #1e293b; --surface-light: #273549; --surface-soft: rgba(15, 23, 42, 0.55);
       --text: #f8fafc; --text-muted: #94a3b8; --border: #334155; --nav-bg: rgba(15, 23, 42, 0.94);
       --cycling: #06b6d4; --cycling-bg: rgba(6, 182, 212, 0.15);
+      --track: #818cf8; --track-bg: rgba(129, 140, 248, 0.18);
       --ofp: #f59e0b; --ofp-bg: rgba(245, 158, 11, 0.15);
       --rest: #64748b; --rest-bg: rgba(100, 116, 139, 0.18);
       --senior: #a855f7; --senior-bg: rgba(168, 85, 247, 0.16);
@@ -27,6 +28,7 @@
       --bg: #f1f5f9; --surface: #ffffff; --surface-light: #e2e8f0; --surface-soft: #f8fafc;
       --text: #0f172a; --text-muted: #475569; --border: #cbd5e1; --nav-bg: rgba(255, 255, 255, 0.94);
       --rest-bg: rgba(100, 116, 139, 0.14); --success-text: #065f46;
+      --track: #4f46e5; --track-bg: rgba(79, 70, 229, 0.12);
     }
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
     html, body {
@@ -97,6 +99,7 @@
     .day-date { font-size: 0.6rem; color: var(--text-muted); }
     .day-dot { width: 8px; height: 8px; border-radius: 50%; margin-top: 1px; }
     .dot-cycling { background: var(--cycling); box-shadow: 0 0 6px var(--cycling); }
+    .dot-track { background: var(--track); box-shadow: 0 0 6px var(--track); }
     .dot-ofp { background: var(--ofp); box-shadow: 0 0 6px var(--ofp); }
     .dot-rest { background: var(--rest); opacity: 0.5; }
     .day-short { font-size: 0.59rem; color: var(--text-muted); }
@@ -111,6 +114,7 @@
     .badge-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 10px; }
     .badge { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 0.76rem; font-weight: 700; }
     .badge-cycling { background: var(--cycling-bg); color: var(--cycling); }
+    .badge-track { background: var(--track-bg); color: var(--track); }
     .badge-ofp { background: var(--ofp-bg); color: var(--ofp); }
     .badge-rest { background: var(--rest-bg); color: var(--text-muted); }
     .badge-senior { background: var(--senior-bg); color: var(--senior); }
@@ -548,9 +552,10 @@
     <form id="editForm">
       <div class="form-group">
         <label>Тип тренировки</label>
-        <div class="type-row" id="typeSelector">
+        <div class="type-row" id="typeSelector" style="grid-template-columns: repeat(2, 1fr);">
           <div class="type-pill" data-type="ofp">ОФП</div>
           <div class="type-pill" data-type="cycling">Велоспорт</div>
+          <div class="type-pill" data-type="track">Велотрек</div>
           <div class="type-pill" data-type="rest">Отдых</div>
         </div>
       </div>
@@ -1634,6 +1639,7 @@
 
   const TYPE_META = {
     cycling: { label: 'Велоспорт • Тренировка есть', short: 'Вело', dot: 'dot-cycling', badge: 'badge-cycling' },
+    track: { label: 'Велотрек • Тренировка есть', short: 'Трек', dot: 'dot-track', badge: 'badge-track' },
     ofp: { label: 'ОФП • Тренировка есть', short: 'ОФП', dot: 'dot-ofp', badge: 'badge-ofp' },
     rest: { label: 'Тренировки нет • Отдых', short: 'Отдых', dot: 'dot-rest', badge: 'badge-rest' }
   };
@@ -1797,14 +1803,14 @@
       ${day.desc ? `<div class="desc-box">${esc(day.desc)}</div>` : ''}
     `);
 
-    if (day.type !== 'rest') {
+    if (day.type === 'track') {
       const index = selectedDayIndex;
       const base = day.trackDiagram ? JSON.stringify(normalizeTrack(day.trackDiagram)) : null;
       mountTrackCard(card, day.trackDiagram, {
         trainer: isTrainerActive(),
         date: dateInfo.iso,
         save: async (track) => {
-          if (!isTrainerActive() || schedule[index].type === 'rest') throw new Error('Редактирование недоступно');
+          if (!isTrainerActive() || schedule[index].type !== 'track') throw new Error('Редактирование недоступно');
           if (isFirebaseConfigured) {
             if (!db || !fbUser) throw new Error('Войдите как тренер');
             const saved = await runTransaction(ref(db, 'schedule/' + index + '/trackDiagram'), current => {
