@@ -1,4 +1,19 @@
 const surfaces = { wood: 'Дерево', concrete: 'Бетон / цемент', asphalt: 'Асфальт', other: 'Другое' };
+const disciplines = {
+  sprint: { cat: 'Спринтерская', name: 'Спринт', desc: 'Очная дуэль на несколько кругов с финальным рывком на финише; начинается с квалификации на 200 м с хода.' },
+  'team-sprint': { cat: 'Спринтерская', name: 'Командный спринт', desc: 'Командная гонка на скорость, где участники по очереди лидируют и сходят с дистанции после своей смены.' },
+  keirin: { cat: 'Спринтерская', name: 'Кейрин', desc: 'Гонка с разгоном за мотоциклом/дерни, который уходит с полотна перед решающим ускорением участников на финишных кругах.' },
+  tt: { cat: 'Спринтерская', name: 'Гит', desc: 'Гонка на время с места на фиксированную короткую дистанцию (например, 1000 м, 500 м или замеры с хода на тренировках и отдельных стартах).' },
+  tandem: { cat: 'Спринтерская', name: 'Тандемы', desc: 'Спринтерские заезды на двухместных велосипедах (чаще всего в паравелоспорте).' },
+  pursuit: { cat: 'Темповая', name: 'Индивидуальная гонка преследования', desc: 'Гонка на время в одиночку на дистанцию с преследованием соперника, стартующего на противоположной стороне трека.' },
+  'team-pursuit': { cat: 'Темповая', name: 'Командная гонка преследования', desc: 'Командный заезд на время с плотной сменой лидера («вертушкой») по кругу.' },
+  scratch: { cat: 'Темповая', name: 'Скрэтч', desc: 'Массовый заезд на заданную дистанцию, где побеждает тот, кто первым пересечёт финишную черту.' },
+  points: { cat: 'Темповая', name: 'Гонка по очкам', desc: 'Заезд с промежуточными финишами через определённое число кругов и бонусными очками за круг преимущества над пелотоном.' },
+  elimination: { cat: 'Темповая', name: 'Гонка с выбыванием', desc: 'Групповая гонка, в которой через каждые один или два круга выбывает последний участник, пересекший линию.' },
+  madison: { cat: 'Темповая', name: 'Мэдисон', desc: 'Командная гонка на выносливость с передачей эстафеты (толчком или захватом) между партнёрами по команде.' },
+  omnium: { cat: 'Темповая', name: 'Омниум', desc: 'Многоборье из нескольких темповых дисциплин (обычно скрэтч, темповая гонка, гонка с выбыванием и гонка по очкам) в течение одного дня.' },
+  'motor-paced': { cat: 'Темповая', name: 'Гонка за лидером', desc: 'Классическая темповая дисциплина на выносливость, где гонщик работает в аэродинамической тени за лидером.' }
+};
 const brushColors = ['#facc15', '#38bdf8', '#f87171', '#4ade80', '#f8fafc'];
 const tidyNumber = (n, digits) => n.toLocaleString('ru-RU', { minimumFractionDigits: digits, maximumFractionDigits: digits });
 const entries = raw => Object.values(raw ?? {}).filter(Boolean);
@@ -34,6 +49,7 @@ export function normalizeTrack(raw) {
   return {
     length: within(length, 155, 500) ? length : 250,
     surface: Object.hasOwn(surfaces, raw?.surface) ? raw.surface : 'wood',
+    discipline: Object.hasOwn(disciplines, raw?.discipline) ? raw.discipline : '',
     diagram: normalizeDiagram(raw?.diagram)
   };
 }
@@ -54,6 +70,20 @@ function svgNode(name, attrs, value) {
   return node;
 }
 
+function buildDisciplineBox(discId) {
+  const d = disciplines[discId];
+  if (!d) return null;
+  const det = document.createElement('details');
+  det.className = 'track-discipline-info';
+  const sum = document.createElement('summary');
+  const left = document.createElement('span'); left.textContent = `🏁 ${d.name}`;
+  const right = document.createElement('span'); right.className = 'track-discipline-cat'; right.textContent = `${d.cat} ▾`;
+  sum.append(left, right);
+  const p = document.createElement('p'); p.textContent = d.desc;
+  det.append(sum, p);
+  return det;
+}
+
 function formatZonesSummary(diagram, length) {
   const items = [];
   for (const m of diagram.marks) {
@@ -69,7 +99,7 @@ function formatZonesSummary(diagram, length) {
   return items;
 }
 
-function trackView(base, diagram, length, { interactive = false, getSelected = () => null } = {}) {
+function trackView(base, diagram, length, { interactive = false, discipline = '', getSelected = () => null } = {}) {
   base.innerHTML = '<g><path class="track-edge"/><path class="track-lane"/><path class="track-line"/><g class="track-notes"></g></g>';
   base.setAttribute('viewBox', diagram.rotated ? '-20 -36 380 672' : '-36 -20 672 380');
   const layer = base.firstElementChild;
@@ -132,10 +162,11 @@ function trackView(base, diagram, length, { interactive = false, getSelected = (
       const d = splitDistance(mark.at, diagram.start, length), short = tidyNumber(d, d % 1 ? 1 : 0) + ' м';
       addTick(mark.at, 'track-tick', mark.label ? `${short} · ${mark.label}` : short, 'split', index, sel?.kind === 'mark' && sel.index === index);
     });
+    const isPursuit = discipline === 'pursuit' || discipline === 'team-pursuit';
     if (isCombinedSF(diagram)) addTick(diagram.start, 'track-tick-sf', 'Старт / финиш', 'start-finish', undefined, ['start', 'finish', 'start-finish'].includes(sel?.kind));
     else {
-      addTick(diagram.start, 'track-tick-sf', 'Старт', 'start', undefined, sel?.kind === 'start');
-      addTick(diagram.finish, 'track-tick', 'Финиш', 'finish', undefined, sel?.kind === 'finish');
+      addTick(diagram.start, 'track-tick-sf', isPursuit ? 'Старт 1' : 'Старт', 'start', undefined, sel?.kind === 'start');
+      addTick(diagram.finish, 'track-tick', isPursuit ? 'Старт 2' : 'Финиш', 'finish', undefined, sel?.kind === 'finish');
     }
   }
 
@@ -163,14 +194,18 @@ function openTrackDiagram(track, { editing = false, canEdit = false, startFullsc
   dialog.innerHTML = `<header><h2>Схема велотрека</h2>${editSwitchBtn}<button type="button" data-rotate>↻ Повернуть</button><button type="button" data-fullscreen>⛶ Весь экран</button><button type="button" data-close>Закрыть</button></header><div class="track-stage"><div class="track-fs-overlay">${fsEditBtn}<button type="button" data-fs-rotate>↻ Повернуть</button><button type="button" data-fs-exit>⤡ Свернуть</button></div><div class="track-fs-tools"></div></div><div class="track-quick-bar"></div><div class="track-dialog-actions"></div><div class="track-instruments"></div><div role="status" class="track-status"></div>`;
   document.body.append(dialog);
 
-  const stage = dialog.querySelector('.track-stage'), quickBar = dialog.querySelector('.track-quick-bar');
-  const fsTools = dialog.querySelector('.track-fs-tools'), actions = dialog.querySelector('.track-dialog-actions');
-  const instruments = dialog.querySelector('.track-instruments'), status = dialog.querySelector('.track-status');
-  const preview = makeSvg(); stage.prepend(preview);
+  const titleEl = dialog.querySelector('header h2'), stage = dialog.querySelector('.track-stage');
+  const quickBar = dialog.querySelector('.track-quick-bar'), fsTools = dialog.querySelector('.track-fs-tools');
+  const actions = dialog.querySelector('.track-dialog-actions'), instruments = dialog.querySelector('.track-instruments');
+  const status = dialog.querySelector('.track-status'), preview = makeSvg();
+  stage.prepend(preview);
 
-  let length = track.length, surface = track.surface, draft;
+  let length = track.length, surface = track.surface, discipline = track.discipline || '', draft;
   try { if (editing) draft = JSON.parse(localStorage.getItem(draftKey)); } catch {}
-  if (draft && draft.original === JSON.stringify(track)) { length = draft.length; surface = draft.surface; } else draft = null;
+  if (draft && draft.original === JSON.stringify(track)) {
+    length = draft.length; surface = draft.surface;
+    if (Object.hasOwn(disciplines, draft.discipline)) discipline = draft.discipline;
+  } else draft = null;
 
   let diagram = normalizeDiagram(draft?.diagram ?? track.diagram);
   let view, mode = editing ? 'move' : 'view', brushColor = brushColors[0], undo = [], pointer, stroke, dragState = null;
@@ -178,7 +213,7 @@ function openTrackDiagram(track, { editing = false, canEdit = false, startFullsc
 
   const persist = () => {
     if (!editing) return;
-    try { localStorage.setItem(draftKey, JSON.stringify({ original: JSON.stringify(track), length, surface, diagram })); status.textContent = 'Черновик сохранён'; }
+    try { localStorage.setItem(draftKey, JSON.stringify({ original: JSON.stringify(track), length, surface, discipline, diagram })); status.textContent = 'Черновик сохранён'; }
     catch { status.textContent = 'Не удалось сохранить черновик'; }
   };
   const pushUndo = () => { if (undo.length >= 30) undo.shift(); undo.push(structuredClone(diagram)); };
@@ -189,7 +224,7 @@ function openTrackDiagram(track, { editing = false, canEdit = false, startFullsc
     if (!selected) selected = isCombinedSF(diagram) ? { kind: 'start-finish' } : { kind: 'start' };
   };
 
-  let chipsBox, sliderBox, colorBar, fsColorBar, lengthField, surfaceField;
+  let chipsBox, sliderBox, colorBar, fsColorBar, lengthField, surfaceField, discField;
   const setMode = m => {
     mode = m;
     for (const b of quickBar.children) if (b.dataset.mode) b.setAttribute('aria-pressed', String(b.dataset.mode === mode));
@@ -205,11 +240,19 @@ function openTrackDiagram(track, { editing = false, canEdit = false, startFullsc
 
   function refresh() {
     validateSelected();
-    view = trackView(preview, diagram, length, { interactive: editing, getSelected: () => selected });
+    titleEl.textContent = disciplines[discipline] ? disciplines[discipline].name : 'Схема велотрека';
+    view = trackView(preview, diagram, length, { interactive: editing, discipline, getSelected: () => selected });
     if (editing) { renderChips(); renderSliderPanel(); }
     else {
+      instruments.replaceChildren();
+      const box = buildDisciplineBox(discipline);
+      if (box) instruments.append(box);
       const items = formatZonesSummary(diagram, length);
-      instruments.innerHTML = items.length ? `<ul class="track-zone-list" style="margin:4px 0;">${items.map(it => `<li><span class="track-zone-dot" style="background:${it.color};"></span><span>${it.text}</span></li>`).join('')}</ul>` : '';
+      if (items.length) {
+        const ul = document.createElement('ul'); ul.className = 'track-zone-list';
+        items.forEach(it => { const li = document.createElement('li'); li.innerHTML = `<span class="track-zone-dot" style="background:${it.color};"></span>`; const s = document.createElement('span'); s.textContent = it.text; li.append(s); ul.append(li); });
+        instruments.append(ul);
+      }
     }
   }
 
@@ -239,15 +282,46 @@ function openTrackDiagram(track, { editing = false, canEdit = false, startFullsc
     dialog.showModal(); refresh(); return;
   }
 
+  function applyPreset(discId) {
+    pushUndo();
+    diagram.start = 0.125;
+    if (discId === 'pursuit' || discId === 'team-pursuit') {
+      diagram.finish = 0.625; diagram.marks = []; selected = { kind: 'start' };
+    } else if (discId === 'sprint') {
+      diagram.finish = 0.125;
+      const d200 = Math.max(20, length - Math.min(200, length - 20));
+      diagram.marks = [{ type: 'split', at: wrap01(0.125 + d200 / length), label: '200 м до финиша' }];
+      selected = { kind: 'mark', index: 0 };
+    } else if (discId === 'team-sprint') {
+      diagram.finish = 0.125;
+      diagram.marks = [{ type: 'split', at: wrap01(0.125 + 0.5), label: 'Смена' }];
+      selected = { kind: 'mark', index: 0 };
+    } else if (discId === 'keirin') {
+      diagram.finish = 0.125;
+      const marks = [];
+      for (let d = 100; d < length - 10; d += 100) marks.push({ type: 'split', at: wrap01(0.125 + d / length), label: '' });
+      const sp = clamp(100 / length, 0.05, 0.5);
+      marks.push({ type: 'accelerate', at: wrap01(0.125 - sp), span: sp, label: 'Финишный рывок' });
+      diagram.marks = marks; selected = { kind: 'mark', index: marks.length - 1 };
+    } else {
+      diagram.finish = 0.125;
+      const marks = [];
+      for (let d = 100; d < length - 10; d += 100) marks.push({ type: 'split', at: wrap01(0.125 + d / length), label: '' });
+      diagram.marks = marks; selected = { kind: 'start-finish' };
+    }
+    setMode('move'); persist(); refresh();
+  }
+
   function renderChips() {
     chipsBox.replaceChildren();
+    const isPursuit = discipline === 'pursuit' || discipline === 'team-pursuit';
     const addChip = (label, selObj, active) => {
       const b = document.createElement('button'); b.type = 'button'; b.textContent = label; b.setAttribute('aria-pressed', String(active));
       b.onclick = () => { selected = selObj; setMode('move'); view.paint(); renderChips(); renderSliderPanel(); };
       chipsBox.append(b);
     };
     if (isCombinedSF(diagram)) addChip('Старт / финиш', { kind: 'start-finish' }, selected?.kind === 'start-finish');
-    else { addChip('Старт', { kind: 'start' }, selected?.kind === 'start'); addChip('Финиш', { kind: 'finish' }, selected?.kind === 'finish'); }
+    else { addChip(isPursuit ? 'Старт 1' : 'Старт', { kind: 'start' }, selected?.kind === 'start'); addChip(isPursuit ? 'Старт 2' : 'Финиш', { kind: 'finish' }, selected?.kind === 'finish'); }
     diagram.marks.forEach((m, i) => {
       const active = selected?.kind === 'mark' && selected.index === i;
       if (m.type === 'split') { const d = splitDistance(m.at, diagram.start, length); addChip(`${tidyNumber(d, d % 1 ? 1 : 0)} м`, { kind: 'mark', index: i }, active); }
@@ -265,9 +339,10 @@ function openTrackDiagram(track, { editing = false, canEdit = false, startFullsc
 
   function renderSliderPanel() {
     validateSelected(); sliderBox.replaceChildren();
+    const isPursuit = discipline === 'pursuit' || discipline === 'team-pursuit';
     if (selected.kind !== 'mark') {
       const isF = selected.kind === 'finish', cur = isF ? diagram.finish : diagram.start;
-      const title = selected.kind === 'start-finish' ? 'Старт / финиш' : (isF ? 'Финиш' : 'Старт');
+      const title = selected.kind === 'start-finish' ? 'Старт / финиш' : (isF ? (isPursuit ? 'Старт 2' : 'Финиш') : (isPursuit ? 'Старт 1' : 'Старт'));
       sliderBox.innerHTML = `<div class="track-slider-head"><span>📍 ${title}</span></div><div class="track-slider-row"><div class="track-slider-lbl"><span>Позиция на треке</span><b data-ro>${Math.round(cur * length)} м</b></div><div class="track-stepper-row"><button type="button" data-step="-5">−5 м</button><input type="range" min="0" max="1000" step="1" value="${Math.round(cur * 1000)}"><button type="button" data-step="5">+5 м</button></div></div><label class="track-check-row"><input type="checkbox" ${isCombinedSF(diagram) ? 'checked' : ''}><span>Финиш там же, где старт (Старт / финиш)</span></label>`;
       const r = sliderBox.querySelector('input[type="range"]'), ro = sliderBox.querySelector('[data-ro]');
       const applyF = f => {
@@ -281,7 +356,7 @@ function openTrackDiagram(track, { editing = false, canEdit = false, startFullsc
       sliderBox.querySelector('input[type="checkbox"]').onchange = e => {
         pushUndo();
         if (e.target.checked) { diagram.finish = diagram.start; selected = { kind: 'start-finish' }; }
-        else { diagram.finish = wrap01(diagram.start + 0.75); selected = { kind: 'finish' }; }
+        else { diagram.finish = wrap01(diagram.start + (isPursuit ? 0.5 : 0.75)); selected = { kind: 'finish' }; }
         persist(); refresh();
       };
       return;
@@ -341,7 +416,6 @@ function openTrackDiagram(track, { editing = false, canEdit = false, startFullsc
   const btnUndo = document.createElement('button'); btnUndo.type = 'button'; btnUndo.textContent = '↩️'; btnUndo.title = 'Отменить'; btnUndo.onclick = doUndo;
   quickBar.append(btn100, btnUndo);
 
-  // Плавающая панель для полноэкранного режима
   fsTools.classList.add('is-editing');
   for (const [id, icon] of Object.entries(fsIcons)) {
     const b = document.createElement('button'); b.type = 'button'; b.textContent = icon; b.dataset.fsmode = id; b.title = tools[id];
@@ -353,7 +427,7 @@ function openTrackDiagram(track, { editing = false, canEdit = false, startFullsc
   fsTools.append(fsColorBar, fsUndo, fsSave);
 
   actions.innerHTML = '<button type="button" data-toggle aria-pressed="true">🎛 Свернуть ползунки</button><button type="button" data-reset>↺ Сбросить</button><button type="button" data-save>💾 Сохранить</button>';
-  instruments.innerHTML = `<div class="track-colors"><span style="font-size:0.8rem;color:var(--text-muted);">Цвет:</span><span class="track-color-dots" style="display:flex;gap:6px;"></span><button type="button" data-clear class="track-btn-danger" style="margin-left:auto;min-height:32px;padding:3px 10px;font-size:0.78rem;">🧹 Очистить всё</button></div><div class="track-chips"></div><div class="track-slider-box"></div><div class="workout-fields"><label>Круг, м <input type="number" min="155" max="500" step="0.1" required></label><div><button type="button" data-length="250">250 м</button> <button type="button" data-length="333.3">333,3 м</button></div><label>Покрытие <select></select></label></div>`;
+  instruments.innerHTML = `<div class="track-colors"><span style="font-size:0.8rem;color:var(--text-muted);">Цвет:</span><span class="track-color-dots" style="display:flex;gap:6px;"></span><button type="button" data-clear class="track-btn-danger" style="margin-left:auto;min-height:32px;padding:3px 10px;font-size:0.78rem;">🧹 Очистить всё</button></div><div class="track-chips"></div><div class="track-slider-box"></div><div class="workout-fields"><div class="track-disc-row" style="grid-column:1/-1;"><label>Дисциплина <select data-discipline></select></label><button type="button" data-preset title="Расставить линии под дисциплину">✨ Шаблон</button></div><label>Круг, м <input type="number" min="155" max="500" step="0.1" required></label><div><button type="button" data-length="250">250 м</button> <button type="button" data-length="333.3">333,3 м</button></div><label>Покрытие <select data-surface></select></label></div>`;
 
   colorBar = instruments.querySelector('.track-color-dots');
   [colorBar, fsColorBar].forEach(bar => {
@@ -369,8 +443,22 @@ function openTrackDiagram(track, { editing = false, canEdit = false, startFullsc
     pushUndo(); diagram.marks = []; diagram.strokes = []; selected = null; persist(); refresh();
   };
 
+  discField = instruments.querySelector('[data-discipline]');
+  discField.append(new Option('Без дисциплины', ''));
+  const gSprint = document.createElement('optgroup'); gSprint.label = 'Спринтерские дисциплины';
+  const gTemp = document.createElement('optgroup'); gTemp.label = 'Темповые дисциплины';
+  for (const [id, d] of Object.entries(disciplines)) (d.cat === 'Спринтерская' ? gSprint : gTemp).append(new Option(d.name, id));
+  discField.append(gSprint, gTemp);
+  discField.value = discipline;
+  discField.onchange = () => {
+    discipline = discField.value;
+    if (discipline && !diagram.marks.length && !diagram.strokes.length) applyPreset(discipline);
+    else { persist(); refresh(); }
+  };
+  instruments.querySelector('[data-preset]').onclick = () => applyPreset(discipline);
+
   chipsBox = instruments.querySelector('.track-chips'); sliderBox = instruments.querySelector('.track-slider-box');
-  lengthField = instruments.querySelector('input[type=number]'); surfaceField = instruments.querySelector('select');
+  lengthField = instruments.querySelector('input[type=number]'); surfaceField = instruments.querySelector('[data-surface]');
   lengthField.value = length;
   for (const [id, lbl] of Object.entries(surfaces)) surfaceField.append(new Option(lbl, id));
   surfaceField.value = surface;
@@ -385,17 +473,17 @@ function openTrackDiagram(track, { editing = false, canEdit = false, startFullsc
     toggleBtn.textContent = instruments.hidden ? '🎛 Ползунки' : '🎛 Свернуть ползунки';
   };
   actions.querySelector('[data-reset]').onclick = () => {
-    length = track.length; surface = track.surface; diagram = normalizeDiagram(track.diagram); undo = [];
+    length = track.length; surface = track.surface; discipline = track.discipline || ''; diagram = normalizeDiagram(track.diagram); undo = [];
     selected = isCombinedSF(diagram) ? { kind: 'start-finish' } : { kind: 'start' };
     try { localStorage.removeItem(draftKey); } catch {}
-    lengthField.value = length; surfaceField.value = surface; status.textContent = 'Изменения сброшены'; refresh();
+    lengthField.value = length; surfaceField.value = surface; discField.value = discipline; status.textContent = 'Изменения сброшены'; refresh();
   };
   const saveButton = actions.querySelector('[data-save]');
   saveButton.onclick = async () => {
     if (!lengthField.reportValidity()) return;
     saveButton.disabled = true; fsSave.disabled = true;
     try {
-      await save({ ...track, length: lengthField.valueAsNumber, surface, diagram });
+      await save({ ...track, length: lengthField.valueAsNumber, surface, discipline, diagram });
       try { localStorage.removeItem(draftKey); } catch {}
       dialog.close();
     } catch (err) {
@@ -495,9 +583,12 @@ export function mountTrackCard(card, raw, { trainer, date, save }) {
   if (raw) {
     const meta = document.createElement('p'); meta.className = 'track-meta';
     meta.textContent = `${tidyNumber(track.length, track.length % 1 ? 1 : 0)} м · ${surfaces[track.surface]}`;
+    body.insertBefore(meta, actions);
+    const box = buildDisciplineBox(track.discipline);
+    if (box) body.insertBefore(box, actions);
     const ovalBtn = document.createElement('button'); ovalBtn.className = 'track-preview'; ovalBtn.type = 'button'; ovalBtn.setAttribute('aria-label', 'Открыть схему велотрека');
-    body.insertBefore(meta, actions); body.insertBefore(ovalBtn, actions);
-    const svg = makeSvg(); ovalBtn.append(svg); trackView(svg, track.diagram, track.length);
+    body.insertBefore(ovalBtn, actions);
+    const svg = makeSvg(); ovalBtn.append(svg); trackView(svg, track.diagram, track.length, { discipline: track.discipline });
     const summary = formatZonesSummary(track.diagram, track.length);
     if (summary.length) {
       const ul = document.createElement('ul'); ul.className = 'track-zone-list';
