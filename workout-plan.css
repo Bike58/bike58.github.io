@@ -1,0 +1,16 @@
+.workout-session { margin: 14px 0; }
+.workout-tags, .workout-choices { display: flex; flex-wrap: wrap; gap: 8px; }
+.workout-tags span { border: 1px solid var(--border); background: var(--surface-soft); border-radius: 999px; padding: 4px 10px; }
+#workoutPlanFields fieldset { border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin: 10px 0; min-width: 0; }
+#workoutPlanFields legend { font-weight: 700; padding-inline: 5px; }
+.workout-choices label { display: flex; align-items: center; min-height: 36px; border: 1px solid var(--border); border-radius: 8px; padding: 5px; }
+.workout-choices label:has(:checked) { border-color: var(--cycling); }
+.workout-choices input[type=checkbox] { margin: 0 5px; }
+#workoutPlanFields :is(input:not([type=checkbox]), textarea), .standard-filters :is(input, select) { display: block; width: 100%; min-width: 0; padding: 8px; color: var(--text); background: var(--bg); border: 1px solid var(--border); border-radius: 8px; font: inherit; }
+#workoutPlanFields details, .track-guidance details, .track-standards { margin-top: 10px; border-top: 1px solid var(--border); padding-top: 8px; }
+.track-guidance dd { margin: 0 0 9px; white-space: pre-line; }
+.track-guidance dt { font-weight: 700; margin-top: 5px; }
+.standard-filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(130px, 100%), 1fr)); gap: 8px; align-items: end; }
+.standard-result { margin-block: 8px; }
+.standard-result ul { padding-inline-start: 1.2em; }
+#workoutPlanFields[hidden], #workoutPlanFields [hidden] { display: none !important; }

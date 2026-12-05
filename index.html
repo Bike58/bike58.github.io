@@ -9,6 +9,7 @@
   <meta name="apple-mobile-web-app-title" content="Тренировки с тренером Анашин.Д" />
   <title>Тренировки с тренером Анашин.Д</title>
   <link rel="stylesheet" href="/track-diagram.css?v=29" />
+  <link rel="stylesheet" href="/workout-plan.css" />
   <link rel="manifest" href="/manifest.json" />
   <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
   <style>
@@ -553,9 +554,7 @@
       <div class="form-group">
         <label>Тип тренировки</label>
         <div class="type-row" id="typeSelector" style="grid-template-columns: repeat(2, 1fr);">
-          <div class="type-pill" data-type="ofp">ОФП</div>
-          <div class="type-pill" data-type="cycling">Велоспорт</div>
-          <div class="type-pill" data-type="track">Велотрек</div>
+          <div class="type-pill" data-type="active">Тренировка</div>
           <div class="type-pill" data-type="rest">Отдых</div>
         </div>
       </div>
@@ -571,6 +570,7 @@
       <div class="form-group"><label for="fieldTitle">Название</label><input type="text" id="fieldTitle" required /></div>
       <div class="form-group"><label for="fieldDuration">Длительность</label><input type="text" id="fieldDuration" placeholder="Например: 1 ч 15 мин" /></div>
       <div class="form-group"><label for="fieldDesc">План / Заметки</label><textarea id="fieldDesc" placeholder="Упражнения, маршрут..."></textarea></div>
+      <div id="workoutPlanFields"></div>
       <div class="form-group"><label for="fieldGear">Форма и вещи (с новой строки)</label><textarea id="fieldGear" placeholder="Велошлем&#10;Велоформа&#10;Вода"></textarea></div>
       <div class="modal-actions">
         <button type="button" class="btn-cancel" data-close-modal="editModal">Отмена</button>
@@ -836,6 +836,8 @@
 
 <script type="module">
   import { mountTrackCard, normalizeTrack } from './track-diagram.mjs?v=29';
+  import { mountWorkoutPlan, renderWorkoutPlan } from './workout-plan.mjs';
+  import { normalizePlan } from './workout-data.mjs';
   import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js';
   import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js';
   import { getDatabase, ref, onValue, set, push, query, limitToLast, remove, update, onDisconnect, serverTimestamp, runTransaction } from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-database.js';
@@ -1640,6 +1642,7 @@
   const TYPE_META = {
     cycling: { label: 'Велоспорт • Тренировка есть', short: 'Вело', dot: 'dot-cycling', badge: 'badge-cycling' },
     track: { label: 'Велотрек • Тренировка есть', short: 'Трек', dot: 'dot-track', badge: 'badge-track' },
+    run: { label: 'Бег • Тренировка есть', short: 'Бег', dot: 'dot-ofp', badge: 'badge-ofp' },
     ofp: { label: 'ОФП • Тренировка есть', short: 'ОФП', dot: 'dot-ofp', badge: 'badge-ofp' },
     rest: { label: 'Тренировки нет • Отдых', short: 'Отдых', dot: 'dot-rest', badge: 'badge-rest' }
   };
@@ -1803,14 +1806,19 @@
       ${day.desc ? `<div class="desc-box">${esc(day.desc)}</div>` : ''}
     `);
 
-    if (day.type === 'track') {
+    const plan = normalizePlan(day.plan ?? (day.type === 'track' ? { activities: ['track'] } : null));
+    const hasTrack = day.type !== 'rest' && plan.activities.includes('track');
+    if (hasTrack) {
       const index = selectedDayIndex;
       const base = day.trackDiagram ? JSON.stringify(normalizeTrack(day.trackDiagram)) : null;
       mountTrackCard(card, day.trackDiagram, {
         trainer: isTrainerActive(),
         date: dateInfo.iso,
         save: async (track) => {
-          if (!isTrainerActive() || schedule[index].type !== 'track') throw new Error('Редактирование недоступно');
+          const currentDay = schedule[index];
+          const canEditTrack = currentDay.type !== 'rest' &&
+            normalizePlan(currentDay.plan ?? (currentDay.type === 'track' ? { activities: ['track'] } : null)).activities.includes('track');
+          if (!isTrainerActive() || !canEditTrack) throw new Error('Редактирование недоступно');
           const nextTrack = track || null;
           if (isFirebaseConfigured) {
             if (!db || !fbUser) throw new Error('Войдите как тренер');
@@ -1828,7 +1836,9 @@
       });
     }
 
-    if (day.type === 'cycling') {
+    if (day.type !== 'rest') renderWorkoutPlan(card, plan, day.trackDiagram?.surface);
+
+    if (day.type === 'cycling' || (day.type !== 'rest' && plan.activities.includes('road'))) {
       const mode = weatherFilter === 'auto'
         ? (!dayWeather ? 'cool' : (wmoInfo(dayWeather.code).rain || dayWeather.precip >= 45 ? 'rain' : (dayWeather.tMax >= 18 ? 'hot' : 'cool')))
         : weatherFilter;
@@ -2458,8 +2468,9 @@
   };
 
   let editSelectedType = 'ofp', editSelectedGroup = 'all';
+  const workoutPlanForm = mountWorkoutPlan($('workoutPlanFields'));
   const typePills = document.querySelectorAll('#typeSelector .type-pill'), groupPills = document.querySelectorAll('#groupSelector .type-pill');
-  const setEditType = (v) => { editSelectedType = v; typePills.forEach(p => p.classList.toggle('active', p.dataset.type === v)); };
+  const setEditType = (v) => { editSelectedType = v; workoutPlanForm.setRest(v === 'rest'); typePills.forEach(p => p.classList.toggle('active', p.dataset.type === v)); };
   const setEditGroup = (v) => { editSelectedGroup = v; groupPills.forEach(p => p.classList.toggle('active', p.dataset.group === v)); };
   typePills.forEach(p => { p.onclick = () => setEditType(p.dataset.type); });
   groupPills.forEach(p => { p.onclick = () => setEditGroup(p.dataset.group); });
@@ -2468,7 +2479,8 @@
     if (!isTrainerActive()) return;
     const d = schedule[selectedDayIndex];
     $('modalTitle').textContent = `Редактировать: ${d.dayFull}`;
-    setEditType(d.type); setEditGroup(d.group || 'all');
+    workoutPlanForm.load(d.plan, d.type);
+    setEditType(d.type === 'rest' ? 'rest' : 'active'); setEditGroup(d.group || 'all');
     $('fieldStartTime').value = d.startTime || ''; $('fieldTitle').value = d.title;
     $('fieldDuration').value = d.duration; $('fieldDesc').value = d.desc;
     $('fieldGear').value = (d.gear || []).join('\n');
@@ -2478,8 +2490,16 @@
   $('editForm').onsubmit = async (e) => {
     e.preventDefault(); if (!isTrainerActive()) return;
     const index = selectedDayIndex, day = schedule[index];
+    const plan = workoutPlanForm.read();
+    const kinds = plan?.activities ?? [];
+    const type = editSelectedType === 'rest' ? 'rest'
+      : kinds.includes('track') ? 'track'
+      : kinds.includes('road') ? 'cycling'
+      : kinds.includes('run') && !kinds.includes('gym') ? 'run'
+      : kinds.length || day.plan || day.type === 'rest' ? 'ofp' : day.type;
     const fields = {
-      dayShort: day.dayShort, dayFull: day.dayFull, type: editSelectedType, group: editSelectedGroup,
+      plan,
+      dayShort: day.dayShort, dayFull: day.dayFull, type, group: editSelectedGroup,
       startTime: editSelectedType === 'rest' ? '' : $('fieldStartTime').value,
       title: $('fieldTitle').value.trim() || 'Тренировка', duration: $('fieldDuration').value.trim(),
       desc: $('fieldDesc').value.trim(), gear: $('fieldGear').value.split('\n').map(s => s.trim()).filter(Boolean)
