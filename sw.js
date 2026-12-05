@@ -1,9 +1,9 @@
-const CACHE_NAME = 'workouts-pwa-v25';
+const CACHE_NAME = 'workouts-pwa-v27';
 const ASSETS = [
   '/',
   '/index.html',
-  '/track-diagram.css',
-  '/track-diagram.mjs',
+  '/track-diagram.css?v=27',
+  '/track-diagram.mjs?v=27',
   '/manifest.json',
   '/icon-192.png',
   '/icon-512.png'

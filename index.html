@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Тренировки с тренером Анашин.Д" />
   <title>Тренировки с тренером Анашин.Д</title>
-  <link rel="stylesheet" href="/track-diagram.css" />
+  <link rel="stylesheet" href="/track-diagram.css?v=27" />
   <link rel="manifest" href="/manifest.json" />
   <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
   <style>
@@ -835,7 +835,7 @@
 </div>
 
 <script type="module">
-  import { mountTrackCard, normalizeTrack } from './track-diagram.mjs';
+  import { mountTrackCard, normalizeTrack } from './track-diagram.mjs?v=27';
   import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js';
   import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js';
   import { getDatabase, ref, onValue, set, push, query, limitToLast, remove, update, onDisconnect, serverTimestamp, runTransaction } from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-database.js';
@@ -1811,15 +1811,17 @@
         date: dateInfo.iso,
         save: async (track) => {
           if (!isTrainerActive() || schedule[index].type !== 'track') throw new Error('Редактирование недоступно');
+          const nextTrack = track || null;
           if (isFirebaseConfigured) {
             if (!db || !fbUser) throw new Error('Войдите как тренер');
             const saved = await runTransaction(ref(db, 'schedule/' + index + '/trackDiagram'), current => {
               const previous = current ? JSON.stringify(normalizeTrack(current)) : null;
-              return isTrainerActive() && previous === base ? track : undefined;
+              return isTrainerActive() && previous === base ? nextTrack : undefined;
             }, { applyLocally: false });
             if (!saved.committed) throw new Error('Схема изменилась. Откройте редактор заново.');
           }
-          schedule[index] = { ...schedule[index], trackDiagram: track };
+          if (nextTrack) schedule[index] = { ...schedule[index], trackDiagram: nextTrack };
+          else delete schedule[index].trackDiagram;
           writeLS(KEYS.sched, schedule);
           render();
         }
