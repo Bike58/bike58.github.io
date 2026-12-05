@@ -1819,7 +1819,7 @@
       card.appendChild(wg);
     }
 
-    if (day.type !== 'rest') {
+    if (day.type !== 'rest' && !isTrainerActive()) {
       const dayRsvps = Object.values(rsvpMap[dateInfo.iso] || {});
       const yesCnt = dayRsvps.filter(r => r.status === 'yes').length;
       const noCnt = dayRsvps.filter(r => r.status === 'no').length;
