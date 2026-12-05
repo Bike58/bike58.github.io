@@ -1,0 +1,34 @@
+.track-card-actions, .track-tools, .track-dialog header, .track-dialog-actions {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+}
+.workout-fields, .track-card {
+  border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin: 10px 0; min-width: 0;
+}
+.workout-fields label:not(.workout-choices label), .track-instruments > label { display: grid; gap: 4px; margin: 6px 0; }
+.track-meta { margin: 4px 0 8px; color: var(--text-muted); }
+.track-preview { width: 100%; display: block; border: 1px solid var(--border); border-radius: 10px; background: #e5eef7; cursor: pointer; margin-bottom: 8px; }
+.track-preview svg { display: block; width: 100%; height: min(230px, 53vw); }
+.track-edge, .track-lane, .track-line { fill: none; }
+.track-edge { stroke: #28415c; stroke-width: 56; }
+.track-lane { stroke: #c1d9ee; stroke-width: 50; }
+.track-line { stroke: #637f9a; stroke-width: 1.5; stroke-dasharray: 6 6; }
+.track-stroke { fill: none; stroke: #9c1459; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+.track-label { font: 700 14px system-ui; fill: #0b1c2f; paint-order: stroke; stroke: #edf5fd; stroke-width: 3px; }
+.track-card-actions button, .track-dialog button, .workout-fields button {
+  min-height: 42px; padding: 7px 12px; font: inherit; color: var(--text); background: var(--surface-light); border: 1px solid var(--border); border-radius: 8px; cursor: pointer;
+}
+.track-card-actions [data-open], .track-dialog [data-save], .track-tools [aria-pressed=true] {
+  background: var(--cycling); color: #071725; border-color: transparent; font-weight: 700;
+}
+.track-dialog { position: fixed; inset: 0; width: 100%; height: 100dvh; max-width: none; max-height: none; border: 0; background: var(--bg); color: var(--text); padding: max(10px, env(safe-area-inset-top)) 12px max(10px, env(safe-area-inset-bottom)); }
+.track-dialog[open] { display: flex; flex-direction: column; gap: 8px; }
+.track-dialog h2 { font-size: 1.05rem; margin-right: auto; }
+.track-stage { display: grid; place-items: center; flex: 1; min-height: 140px; background: #e5eef7; border-radius: 12px; overflow: hidden; }
+.track-stage svg { width: 100%; height: 100%; max-height: 74dvh; touch-action: none; }
+.track-instruments { overflow: auto; max-height: 37dvh; }
+.track-instruments .workout-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(130px, 100%), 1fr)); gap: 8px; align-items: end; }
+.track-status { min-height: 1.3em; font-size: 0.86rem; }
+.workout-fields select, .track-dialog input, .track-dialog select { width: 100%; min-width: 0; padding: 8px; color: var(--text); background: var(--bg); border: 1px solid var(--border); border-radius: 8px; font: inherit; }
+
+
+.track-dialog [hidden] { display: none !important; }

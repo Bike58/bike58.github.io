@@ -8,6 +8,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Тренировки с тренером Анашин.Д" />
   <title>Тренировки с тренером Анашин.Д</title>
+  <link rel="stylesheet" href="/track-diagram.css" />
   <link rel="manifest" href="/manifest.json" />
   <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
   <style>
@@ -829,9 +830,10 @@
 </div>
 
 <script type="module">
+  import { mountTrackCard, normalizeTrack } from './track-diagram.mjs';
   import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js';
   import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js';
-  import { getDatabase, ref, onValue, set, push, query, limitToLast, remove, update, onDisconnect, serverTimestamp } from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-database.js';
+  import { getDatabase, ref, onValue, set, push, query, limitToLast, remove, update, onDisconnect, serverTimestamp, runTransaction } from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-database.js';
 
   const firebaseConfig = {
     apiKey: "AIzaSyCzCkUJoBm_fJOQ0dTMRGQYHGVIV06hGY4",
@@ -1795,6 +1797,29 @@
       ${day.desc ? `<div class="desc-box">${esc(day.desc)}</div>` : ''}
     `);
 
+    if (day.type !== 'rest') {
+      const index = selectedDayIndex;
+      const base = day.trackDiagram ? JSON.stringify(normalizeTrack(day.trackDiagram)) : null;
+      mountTrackCard(card, day.trackDiagram, {
+        trainer: isTrainerActive(),
+        date: dateInfo.iso,
+        save: async (track) => {
+          if (!isTrainerActive() || schedule[index].type === 'rest') throw new Error('Редактирование недоступно');
+          if (isFirebaseConfigured) {
+            if (!db || !fbUser) throw new Error('Войдите как тренер');
+            const saved = await runTransaction(ref(db, 'schedule/' + index + '/trackDiagram'), current => {
+              const previous = current ? JSON.stringify(normalizeTrack(current)) : null;
+              return isTrainerActive() && previous === base ? track : undefined;
+            }, { applyLocally: false });
+            if (!saved.committed) throw new Error('Схема изменилась. Откройте редактор заново.');
+          }
+          schedule[index] = { ...schedule[index], trackDiagram: track };
+          writeLS(KEYS.sched, schedule);
+          render();
+        }
+      });
+    }
+
     if (day.type === 'cycling') {
       const mode = weatherFilter === 'auto'
         ? (!dayWeather ? 'cool' : (wmoInfo(dayWeather.code).rain || dayWeather.precip >= 45 ? 'rain' : (dayWeather.tMax >= 18 ? 'hot' : 'cool')))
@@ -2444,17 +2469,26 @@
 
   $('editForm').onsubmit = async (e) => {
     e.preventDefault(); if (!isTrainerActive()) return;
-    schedule = schedule.map((d, i) => i !== selectedDayIndex ? d : {
-      dayShort: d.dayShort, dayFull: d.dayFull, type: editSelectedType, group: editSelectedGroup,
+    const index = selectedDayIndex, day = schedule[index];
+    const fields = {
+      dayShort: day.dayShort, dayFull: day.dayFull, type: editSelectedType, group: editSelectedGroup,
       startTime: editSelectedType === 'rest' ? '' : $('fieldStartTime').value,
       title: $('fieldTitle').value.trim() || 'Тренировка', duration: $('fieldDuration').value.trim(),
       desc: $('fieldDesc').value.trim(), gear: $('fieldGear').value.split('\n').map(s => s.trim()).filter(Boolean)
-    });
-    writeLS(KEYS.sched, schedule);
-    if (isFirebaseConfigured && db && fbUser) {
-      try { await set(ref(db, 'schedule'), schedule); }
-      catch (err) { return alert('Ошибка сохранения (' + (err.code || 'проверьте Rules') + ').'); }
+    };
+    if (isFirebaseConfigured) {
+      if (!db || !fbUser) return alert('Войдите как тренер.');
+      try {
+        if (dbEmpty) {
+          await set(ref(db, 'schedule'), schedule.map((entry, pos) => pos === index ? { ...entry, ...fields } : entry));
+          dbEmpty = false;
+        } else {
+          await update(ref(db, 'schedule/' + index), fields);
+        }
+      } catch (err) { return alert('Ошибка сохранения (' + (err.code || 'проверьте Rules') + ').'); }
     }
+    schedule[index] = { ...schedule[index], ...fields };
+    writeLS(KEYS.sched, schedule);
     $('editModal').classList.remove('open'); render();
   };
 
