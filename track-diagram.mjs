@@ -11,8 +11,7 @@ const isCombinedSF = d => fracDist(d.start, d.finish) < 0.004;
 function normalizeDiagram(raw) {
   const angle = (n, fb) => within(n, 0, 1) ? wrap01(n) : fb;
   const validPt = p => within(p?.x, 0, 600) && within(p?.y, 0, 340);
-  const start = angle(raw?.start, 0.12);
-  const finish = angle(raw?.finish, start);
+  const start = angle(raw?.start, 0.12), finish = angle(raw?.finish, start);
   return {
     start, finish, rotated: Boolean(raw?.rotated),
     marks: entries(raw?.marks).filter(m => ['split', 'accelerate', 'ease'].includes(m.type) && within(m.at, 0, 1))
@@ -45,6 +44,7 @@ const oval = 'M 180,266 H 420 A 96,96 0 0 0 420,74 H 180 A 96,96 0 0 0 180,266 Z
 const NS = 'http://www.w3.org/2000/svg';
 const colors = { start: '#4ade80', finish: '#f87171', split: '#f8fafc', accelerate: '#4ade80', ease: '#f59e0b' };
 const tools = { move: '✋ Двигать', draw: '✏️ Рисовать', accelerate: '+ Разгон', ease: '+ Сброс', split: '+ Отсечка' };
+const fsIcons = { move: '✋', draw: '✏️', accelerate: '🟢', ease: '🟠', split: '📏' };
 const zoneNames = { accelerate: 'Разгон', ease: 'Сброс темпа', split: 'Отсечка' };
 
 function svgNode(name, attrs, value) {
@@ -58,9 +58,9 @@ function formatZonesSummary(diagram, length) {
   const items = [];
   for (const m of diagram.marks) {
     if (m.type === 'accelerate' || m.type === 'ease') {
-      const fromM = Math.round(splitDistance(m.at, diagram.start, length));
-      const toM = Math.round((fromM + Math.max(1, Math.round((m.span || 0.15) * length))) % length || length);
-      items.push({ color: colors[m.type], text: `${zoneNames[m.type]} · ${fromM}–${toM} м${m.label ? ` · ${m.label}` : ''}` });
+      const f = Math.round(splitDistance(m.at, diagram.start, length));
+      const t = Math.round((f + Math.max(1, Math.round((m.span || 0.15) * length))) % length || length);
+      items.push({ color: colors[m.type], text: `${zoneNames[m.type]} · ${f}–${t} м${m.label ? ` · ${m.label}` : ''}` });
     } else if (m.type === 'split' && m.label) {
       const d = splitDistance(m.at, diagram.start, length);
       items.push({ color: '#38bdf8', text: `${tidyNumber(d, d % 1 ? 1 : 0)} м · ${m.label}` });
@@ -105,12 +105,7 @@ function trackView(base, diagram, length, { interactive = false, getSelected = (
     notes.append(line);
     if (isSel) notes.append(svgNode('circle', { cx: p.x, cy: p.y, r: 7, fill: '#38bdf8', stroke: '#0c1829', 'stroke-width': 2 }));
     addLabel(p, nx, ny, titleText);
-    if (interactive) {
-      notes.append(svgNode('circle', {
-        cx: p.x, cy: p.y, r: 24, fill: 'transparent', style: 'cursor:grab;',
-        'data-role': role, ...(index !== undefined ? { 'data-index': String(index) } : {})
-      }));
-    }
+    if (interactive) notes.append(svgNode('circle', { cx: p.x, cy: p.y, r: 24, fill: 'transparent', style: 'cursor:grab;', 'data-role': role, ...(index !== undefined ? { 'data-index': String(index) } : {}) }));
   }
 
   function paint() {
@@ -118,12 +113,11 @@ function trackView(base, diagram, length, { interactive = false, getSelected = (
     const sel = getSelected();
     for (const s of diagram.strokes) {
       const pts = s.points.length === 1 ? [s.points[0], s.points[0]] : s.points;
-      notes.append(svgNode('polyline', { points: pts.map(p => p.x + ',' + p.y).join(' '), class: 'track-stroke', stroke: s.color || '#facc15' }));
+      notes.append(svgNode('polyline', { points: pts.map(p => `${p.x},${p.y}`).join(' '), class: 'track-stroke', stroke: s.color || '#facc15' }));
     }
     diagram.marks.forEach((mark, index) => {
       if (mark.type !== 'accelerate' && mark.type !== 'ease') return;
-      const isSel = sel?.kind === 'mark' && sel.index === index;
-      const span = clamp(mark.span || 0.15, 0.01, 0.98);
+      const isSel = sel?.kind === 'mark' && sel.index === index, span = clamp(mark.span || 0.15, 0.01, 0.98);
       const ptsAttr = Array.from({ length: 45 }, (_, i) => atPoint(mark.at + span * i / 44)).map(p => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
       if (isSel) notes.append(svgNode('polyline', { points: ptsAttr, fill: 'none', stroke: '#ffffff', 'stroke-width': 18, 'stroke-opacity': 0.28, 'stroke-linecap': 'round' }));
       notes.append(svgNode('polyline', { points: ptsAttr, fill: 'none', stroke: colors[mark.type], 'stroke-width': 11, 'stroke-opacity': 0.85, 'stroke-linecap': 'round' }));
@@ -135,13 +129,11 @@ function trackView(base, diagram, length, { interactive = false, getSelected = (
     });
     diagram.marks.forEach((mark, index) => {
       if (mark.type !== 'split') return;
-      const d = splitDistance(mark.at, diagram.start, length);
-      const short = tidyNumber(d, d % 1 ? 1 : 0) + ' м';
+      const d = splitDistance(mark.at, diagram.start, length), short = tidyNumber(d, d % 1 ? 1 : 0) + ' м';
       addTick(mark.at, 'track-tick', mark.label ? `${short} · ${mark.label}` : short, 'split', index, sel?.kind === 'mark' && sel.index === index);
     });
-    if (isCombinedSF(diagram)) {
-      addTick(diagram.start, 'track-tick-sf', 'Старт / финиш', 'start-finish', undefined, ['start', 'finish', 'start-finish'].includes(sel?.kind));
-    } else {
+    if (isCombinedSF(diagram)) addTick(diagram.start, 'track-tick-sf', 'Старт / финиш', 'start-finish', undefined, ['start', 'finish', 'start-finish'].includes(sel?.kind));
+    else {
       addTick(diagram.start, 'track-tick-sf', 'Старт', 'start', undefined, sel?.kind === 'start');
       addTick(diagram.finish, 'track-tick', 'Финиш', 'finish', undefined, sel?.kind === 'finish');
     }
@@ -162,17 +154,19 @@ function trackView(base, diagram, length, { interactive = false, getSelected = (
 
 const makeSvg = () => svgNode('svg', { role: 'img', 'aria-label': 'Схема велотрека' });
 
-function openTrackDiagram(track, { editing = false, draftKey, save } = {}) {
+function openTrackDiagram(track, { editing = false, canEdit = false, startFullscreen = false, draftKey, save } = {}) {
   const previous = document.activeElement;
   const dialog = document.createElement('dialog');
   dialog.className = 'track-dialog';
-  dialog.innerHTML = `<header><h2>Схема велотрека</h2><button type="button" data-rotate>↻ Повернуть</button><button type="button" data-fullscreen>⛶ Весь экран</button><button type="button" data-close>Закрыть</button></header><div class="track-stage"><div class="track-fs-overlay"><button type="button" data-fs-rotate>↻ Повернуть</button><button type="button" data-fs-exit>⤡ Свернуть</button></div></div><div class="track-quick-bar"></div><div class="track-dialog-actions"></div><div class="track-instruments"></div><div role="status" class="track-status"></div>`;
+  const editSwitchBtn = (!editing && canEdit) ? '<button type="button" data-edit-switch>✏️ Рисовать</button>' : '';
+  const fsEditBtn = (!editing && canEdit) ? '<button type="button" data-fs-edit>✏️ Рисовать</button>' : '';
+  dialog.innerHTML = `<header><h2>Схема велотрека</h2>${editSwitchBtn}<button type="button" data-rotate>↻ Повернуть</button><button type="button" data-fullscreen>⛶ Весь экран</button><button type="button" data-close>Закрыть</button></header><div class="track-stage"><div class="track-fs-overlay">${fsEditBtn}<button type="button" data-fs-rotate>↻ Повернуть</button><button type="button" data-fs-exit>⤡ Свернуть</button></div><div class="track-fs-tools"></div></div><div class="track-quick-bar"></div><div class="track-dialog-actions"></div><div class="track-instruments"></div><div role="status" class="track-status"></div>`;
   document.body.append(dialog);
 
   const stage = dialog.querySelector('.track-stage'), quickBar = dialog.querySelector('.track-quick-bar');
-  const actions = dialog.querySelector('.track-dialog-actions'), instruments = dialog.querySelector('.track-instruments');
-  const status = dialog.querySelector('.track-status'), preview = makeSvg();
-  stage.prepend(preview);
+  const fsTools = dialog.querySelector('.track-fs-tools'), actions = dialog.querySelector('.track-dialog-actions');
+  const instruments = dialog.querySelector('.track-instruments'), status = dialog.querySelector('.track-status');
+  const preview = makeSvg(); stage.prepend(preview);
 
   let length = track.length, surface = track.surface, draft;
   try { if (editing) draft = JSON.parse(localStorage.getItem(draftKey)); } catch {}
@@ -195,10 +189,18 @@ function openTrackDiagram(track, { editing = false, draftKey, save } = {}) {
     if (!selected) selected = isCombinedSF(diagram) ? { kind: 'start-finish' } : { kind: 'start' };
   };
 
-  let chipsBox, sliderBox, colorBar, lengthField, surfaceField;
+  let chipsBox, sliderBox, colorBar, fsColorBar, lengthField, surfaceField;
   const setMode = m => {
     mode = m;
     for (const b of quickBar.children) if (b.dataset.mode) b.setAttribute('aria-pressed', String(b.dataset.mode === mode));
+    for (const b of fsTools.children) if (b.dataset.fsmode) b.setAttribute('aria-pressed', String(b.dataset.fsmode === mode));
+  };
+  const setBrushColor = c => {
+    brushColor = c; setMode('draw');
+    [colorBar, fsColorBar].forEach(bar => {
+      if (!bar) return;
+      for (const b of bar.children) b.setAttribute('aria-pressed', String(b.dataset.color === c));
+    });
   };
 
   function refresh() {
@@ -225,15 +227,22 @@ function openTrackDiagram(track, { editing = false, draftKey, save } = {}) {
   dialog.querySelector('[data-fs-exit]').onclick = toggleFs;
 
   if (!editing) {
+    const switchToEdit = () => {
+      const wasFs = dialog.classList.contains('is-fullscreen');
+      dialog.close();
+      openTrackDiagram(track, { editing: true, canEdit: true, startFullscreen: wasFs, draftKey, save });
+    };
+    dialog.querySelector('[data-edit-switch]')?.addEventListener('click', switchToEdit);
+    dialog.querySelector('[data-fs-edit]')?.addEventListener('click', switchToEdit);
     quickBar.hidden = true; actions.hidden = true;
+    if (startFullscreen) toggleFs();
     dialog.showModal(); refresh(); return;
   }
 
   function renderChips() {
     chipsBox.replaceChildren();
     const addChip = (label, selObj, active) => {
-      const b = document.createElement('button');
-      b.type = 'button'; b.textContent = label; b.setAttribute('aria-pressed', String(active));
+      const b = document.createElement('button'); b.type = 'button'; b.textContent = label; b.setAttribute('aria-pressed', String(active));
       b.onclick = () => { selected = selObj; setMode('move'); view.paint(); renderChips(); renderSliderPanel(); };
       chipsBox.append(b);
     };
@@ -319,8 +328,7 @@ function openTrackDiagram(track, { editing = false, draftKey, save } = {}) {
     const b = document.createElement('button'); b.type = 'button'; b.textContent = text; b.dataset.mode = id; b.setAttribute('aria-pressed', String(mode === id));
     b.onclick = () => setMode(id); quickBar.append(b);
   }
-  const btn100 = document.createElement('button'); btn100.type = 'button'; btn100.textContent = '📏 По 100 м';
-  btn100.onclick = () => {
+  const add100 = () => {
     pushUndo();
     for (let d = 100; d < length - 10; d += 100) {
       const at = wrap01(diagram.start + d / length);
@@ -328,20 +336,34 @@ function openTrackDiagram(track, { editing = false, draftKey, save } = {}) {
     }
     setMode('move'); persist(); refresh();
   };
-  const btnUndo = document.createElement('button'); btnUndo.type = 'button'; btnUndo.textContent = '↩️'; btnUndo.title = 'Отменить';
-  btnUndo.onclick = () => { if (!undo.length) return; diagram = undo.pop(); refresh(); persist(); };
+  const doUndo = () => { if (!undo.length) return; diagram = undo.pop(); refresh(); persist(); };
+  const btn100 = document.createElement('button'); btn100.type = 'button'; btn100.textContent = '📏 По 100 м'; btn100.onclick = add100;
+  const btnUndo = document.createElement('button'); btnUndo.type = 'button'; btnUndo.textContent = '↩️'; btnUndo.title = 'Отменить'; btnUndo.onclick = doUndo;
   quickBar.append(btn100, btnUndo);
+
+  // Плавающая панель для полноэкранного режима
+  fsTools.classList.add('is-editing');
+  for (const [id, icon] of Object.entries(fsIcons)) {
+    const b = document.createElement('button'); b.type = 'button'; b.textContent = icon; b.dataset.fsmode = id; b.title = tools[id];
+    b.setAttribute('aria-pressed', String(mode === id)); b.onclick = () => setMode(id); fsTools.append(b);
+  }
+  fsColorBar = document.createElement('span'); fsColorBar.style.cssText = 'display:flex;gap:4px;align-items:center;';
+  const fsUndo = document.createElement('button'); fsUndo.type = 'button'; fsUndo.textContent = '↩️'; fsUndo.onclick = doUndo;
+  const fsSave = document.createElement('button'); fsSave.type = 'button'; fsSave.textContent = '💾'; fsSave.setAttribute('data-fs-save', '');
+  fsTools.append(fsColorBar, fsUndo, fsSave);
 
   actions.innerHTML = '<button type="button" data-toggle aria-pressed="true">🎛 Свернуть ползунки</button><button type="button" data-reset>↺ Сбросить</button><button type="button" data-save>💾 Сохранить</button>';
   instruments.innerHTML = `<div class="track-colors"><span style="font-size:0.8rem;color:var(--text-muted);">Цвет:</span><span class="track-color-dots" style="display:flex;gap:6px;"></span><button type="button" data-clear class="track-btn-danger" style="margin-left:auto;min-height:32px;padding:3px 10px;font-size:0.78rem;">🧹 Очистить всё</button></div><div class="track-chips"></div><div class="track-slider-box"></div><div class="workout-fields"><label>Круг, м <input type="number" min="155" max="500" step="0.1" required></label><div><button type="button" data-length="250">250 м</button> <button type="button" data-length="333.3">333,3 м</button></div><label>Покрытие <select></select></label></div>`;
 
   colorBar = instruments.querySelector('.track-color-dots');
-  brushColors.forEach(c => {
-    const b = document.createElement('button'); b.type = 'button'; b.className = 'track-color-btn'; b.style.background = c;
-    b.setAttribute('aria-pressed', String(brushColor === c));
-    b.onclick = () => { brushColor = c; setMode('draw'); for (const x of colorBar.children) x.setAttribute('aria-pressed', String(x === b)); };
-    colorBar.append(b);
+  [colorBar, fsColorBar].forEach(bar => {
+    brushColors.forEach(c => {
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'track-color-btn';
+      b.style.background = c; b.dataset.color = c; b.setAttribute('aria-pressed', String(brushColor === c));
+      b.onclick = () => setBrushColor(c); bar.append(b);
+    });
   });
+
   instruments.querySelector('[data-clear]').onclick = () => {
     if (!confirm('Очистить все линии и отметки на схеме?')) return;
     pushUndo(); diagram.marks = []; diagram.strokes = []; selected = null; persist(); refresh();
@@ -371,15 +393,17 @@ function openTrackDiagram(track, { editing = false, draftKey, save } = {}) {
   const saveButton = actions.querySelector('[data-save]');
   saveButton.onclick = async () => {
     if (!lengthField.reportValidity()) return;
-    saveButton.disabled = true;
+    saveButton.disabled = true; fsSave.disabled = true;
     try {
       await save({ ...track, length: lengthField.valueAsNumber, surface, diagram });
       try { localStorage.removeItem(draftKey); } catch {}
       dialog.close();
     } catch (err) {
-      persist(); status.textContent = err?.message ? `${err.message} (черновик сохранён)` : 'Ошибка сохранения. Повторите позже.'; saveButton.disabled = false;
+      persist(); status.textContent = err?.message ? `${err.message} (черновик сохранён)` : 'Ошибка сохранения. Повторите позже.';
+      saveButton.disabled = false; fsSave.disabled = false;
     }
   };
+  fsSave.onclick = () => saveButton.click();
 
   const ptClamp = p => ({ x: clamp(Math.round(p.x), 0, 600), y: clamp(Math.round(p.y), 0, 340) });
   preview.addEventListener('pointerdown', e => {
@@ -410,8 +434,7 @@ function openTrackDiagram(track, { editing = false, draftKey, save } = {}) {
       selected = { kind: 'mark', index: diagram.marks.length - 1 }; setMode('move'); persist(); refresh(); return;
     }
     diagram.marks.push({ type: mode, at, span: 0.02, label: '' });
-    const idx = diagram.marks.length - 1;
-    selected = { kind: 'mark', index: idx };
+    const idx = diagram.marks.length - 1; selected = { kind: 'mark', index: idx };
     pointer = e.pointerId; preview.setPointerCapture(pointer);
     dragState = { role: 'zone-swipe', index: idx, moved: false, origAt: at };
     view.paint();
@@ -457,6 +480,7 @@ function openTrackDiagram(track, { editing = false, draftKey, save } = {}) {
       persist();
     });
   }
+  if (startFullscreen) toggleFs();
   dialog.showModal(); refresh();
 }
 
@@ -467,34 +491,27 @@ export function mountTrackCard(card, raw, { trainer, date, save }) {
   section.className = 'track-card';
   section.innerHTML = '<div class="track-card-head"><h3>Схема велотрека</h3><button type="button" data-collapse>▾ Свернуть</button></div><div class="track-card-body"><div class="track-card-actions"></div></div>';
   const body = section.querySelector('.track-card-body'), actions = section.querySelector('.track-card-actions'), colBtn = section.querySelector('[data-collapse]');
-  colBtn.onclick = () => {
-    body.hidden = !body.hidden;
-    colBtn.textContent = body.hidden ? '▸ Показать' : '▾ Свернуть';
-  };
+  colBtn.onclick = () => { body.hidden = !body.hidden; colBtn.textContent = body.hidden ? '▸ Показать' : '▾ Свернуть'; };
   if (raw) {
     const meta = document.createElement('p'); meta.className = 'track-meta';
     meta.textContent = `${tidyNumber(track.length, track.length % 1 ? 1 : 0)} м · ${surfaces[track.surface]}`;
-    const ovalBtn = document.createElement('button'); ovalBtn.className = 'track-preview'; ovalBtn.type = 'button';
-    ovalBtn.setAttribute('aria-label', 'Открыть схему велотрека');
+    const ovalBtn = document.createElement('button'); ovalBtn.className = 'track-preview'; ovalBtn.type = 'button'; ovalBtn.setAttribute('aria-label', 'Открыть схему велотрека');
     body.insertBefore(meta, actions); body.insertBefore(ovalBtn, actions);
     const svg = makeSvg(); ovalBtn.append(svg); trackView(svg, track.diagram, track.length);
     const summary = formatZonesSummary(track.diagram, track.length);
     if (summary.length) {
       const ul = document.createElement('ul'); ul.className = 'track-zone-list';
-      summary.forEach(it => {
-        const li = document.createElement('li'); li.innerHTML = `<span class="track-zone-dot" style="background:${it.color};"></span>`;
-        const s = document.createElement('span'); s.textContent = it.text; li.append(s); ul.append(li);
-      });
+      summary.forEach(it => { const li = document.createElement('li'); li.innerHTML = `<span class="track-zone-dot" style="background:${it.color};"></span>`; const s = document.createElement('span'); s.textContent = it.text; li.append(s); ul.append(li); });
       body.insertBefore(ul, actions);
     }
-    const open = () => openTrackDiagram(track);
+    const open = () => openTrackDiagram(track, { canEdit: trainer, draftKey: 'workout-track-draft:' + date, save });
     ovalBtn.onclick = open;
     const openBtn = document.createElement('button'); openBtn.type = 'button'; openBtn.setAttribute('data-open', ''); openBtn.textContent = 'Открыть схему'; openBtn.onclick = open;
     actions.append(openBtn);
   }
   if (trainer) {
     const draw = document.createElement('button'); draw.type = 'button'; draw.textContent = raw ? 'Редактировать' : 'Настроить / Рисовать';
-    draw.setAttribute('data-draw', ''); draw.onclick = () => openTrackDiagram(track, { editing: true, draftKey: 'workout-track-draft:' + date, save });
+    draw.setAttribute('data-draw', ''); draw.onclick = () => openTrackDiagram(track, { editing: true, canEdit: true, draftKey: 'workout-track-draft:' + date, save });
     actions.append(draw);
     if (raw) {
       const del = document.createElement('button'); del.type = 'button'; del.className = 'track-btn-danger'; del.textContent = '🗑 Удалить';
